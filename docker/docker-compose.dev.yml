@@ -1,0 +1,74 @@
+name: veltrix-commerce-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: commerce
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      # 55433 en el host: el 5432 es del PostgreSQL local y el 55432 del CRM.
+      - '${COMMERCE_PG_HOST_PORT:-55433}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d commerce']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    ports:
+      - '6380:6379'
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Almacenamiento de objetos compatible con S3 (D31: sin atarse a un proveedor). Sólo desarrollo.
+  storage:
+    image: chrislusf/seaweedfs:3.97
+    command:
+      [
+        'server',
+        '-dir=/data',
+        '-s3',
+        '-s3.config=/etc/seaweedfs/s3.json',
+        '-ip.bind=0.0.0.0',
+        '-volume.max=20',
+        '-master.volumeSizeLimitMB=256',
+      ]
+    ports:
+      - '8334:8333'
+    volumes:
+      - storagedata:/data
+      - ./storage/s3.json:/etc/seaweedfs/s3.json:ro
+
+  # Antivirus (D23). Pesa cerca de 1 GB en memoria: en desarrollo es optativo.
+  # docker compose -f docker/docker-compose.dev.yml --profile scanner up -d  y  FILE_SCANNER=clamav
+  clamav:
+    profiles: ['scanner']
+    image: clamav/clamav:1.4
+    ports:
+      - '3311:3310'
+    volumes:
+      - clamdata:/var/lib/clamav
+
+  mailpit:
+    image: axllent/mailpit:v1.24
+    ports:
+      - '1026:1025'
+      - '8026:8025'
+
+volumes:
+  pgdata:
+  redisdata:
+  storagedata:
+  clamdata:

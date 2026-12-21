@@ -1,0 +1,78 @@
+/*
+ * Tokens de Veltrix One · Commerce (04 §2–3). Identidad propia, distinta del CRM: verde Commerce
+ * sobre neutros verdosos. Reglas de contraste (D08 de 08-diagnostico-etapa-0.md):
+ *  - el verde principal #00C978 se usa como fondo (botón principal) con texto #17231D;
+ *  - texto y enlaces verdes van en verde profundo (#087F58 en claro);
+ *  - el ámbar #F2A93B solo como fondo o ícono acompañado de texto, nunca como texto;
+ *  - el azul para texto pequeño se oscurece (#2F6BC4) hasta 4,5:1.
+ * Cada color define su valor claro y oscuro; sin atributo sigue al sistema y `data-theme` lo fija.
+ * El tema oscuro tiene valores propios, no invertidos.
+ */
+:root {
+  color-scheme: light dark;
+
+  --surface: light-dark(#ffffff, #1b2420);
+  --surface-sunken: light-dark(#f5f7f6, #111714);
+  --surface-muted: light-dark(#f0f2f1, #232e29);
+  --surface-raised: light-dark(#ffffff, #232e29);
+  --surface-raised-hover: light-dark(#f0f2f1, #33403a);
+  /* Opción elegida de un control segmentado: siempre más clara que su fondo. */
+  --surface-selected: light-dark(#ffffff, #3a4842);
+  --overlay: light-dark(#17231d66, #00000099);
+
+  --line: light-dark(#ebf0ec, #27322c);
+  --line-strong: light-dark(#e2e9e4, #344139);
+  /* Borde de controles: 3:1 contra la superficie (WCAG 1.4.11). */
+  --line-control: light-dark(#7f8f85, #6e7d74);
+
+  --ink: light-dark(#17231d, #f0f5f1);
+  --ink-2: light-dark(#3f4d45, #c5d0c9);
+  --ink-3: light-dark(#59675f, #97a69d);
+
+  --accent: light-dark(#00c978, #00c978);
+  --accent-hover: light-dark(#00b46b, #2bd892);
+  --accent-subtle: light-dark(#e3f8ee, #00c97826);
+  /* Texto y enlaces verdes: 4,5:1 sobre superficie y sobre `accent-subtle`. */
+  --accent-ink: light-dark(#087f58, #4fe0a5);
+  --on-accent: light-dark(#17231d, #0f1a14);
+
+  --info: light-dark(#2f6bc4, #7fb0f5);
+  --info-subtle: light-dark(#e9f1fc, #3979d829);
+  --ok: light-dark(#13774a, #4fe0a5);
+  --ok-subtle: light-dark(#e3f8ee, #00c97820);
+  /* El ámbar de marca (#F2A93B) es fondo o ícono; el texto de advertencia va oscurecido. */
+  --warn: light-dark(#8a5300, #f2a93b);
+  --warn-subtle: light-dark(#fdf1dc, #f2a93b24);
+  --warn-mark: #f2a93b;
+  --danger: light-dark(#b42318, #f97066);
+  --danger-subtle: light-dark(#fdecea, #f9706621);
+  --danger-hover: light-dark(#912018, #fda29b);
+  --on-danger: light-dark(#ffffff, #0f1a14);
+
+  /* Categorías (etapas, etiquetas, listas). Nunca comunican estado. */
+  --cat-blue: light-dark(#4c78a8, #7fa6d1);
+  --cat-violet: light-dark(#8268b0, #ac96d6);
+  --cat-cyan: light-dark(#3d8fa3, #6fbcce);
+  --cat-teal: light-dark(#4a8f7b, #78bba6);
+  --cat-olive: light-dark(#7a8540, #aeb971);
+  --cat-orange: light-dark(#b8733a, #dca06e);
+  --cat-pink: light-dark(#b0628c, #d696b9);
+  --cat-gray: light-dark(#6b7280, #9aa0ae);
+
+  --shadow-1: 0 1px 2px light-dark(#17231d12, #00000066);
+  --shadow-2: 0 4px 16px light-dark(#17231d1a, #00000080);
+  --shadow-3: 0 16px 48px light-dark(#17231d2e, #000000a6);
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --row-height: 40px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+:root[data-density='compact'] {
+  --row-height: 32px;
+}

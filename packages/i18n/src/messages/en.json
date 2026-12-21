@@ -1,0 +1,676 @@
+{
+  "app": {
+    "productName": "Veltrix One · Commerce",
+    "shortName": "Veltrix One Commerce",
+    "loading": "Loading…"
+  },
+  "ui": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "clear": "Clear selection",
+    "remove": "Remove",
+    "search": "Search",
+    "noResults": "No results",
+    "loading": "Loading…",
+    "loadMore": "Load more",
+    "selectAll": "Select all",
+    "selectRow": "Select row",
+    "selected": "{count} selected",
+    "columns": "Columns",
+    "required": "Required",
+    "select": "Select…",
+    "discardTitle": "Discard changes?",
+    "discardBody": "Unsaved changes will be lost.",
+    "discard": "Discard changes",
+    "keepEditing": "Keep editing",
+    "addFilter": "Filter",
+    "apply": "Apply",
+    "notifications": "Alerts",
+    "editCell": "Edit {column}",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "edit": "Edit",
+    "save": "Save",
+    "empty": "Empty",
+    "bold": "Bold",
+    "italic": "Italic",
+    "bulletList": "Bulleted list",
+    "orderedList": "Numbered list",
+    "link": "Link",
+    "linkUrl": "Link address",
+    "more": "More actions"
+  },
+  "common": {
+    "save": "Save changes",
+    "saved": "Changes saved",
+    "edit": "Edit",
+    "delete": "Delete",
+    "actions": "Actions",
+    "moreActions": "More actions for {name}",
+    "none": "None",
+    "active": "Active",
+    "inactive": "Inactive",
+    "name": "Name",
+    "nameEs": "Name in Spanish",
+    "nameEn": "Name in English",
+    "nameEnHint": "If empty, the Spanish name is used",
+    "description": "Description",
+    "status": "Status",
+    "never": "Never",
+    "yes": "Yes",
+    "no": "No",
+    "undo": "Undo",
+    "languages": {
+      "es": "Spanish",
+      "en": "English"
+    },
+    "notSet": "Not set"
+  },
+  "nav": {
+    "main": "Main",
+    "toggle": "Collapse or expand navigation",
+    "more": "More",
+    "skip": "Skip to content",
+    "groups": {
+      "commercial": "Commercial",
+      "operations": "Operations",
+      "management": "Management",
+      "config": "Configuration"
+    },
+    "home": "Home",
+    "sales": "Sales",
+    "pos": "Point of sale",
+    "customers": "Customers",
+    "catalog": "Catalog",
+    "inventory": "Inventory",
+    "purchasing": "Purchasing",
+    "cash": "Cash",
+    "payments": "Payments",
+    "reports": "Reports",
+    "finance": "Finance",
+    "settings": "Administration",
+    "short": {
+      "pos": "POS",
+      "settings": "Admin"
+    }
+  },
+  "header": {
+    "search": "Search or run…",
+    "searchLabel": "Search or run",
+    "goTo": "Go to",
+    "commands": "Actions",
+    "useLight": "Use light theme",
+    "useDark": "Use dark theme",
+    "useSystem": "Use system theme",
+    "help": "Keyboard shortcuts"
+  },
+  "shortcuts": {
+    "palette": "Search or run",
+    "localSearch": "Search this view",
+    "help": "Show shortcuts",
+    "goTo": "Go to {place}",
+    "rows": "Move through records"
+  },
+  "home": {
+    "title": "Home",
+    "greeting": "Hi, {name}",
+    "emptyTitle": "No activity yet",
+    "emptyBody": "Sales, cash and stock for your branch will show up here once you start operating.",
+    "setupTitle": "Administration",
+    "onboardingTitle": "Set up your store",
+    "onboardingBody": "Choose your business type, currency and sales channels. You can do it now or later; nothing is blocked.",
+    "onboardingAction": "Set up"
+  },
+  "module": {
+    "emptyTitle": "This module is not available yet",
+    "emptyBody": "It will be enabled in an upcoming Commerce release.",
+    "backHome": "Go to Home"
+  },
+  "preferences": {
+    "title": "Preferences",
+    "description": "These only change your own Commerce experience.",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "density": "Table density",
+    "densityComfortable": "Comfortable",
+    "densityCompact": "Compact",
+    "language": "Language",
+    "languageEs": "Español",
+    "languageEn": "English",
+    "default": "Default ({value})",
+    "timezone": "Time zone",
+    "saved": "Preferences saved"
+  },
+  "user": {
+    "menu": "User menu",
+    "logout": "Sign out"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signedOut": "You signed out.",
+    "signInAgain": "Sign in again"
+  },
+  "access": {
+    "title": "You can't access the Commerce",
+    "contactAdmin": "Contact an administrator of your organization.",
+    "productNotEnabled": "Veltrix One · Commerce isn't enabled for your organization.",
+    "organizationSuspended": "The organization is suspended.",
+    "organizationUnavailable": "The organization is unavailable.",
+    "commerceAccessRequired": "Your user doesn't have access to the Commerce.",
+    "generic": "You don't have access to this resource.",
+    "pendingTitle": "Your access is almost ready",
+    "pendingBody": "You're already part of {organization} in the Commerce, but you don't have a role yet. A Commerce administrator needs to assign you one.",
+    "recoverBody": "The Commerce has no active administrator. As an administrator of the organization you can take on that role. The change is recorded in the audit log.",
+    "recoverAction": "Become Commerce administrator",
+    "recoverConfirm": "Become Commerce administrator?",
+    "recoverConfirmBody": "This replaces your current role and gives you access to all Commerce data and settings.",
+    "noPermissionTitle": "You don't have permission to view this page",
+    "noPermissionBody": "If you need it for your work, ask a Commerce administrator for access."
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "generic": "An unexpected error occurred.",
+    "retry": "Try again",
+    "reference": "Reference code: {requestId}",
+    "platformUnavailable": "We couldn't reach the Veltrix platform. Try again in a few minutes.",
+    "notFoundTitle": "We couldn't find this page",
+    "notFoundBody": "It may have been moved or deleted."
+  },
+  "problems": {
+    "validation_failed": "Check the data and try again.",
+    "not_found": "It no longer exists. Refresh the page.",
+    "conflict": "The current state doesn't allow this change. Refresh the page and check the data.",
+    "version_conflict": "Someone else changed it while you were editing. Refresh the page to see the latest version.",
+    "rate_limited": "Too many requests. Wait a moment.",
+    "forbidden": "You don't have permission to do this.",
+    "role_required": "You need a Commerce role to do this.",
+    "feature_not_available": "Your plan doesn't include this feature.",
+    "permission_escalation": "You can't grant or remove permissions that you don't have yourself.",
+    "last_admin": "This is the only active Commerce administrator. Assign that role to someone else first.",
+    "role_locked": "The administrator role can't be changed.",
+    "role_in_use": "Some users have this role. Assign them another one before deleting it.",
+    "network": "Can't reach the server. Check your connection and try again."
+  },
+  "validation": {
+    "required": "Fill in this field",
+    "invalid": "Check this value",
+    "duplicated": "Another one already uses that code.",
+    "base_currency_locked": "It can't be changed because exchange rates already exist",
+    "future_date": "The date can't be in the future",
+    "rate": "Enter a number greater than zero, with up to 10 decimals",
+    "in_use": "It is in use by one or more records",
+    "incompatible_type": "It can’t be changed to that type without losing data",
+    "unknown_field": "That field no longer exists",
+    "not_allowed": "You don’t have permission to use this value",
+    "not_found": "It no longer exists. Choose another one",
+    "invalid_option": "Choose one of the options",
+    "invalid_number": "Enter a number",
+    "invalid_date": "Enter a valid date",
+    "invalid_url": "Enter an address that starts with https://",
+    "invalid_email": "Enter a valid email address",
+    "invalid_phone": "Enter a valid phone number, digits only",
+    "invalid_domain": "Enter a valid domain, such as company.com",
+    "tax_id_taken": "Another company already has this tax ID",
+    "hierarchy_cycle": "A company can’t sit under itself or one of its subsidiaries",
+    "hierarchy_too_deep": "The group has too many levels",
+    "already_linked": "They are already linked",
+    "before_start": "It must be after the start date",
+    "past_date": "The date must be in the future",
+    "upload_incomplete": "The file didn’t arrive complete. Upload it again",
+    "not_scanned": "The file can’t be downloaded yet",
+    "different_kind": "Only records of the same type can be merged",
+    "too_big": "It is too long",
+    "invalid_operator": "That filter can’t be applied",
+    "in_future": "Something that already happened cannot have a future date",
+    "not_planned": "The series can only be changed from a pending activity",
+    "logged": "It was logged as already done: it cannot go back to pending",
+    "invalid_timezone": "Choose a valid time zone",
+    "regular_exists": "This list already has a regular price. Edit it or add a temporary price.",
+    "overlap": "It overlaps another temporary price in this list.",
+    "bundle_sum_of_items": "This bundle's price is the sum of its components.",
+    "has_list": "The customer already has a list assigned in this currency.",
+    "in_active_bundle": "It is a component of an active bundle.",
+    "nested_bundle": "A bundle cannot contain another bundle.",
+    "not_bundle": "Only bundles have components.",
+    "self": "It cannot contain itself.",
+    "cycle": "It would create a category cycle.",
+    "default": "The default flag cannot be removed: choose another one.",
+    "default_list": "It is the currency's default list.",
+    "not_enabled": "The currency is not enabled.",
+    "currency_mismatch": "The currency does not match.",
+    "invalid_percent": "Invalid percentage.",
+    "inactive": "The product is inactive.",
+    "missing_rate": "The exchange rate to convert is missing.",
+    "locked": "The version was already sent and cannot be changed.",
+    "approval_required": "This version needs approval before it is sent.",
+    "approval_not_required": "This version does not need approval.",
+    "pending_approval": "The version is waiting for approval.",
+    "no_approvers": "Nobody can approve this rule. Check the approval settings.",
+    "already_accepted": "Another proposal of this opportunity was already accepted.",
+    "opportunity_closed": "The opportunity is closed.",
+    "not_ready": "The PDF is still being generated.",
+    "proposal_document": "It is the PDF or the evidence of a proposal: it cannot be deleted.",
+    "past": "The date has passed.",
+    "future": "The date cannot be in the future.",
+    "mismatch": "It does not match the list price.",
+    "sent": "The proposal was already sent.",
+    "closed": "The proposal is closed.",
+    "approved": "The version was already approved.",
+    "deleted": "The record was deleted.",
+    "duplicate": "It already exists.",
+    "edit_prices": "You are not allowed to change list prices.",
+    "no_price": "This product has no current price in the list.",
+    "last_active_branch": "It's the only active branch: it can't be deactivated.",
+    "default_warehouse": "It's the default warehouse: choose another one before deactivating it.",
+    "inactive_branch": "The branch is inactive.",
+    "inactive_warehouse": "The warehouse is inactive."
+  },
+  "scopes": {
+    "none": "None",
+    "own": "Own",
+    "branch": "Branch",
+    "org": "Organization",
+    "granted": "Yes",
+    "denied": "No"
+  },
+  "permissions": {
+    "resources": {
+      "sales": "Sales",
+      "customers": "Customers",
+      "catalog": "Catalog",
+      "inventory": "Inventory",
+      "purchasing": "Purchasing",
+      "cash": "Cash",
+      "payments": "Payments",
+      "finance": "Finance",
+      "reports": "Reports"
+    },
+    "actions": {
+      "view": "View",
+      "create": "Create",
+      "manage": "Manage",
+      "export": "Export",
+      "import": "Import"
+    },
+    "special": {
+      "catalog": {
+        "prices": {
+          "manage": "Manage prices and price lists"
+        },
+        "promotions": {
+          "manage": "Manage promotions"
+        }
+      },
+      "inventory": {
+        "move": "Record stock movements",
+        "transfer": "Transfer between warehouses",
+        "count": "Do stock counts",
+        "adjust": {
+          "approve": "Approve stock adjustments"
+        },
+        "negative_stock": "Sell or move without stock (exception)"
+      },
+      "purchasing": {
+        "approve": "Approve purchase orders",
+        "receive": "Receive goods"
+      },
+      "suppliers": {
+        "manage": "Manage suppliers"
+      },
+      "sales": {
+        "cancel": "Void sales",
+        "return": "Record exchanges and returns",
+        "discount": {
+          "_": "Apply discounts",
+          "exceed": "Exceed the maximum discount (exception)"
+        },
+        "price": {
+          "override": "Change the price on a sale (exception)"
+        }
+      },
+      "pos": {
+        "use": "Use the point of sale"
+      },
+      "customers": {
+        "merge": "Merge duplicate customers",
+        "credit": {
+          "manage": "Manage accounts and credit",
+          "exception": "Sell above the credit limit (exception)"
+        }
+      },
+      "cash": {
+        "operate": "Operate the register (open, collect, close)",
+        "difference": {
+          "approve": "Approve count differences"
+        },
+        "treasury": {
+          "manage": "Manage treasury"
+        },
+        "closure": {
+          "correct": "Correct register closures (exception)"
+        }
+      },
+      "payments": {
+        "reconcile": "Reconcile payments",
+        "refund": "Issue refunds",
+        "providers": {
+          "manage": "Configure payment methods and providers"
+        }
+      },
+      "reports": {
+        "export": "Export reports"
+      },
+      "audit": {
+        "view": "View the audit log"
+      },
+      "members": {
+        "manage": "Manage users and their branches"
+      },
+      "roles": {
+        "manage": "Manage roles and exceptions"
+      },
+      "settings": {
+        "organization": {
+          "manage": "Configure the organization"
+        },
+        "branches": {
+          "manage": "Manage branches and warehouses"
+        }
+      }
+    }
+  },
+  "settings": {
+    "title": "Administration",
+    "section": "Settings section",
+    "groups": {
+      "personal": "Personal",
+      "general": "Store",
+      "access": "Users and permissions",
+      "control": "Control"
+    },
+    "me": "Preferences",
+    "organization": "Organization",
+    "users": "Commerce users",
+    "roles": "Roles",
+    "overrides": "User exceptions",
+    "audit": "Audit log",
+    "auditPage": {
+      "title": "Audit log",
+      "description": "Who did what and when. Entries cannot be edited or deleted and are kept for 2 years.",
+      "viewLabel": "View",
+      "views": {
+        "all": "All",
+        "security": "Security events"
+      },
+      "securityNote": "Includes repeated denials, large exports and permission changes recorded by the Commerce. Sign-ins and other access events are recorded by the Veltrix platform.",
+      "filters": {
+        "from": "From",
+        "to": "To",
+        "actor": "User",
+        "anyone": "Anyone",
+        "actorType": "Source",
+        "any": "All",
+        "category": "Category",
+        "entity": "Entity",
+        "action": "Action",
+        "actionPlaceholder": "e.g. branch.",
+        "branch": "Branch"
+      },
+      "columns": {
+        "occurredAt": "Date and time",
+        "actor": "Actor",
+        "action": "Action",
+        "entity": "Record",
+        "category": "Category",
+        "summary": "Fields",
+        "ip": "IP",
+        "branch": "Branch"
+      },
+      "actors": {
+        "member": "User",
+        "system": "System",
+        "automation": "Automation",
+        "import": "Import",
+        "api": "API",
+        "platform": "Platform"
+      },
+      "categories": {
+        "data": "Data",
+        "assignment": "Assignment",
+        "permissions": "Permissions",
+        "administration": "Administration",
+        "security": "Security",
+        "automation": "Automation",
+        "data_exchange": "Import and export",
+        "operations": "Operations"
+      },
+      "entities": {
+        "organization": "Organization",
+        "settings": "Settings",
+        "branch": "Branch",
+        "warehouse": "Warehouse",
+        "location": "Location",
+        "member": "User",
+        "role": "Role"
+      },
+      "detail": {
+        "action": "Action code",
+        "userAgent": "Browser",
+        "requestId": "Request ID",
+        "changes": "Changes",
+        "noChanges": "No field changes.",
+        "context": "Context",
+        "changedTo": "changed to"
+      },
+      "empty": "No audit entries yet",
+      "emptyFiltered": "No entries match the filters"
+    },
+    "branches": "Branches and warehouses"
+  },
+  "organization": {
+    "description": "Defaults for the whole Commerce.",
+    "nameHint": "Changed in the Veltrix One platform",
+    "baseCurrency": "Base currency",
+    "baseCurrencyHint": "Totals and reports use this currency. Once exchange rates exist it can't be changed.",
+    "defaultLocale": "Default language",
+    "timezone": "Time zone",
+    "fiscalYearStartMonth": "Fiscal year start",
+    "weekStart": "Week starts on",
+    "businessType": "Business type",
+    "businessTypeHint": "Guides initial defaults; doesn't limit features.",
+    "businessTypes": {
+      "apparel": "Apparel and footwear",
+      "electronics": "Electronics and technology",
+      "hardware": "Hardware and building",
+      "pets": "Pets",
+      "grocery": "Grocery and health food",
+      "perfumery": "Perfumery",
+      "cosmetics": "Cosmetics",
+      "bookstore": "Bookstore and stationery",
+      "home": "Home goods",
+      "other": "Other"
+    },
+    "salesChannels": "Sales channels",
+    "channels": {
+      "store": "Store",
+      "whatsapp": "WhatsApp",
+      "social": "Social media",
+      "phone": "Phone",
+      "assisted": "Assisted sales",
+      "online": "Online store"
+    },
+    "onboardingBanner": "Fill in these details to finish the initial setup. You can change them anytime.",
+    "completeOnboarding": "Save and finish"
+  },
+  "users": {
+    "description": "The Commerce role defines what data each person can access. To invite or remove users, use the Veltrix One platform.",
+    "search": "Search by name or email",
+    "filter": "Show",
+    "filterAll": "All",
+    "filterActive": "Active",
+    "filterPending": "Pending role",
+    "filterNoAccess": "No access",
+    "user": "User",
+    "role": "Commerce role",
+    "platformRole": "Platform role",
+    "lastSeen": "Last seen",
+    "pending": "Pending role",
+    "statusActive": "Active",
+    "statusNoAccess": "No access",
+    "assignRole": "Assign role",
+    "assignRoleTo": "Role for {name}",
+    "roleAssigned": "Role assigned to {name}",
+    "viewPermissions": "View permissions",
+    "empty": "No matching users",
+    "emptyBody": "Try another name or change the filter.",
+    "branches": "Branches",
+    "branchesHint": "With \"branch\" scope they see and operate only in these.",
+    "defaultBranch": "{branch} (default)",
+    "defaultBranchLabel": "Default branch",
+    "assignBranches": "Assign branches",
+    "assignBranchesTo": "Branches for {name}",
+    "branchesSaved": "Branches for {name} updated"
+  },
+  "roles": {
+    "description": "Each user has one role. The role defines what they can do and on which records.",
+    "create": "Create role",
+    "created": "Role created",
+    "duplicate": "Duplicate",
+    "copyOf": "Copy of {name}",
+    "users": "Users",
+    "type": "Type",
+    "typeTemplate": "Built-in",
+    "typeCustom": "Custom",
+    "lockedNotice": "The Commerce administrator always has every permission. This role can't be edited or deleted.",
+    "readOnlyNotice": "You can view this role but not change it.",
+    "matrix": "Permissions by module",
+    "matrixHint": "Own: records assigned to them. Team: those of their teams. Organization: all. No action can exceed the View scope.",
+    "module": "Module",
+    "special": "Special permissions",
+    "admin": "Administration",
+    "affects": "{count, plural, =0 {No users have this role} one {Affects # user} other {Affects # users}}",
+    "deleteTitle": "Delete the {name} role?",
+    "deleteBody": "This action can't be undone.",
+    "deleteAction": "Delete role",
+    "deleted": "Role deleted"
+  },
+  "overrides": {
+    "description": "Grant or limit specific permissions for one person, and check what they can do.",
+    "member": "User",
+    "pickTitle": "Choose a user",
+    "pickBody": "You'll see their exceptions and their resulting permissions.",
+    "tabOverrides": "Exceptions",
+    "tabEffective": "Effective permissions",
+    "add": "Add exception",
+    "added": "Exception added",
+    "removed": "Exception removed",
+    "permission": "Permission",
+    "effect": "Effect",
+    "grant": "Grants",
+    "restrict": "Limits",
+    "scope": "Scope",
+    "expires": "Expires",
+    "expiresHint": "Leave empty for no expiry",
+    "expired": "Expired",
+    "reason": "Reason",
+    "empty": "No exceptions",
+    "emptyBody": "Their permissions are those of their role.",
+    "needsRole": "This person doesn't have a Commerce role. Assign one before adding exceptions.",
+    "lockedRole": "The Commerce administrator has every permission, so exceptions don't apply.",
+    "removeTitle": "Remove this exception?",
+    "removeBody": "{permission} will go back to what their role defines.",
+    "result": "Result",
+    "fromRole": "From their role",
+    "why": "Why it changes",
+    "limited": {
+      "override": "Exception",
+      "requires": "Limited by another permission",
+      "plan": "Not in plan"
+    }
+  },
+  "history": {
+    "actions": {
+      "organization_provisioned": "enabled Commerce for the organization",
+      "organization_synced": "synced the organization",
+      "organization_updated": "updated the organization",
+      "organization_settings_updated": "changed the settings",
+      "organization_onboarding_completed": "completed the initial setup",
+      "organization_suspended": "suspended the organization",
+      "organization_reactivated": "reactivated the organization",
+      "organization_deleted": "removed the organization",
+      "member_created": "added a user",
+      "member_updated": "updated a user",
+      "member_deactivated": "deactivated a user",
+      "member_preferences_updated": "changed their preferences",
+      "member_role_assigned": "assigned a role",
+      "member_permissions_changed": "changed permission exceptions",
+      "member_branches_changed": "changed a user's branches",
+      "role_created": "created a role",
+      "role_updated": "changed a role",
+      "role_deleted": "deleted a role",
+      "branch_created": "created a branch",
+      "branch_updated": "changed a branch",
+      "warehouse_created": "created a warehouse",
+      "warehouse_updated": "changed a warehouse",
+      "location_created": "created a location",
+      "location_updated": "changed a location",
+      "access_admin_bootstrapped": "assigned the initial admin",
+      "access_admin_recovered": "recovered admin access",
+      "access_denied_repeatedly": "recorded repeated denials"
+    }
+  },
+  "context": {
+    "label": "Organization and working branch",
+    "organization": "Organization",
+    "branch": "Branch",
+    "noBranches": "You have no branches assigned.",
+    "current": "Current",
+    "switchOrganization": "Switch organization"
+  },
+  "pos": {
+    "exit": "Back to dashboard",
+    "emptyTitle": "The point of sale is enabled in the sales stage",
+    "emptyBody": "You'll sell here with a barcode scanner, keyboard or touch screen."
+  },
+  "branches": {
+    "title": "Branches and warehouses",
+    "description": "Stores, warehouses and locations where goods are kept and sold.",
+    "branchList": "Branches",
+    "newBranch": "New branch",
+    "editBranch": "Edit branch",
+    "warehouses": "Warehouses",
+    "newWarehouse": "New warehouse",
+    "editWarehouse": "Edit {name}",
+    "noWarehouses": "This branch has no warehouses.",
+    "warehouseCount": "{count, plural, one {# warehouse} other {# warehouses}}",
+    "name": "Name",
+    "code": "Code",
+    "codeHint": "Letters, digits, - and _. Unique in the organization.",
+    "address": "Address",
+    "phone": "Phone",
+    "kind": "Type",
+    "kinds": {
+      "sales_floor": "Sales floor",
+      "storage": "Storage",
+      "transit": "In transit",
+      "quarantine": "Quarantine"
+    },
+    "allowsSales": "Allows sales",
+    "default": "Default",
+    "defaultHint": "Used by default by the branch's operations.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "yes": "Yes",
+    "no": "No",
+    "actions": "Actions",
+    "createDefaultWarehouse": "Also create its main warehouse",
+    "locations": "Locations",
+    "locationsOf": "Locations of warehouse {code}",
+    "locationsHint": "Optional: aisle, shelf or bin inside the warehouse.",
+    "noLocations": "No locations.",
+    "add": "Add",
+    "locationActive": "Location {code} active"
+  }
+}

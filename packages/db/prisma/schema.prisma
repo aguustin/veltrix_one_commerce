@@ -1,0 +1,450 @@
+// Veltrix One · Commerce — esquema de datos (05 §6).
+// Modelos en PascalCase singular, tablas en snake_case. Importes en Decimal con moneda explícita;
+// fechas en UTC (timestamptz). Los saldos se derivan de movimientos, nunca se editan.
+// Toda tabla de negocio tiene `organization_id` + RLS (ver migraciones SQL). Las políticas RLS,
+// funciones y privilegios NO se expresan en Prisma: viven en las migraciones.
+
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../src/generated/client"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Organización y usuarios (03 §5)
+// ─────────────────────────────────────────────────────────────
+
+enum OrganizationStatus {
+  active
+  suspended
+  product_disabled
+  deleted
+
+  @@map("organization_status")
+}
+
+/// Espejo mínimo de la organización de plataforma (DP02). `id` es interno; `platformOrgId` es el id global opaco.
+model OrganizationRef {
+  id                   String             @id @db.Uuid
+  platformOrgId        String             @unique @map("platform_org_id") @db.VarChar(200)
+  name                 String             @db.VarChar(300)
+  status               OrganizationStatus
+  entitlements         Json               @default("{}")
+  entitlementsSyncedAt DateTime?          @map("entitlements_synced_at") @db.Timestamptz(6)
+  provisionedAt        DateTime?          @map("provisioned_at") @db.Timestamptz(6)
+  syncedAt             DateTime           @map("synced_at") @db.Timestamptz(6)
+  createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  settings OrgSettings?
+  members  Member[]
+  branches Branch[]
+
+  @@map("organization_ref")
+}
+
+/// Configuración funcional de Commerce por organización. Las etapas siguientes agregan columnas.
+model OrgSettings {
+  organizationId        String    @id @map("organization_id") @db.Uuid
+  /// Se completa en el onboarding; null hasta entonces. Se bloquea al existir operaciones.
+  baseCurrency          String?   @map("base_currency") @db.Char(3)
+  defaultLocale         String    @map("default_locale") @db.VarChar(20)
+  timezone              String    @db.VarChar(64)
+  fiscalYearStartMonth  Int       @default(1) @map("fiscal_year_start_month") @db.SmallInt
+  weekStart             Int       @default(1) @map("week_start") @db.SmallInt
+  /// Rubro principal elegido en el onboarding (01 §6). Opcional y editable.
+  businessType          String?   @map("business_type") @db.VarChar(50)
+  /// Canales de venta declarados en el onboarding (01 §6).
+  salesChannels         String[]  @default([]) @map("sales_channels")
+  onboardingCompletedAt DateTime? @map("onboarding_completed_at") @db.Timestamptz(6)
+  /// Se incrementa ante cambios de roles, sucursales o excepciones (invalida cachés de permisos).
+  permissionVersion     Int       @default(0) @map("permission_version")
+  /// Usuarios de plataforma que deben recibir "Administrador de Commerce" al sincronizarse por primera vez (D38).
+  bootstrapAdminIds     String[]  @default([]) @map("bootstrap_admin_ids")
+  featureFlags          Json      @default("{}") @map("feature_flags")
+  version               Int       @default(1)
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization OrganizationRef @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@map("org_settings")
+}
+
+enum MemberStatus {
+  active
+  deactivated
+  no_commerce_access
+
+  @@map("member_status")
+}
+
+/// Usuario de la organización en Commerce (DP03). Nunca se elimina: conserva la historia.
+model Member {
+  id              String       @id @db.Uuid
+  organizationId  String       @map("organization_id") @db.Uuid
+  platformUserId  String       @map("platform_user_id") @db.VarChar(200)
+  displayName     String       @map("display_name") @db.VarChar(300)
+  email           String       @db.Citext
+  avatarUrl       String?      @map("avatar_url") @db.VarChar(2000)
+  locale          String?      @db.VarChar(20)
+  timezone        String?      @db.VarChar(64)
+  /// Roles globales de plataforma (DP07). Informativos: NO se usan para evaluar permisos sobre datos (D37).
+  platformRoles   String[]     @default([]) @map("platform_roles")
+  status          MemberStatus
+  /// Rol funcional de Commerce (S04). null con status=active: "Pendiente de rol".
+  roleId          String?      @map("role_id") @db.Uuid
+  /// Sucursal preseleccionada al ingresar. Debe estar entre las asignadas.
+  defaultBranchId String?      @map("default_branch_id") @db.Uuid
+  lastSeenAt      DateTime?    @map("last_seen_at") @db.Timestamptz(6)
+  syncedAt        DateTime     @map("synced_at") @db.Timestamptz(6)
+  version         Int          @default(1)
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization OrganizationRef      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  preference   UserPreference?
+  role         Role?                @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict, map: "member_role_fkey")
+  overrides    PermissionOverride[]
+  branches     MemberBranch[]
+
+  @@unique([organizationId, platformUserId])
+  @@unique([organizationId, id])
+  @@index([organizationId, roleId])
+  @@index([organizationId, status])
+  @@map("member")
+}
+
+enum ThemePreference {
+  light
+  dark
+  system
+
+  @@map("theme_preference")
+}
+
+enum DensityPreference {
+  comfortable
+  compact
+
+  @@map("density_preference")
+}
+
+/// Preferencias de Commerce por miembro (el tema es independiente por producto).
+model UserPreference {
+  memberId       String            @id @map("member_id") @db.Uuid
+  organizationId String            @map("organization_id") @db.Uuid
+  theme          ThemePreference   @default(system)
+  density        DensityPreference @default(comfortable)
+  locale         String?           @db.VarChar(20)
+  timezone       String?           @db.VarChar(64)
+  version        Int               @default(1)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("user_preference")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Acceso (03 §6)
+// Las FK son compuestas (organization_id, id): las comprobaciones de FK no pasan por RLS, así que
+// esta es la garantía de que una fila no referencie a otra organización.
+// ─────────────────────────────────────────────────────────────
+
+enum PermissionScope {
+  none
+  own
+  branch
+  org
+
+  @@map("permission_scope")
+}
+
+model Role {
+  id                String   @id @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  key               String   @db.VarChar(80)
+  name              Json
+  description       String?  @db.VarChar(500)
+  isTemplateDerived Boolean  @default(false) @map("is_template_derived")
+  /// "Administrador de Commerce": tiene siempre todo el catálogo; no se edita ni se elimina.
+  isLocked          Boolean  @default(false) @map("is_locked")
+  version           Int      @default(1)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String?  @map("created_by") @db.Uuid
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy         String?  @map("updated_by") @db.Uuid
+
+  permissions RolePermission[]
+  members     Member[]
+
+  @@unique([organizationId, key])
+  @@unique([organizationId, id])
+  @@map("role")
+}
+
+model RolePermission {
+  organizationId String          @map("organization_id") @db.Uuid
+  roleId         String          @map("role_id") @db.Uuid
+  /// Clave del catálogo (@commerce/contracts). Los permisos sin alcance usan `org` = concedido.
+  permissionKey  String          @map("permission_key") @db.VarChar(100)
+  scope          PermissionScope
+
+  role Role @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@id([roleId, permissionKey])
+  @@index([organizationId, roleId])
+  @@map("role_permission")
+}
+
+enum OverrideEffect {
+  grant
+  restrict
+
+  @@map("override_effect")
+}
+
+/// Excepción de permiso por miembro. No se edita: se quita y se crea otra (queda en auditoría).
+model PermissionOverride {
+  id             String          @id @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  memberId       String          @map("member_id") @db.Uuid
+  permissionKey  String          @map("permission_key") @db.VarChar(100)
+  effect         OverrideEffect
+  scope          PermissionScope
+  expiresAt      DateTime?       @map("expires_at") @db.Timestamptz(6)
+  reason         String          @db.VarChar(500)
+  grantedBy      String?         @map("granted_by") @db.Uuid
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  member Member @relation(fields: [organizationId, memberId], references: [organizationId, id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([memberId, permissionKey, effect])
+  @@index([organizationId, memberId])
+  @@map("permission_override")
+}
+
+/// Sucursales asignadas a un miembro: definen el alcance `branch` de sus permisos.
+model MemberBranch {
+  organizationId String @map("organization_id") @db.Uuid
+  memberId       String @map("member_id") @db.Uuid
+  branchId       String @map("branch_id") @db.Uuid
+
+  member Member @relation(fields: [organizationId, memberId], references: [organizationId, id], onDelete: Cascade, onUpdate: Restrict)
+  branch Branch @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([memberId, branchId])
+  @@index([organizationId, branchId])
+  @@map("member_branch")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Estructura operativa (02 §11, 03 §5): sucursales, depósitos y ubicaciones.
+// No se eliminan: se desactivan, porque las operaciones confirmadas los referencian.
+// ─────────────────────────────────────────────────────────────
+
+model Branch {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String   @db.Citext
+  name           String   @db.VarChar(120)
+  address        String?  @db.VarChar(300)
+  phone          String?  @db.VarChar(40)
+  /// null = la zona horaria de la organización.
+  timezone       String?  @db.VarChar(64)
+  isActive       Boolean  @default(true) @map("is_active")
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?  @map("created_by") @db.Uuid
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?  @map("updated_by") @db.Uuid
+
+  organization OrganizationRef @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  warehouses   Warehouse[]
+  members      MemberBranch[]
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("branch")
+}
+
+enum WarehouseKind {
+  sales_floor
+  storage
+  transit
+  quarantine
+
+  @@map("warehouse_kind")
+}
+
+model Warehouse {
+  id             String        @id @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  branchId       String        @map("branch_id") @db.Uuid
+  code           String        @db.Citext
+  name           String        @db.VarChar(120)
+  kind           WarehouseKind @default(storage)
+  /// Depósito predeterminado de la sucursal (índice único parcial en la migración).
+  isDefault      Boolean       @default(false) @map("is_default")
+  allowsSales    Boolean       @default(true) @map("allows_sales")
+  isActive       Boolean       @default(true) @map("is_active")
+  version        Int           @default(1)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?       @map("created_by") @db.Uuid
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?       @map("updated_by") @db.Uuid
+
+  branch    Branch     @relation(fields: [organizationId, branchId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+  locations Location[]
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId])
+  @@map("warehouse")
+}
+
+/// Ubicación interna opcional (pasillo, estante, bin).
+model Location {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  warehouseId    String   @map("warehouse_id") @db.Uuid
+  code           String   @db.Citext
+  name           String?  @db.VarChar(120)
+  isActive       Boolean  @default(true) @map("is_active")
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?  @map("created_by") @db.Uuid
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?  @map("updated_by") @db.Uuid
+
+  warehouse Warehouse @relation(fields: [organizationId, warehouseId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([warehouseId, code])
+  @@unique([organizationId, id])
+  @@map("location")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Sistema: auditoría, outbox y eventos de plataforma (03 §8, §13)
+// ─────────────────────────────────────────────────────────────
+
+enum ActorType {
+  member
+  system
+  automation
+  import
+  api
+  platform
+
+  @@map("actor_type")
+}
+
+enum AuditCategory {
+  data
+  assignment
+  permissions
+  administration
+  security
+  automation
+  data_exchange
+  operations
+
+  @@map("audit_category")
+}
+
+/// Auditoría append-only: la aplicación sólo tiene INSERT y SELECT (ver migración).
+/// PK compuesta (id, occurred_at) para permitir particionar por mes sin cambiar el modelo.
+model AuditLog {
+  id             String        @db.Uuid
+  occurredAt     DateTime      @map("occurred_at") @db.Timestamptz(6)
+  organizationId String        @map("organization_id") @db.Uuid
+  actorType      ActorType     @map("actor_type")
+  actorId        String?       @map("actor_id") @db.VarChar(200)
+  category       AuditCategory
+  action         String        @db.VarChar(100)
+  entityType     String        @map("entity_type") @db.VarChar(60)
+  entityId       String?       @map("entity_id") @db.VarChar(200)
+  /// Sucursal de la operación, cuando corresponde (03 §13).
+  branchId       String?       @map("branch_id") @db.Uuid
+  changes        Json?
+  context        Json?
+  requestId      String?       @map("request_id") @db.VarChar(100)
+  ip             String?       @db.VarChar(64)
+  userAgent      String?       @map("user_agent") @db.VarChar(500)
+
+  @@id([id, occurredAt])
+  @@index([organizationId, entityType, entityId, occurredAt(sort: Desc)])
+  @@index([organizationId, occurredAt(sort: Desc)])
+  @@index([organizationId, actorId, occurredAt(sort: Desc)])
+  @@index([organizationId, branchId, occurredAt(sort: Desc)])
+  @@map("audit_log")
+}
+
+/// Outbox transaccional de eventos de dominio (03 §8).
+model DomainEvent {
+  id             String    @db.Uuid
+  occurredAt     DateTime  @map("occurred_at") @db.Timestamptz(6)
+  organizationId String    @map("organization_id") @db.Uuid
+  eventType      String    @map("event_type") @db.VarChar(100)
+  schemaVersion  Int       @default(1) @map("schema_version")
+  entityType     String    @map("entity_type") @db.VarChar(60)
+  entityId       String    @map("entity_id") @db.VarChar(200)
+  actorType      ActorType @map("actor_type")
+  actorId        String?   @map("actor_id") @db.VarChar(200)
+  requestId      String?   @map("request_id") @db.VarChar(100)
+  payload        Json      @default("{}")
+  claimedUntil   DateTime? @map("claimed_until") @db.Timestamptz(6)
+  dispatchedAt   DateTime? @map("dispatched_at") @db.Timestamptz(6)
+
+  @@id([id, occurredAt])
+  @@index([dispatchedAt, occurredAt])
+  @@index([organizationId, entityType, entityId])
+  @@map("domain_event")
+}
+
+/// Recibos de consumidores: garantiza procesamiento exactamente-una-vez por (evento, consumidor).
+model ConsumerReceipt {
+  eventId        String   @map("event_id") @db.Uuid
+  consumer       String   @db.VarChar(100)
+  organizationId String   @map("organization_id") @db.Uuid
+  processedAt    DateTime @default(now()) @map("processed_at") @db.Timestamptz(6)
+
+  @@id([eventId, consumer])
+  @@index([organizationId])
+  @@map("consumer_receipt")
+}
+
+enum PlatformEventStatus {
+  received
+  processed
+  ignored
+  failed
+
+  @@map("platform_event_status")
+}
+
+/// Tabla de sistema (sin datos de negocio, sin RLS): deduplicación de eventos de plataforma.
+/// Los eventos pueden llegar antes de que exista la organización en Commerce.
+model PlatformEventReceipt {
+  eventId       String              @id @map("event_id") @db.VarChar(200)
+  eventType     String              @map("event_type") @db.VarChar(100)
+  platformOrgId String              @map("platform_org_id") @db.VarChar(200)
+  occurredAt    DateTime            @map("occurred_at") @db.Timestamptz(6)
+  receivedAt    DateTime            @default(now()) @map("received_at") @db.Timestamptz(6)
+  processedAt   DateTime?           @map("processed_at") @db.Timestamptz(6)
+  status        PlatformEventStatus @default(received)
+  attempts      Int                 @default(0)
+  error         String?             @db.VarChar(2000)
+
+  @@index([platformOrgId, receivedAt])
+  @@map("platform_event_receipt")
+}

@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "commerce-dev",
+      "credentials": [{ "accessKey": "commerce-dev", "secretKey": "commerce-dev-secret" }],
+      "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+    }
+  ]
+}

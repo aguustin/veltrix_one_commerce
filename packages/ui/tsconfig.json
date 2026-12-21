@@ -1,0 +1,5 @@
+{
+  "extends": "@commerce/config/tsconfig/next.json",
+  "compilerOptions": { "jsx": "react-jsx", "plugins": [], "incremental": false },
+  "include": ["src/**/*.ts", "src/**/*.tsx", ".storybook/**/*.ts", ".storybook/**/*.tsx"]
+}

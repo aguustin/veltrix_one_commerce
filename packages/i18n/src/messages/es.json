@@ -1,0 +1,676 @@
+{
+  "app": {
+    "productName": "Veltrix One · Commerce",
+    "shortName": "Veltrix One Commerce",
+    "loading": "Cargando…"
+  },
+  "ui": {
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "clear": "Quitar selección",
+    "remove": "Quitar",
+    "search": "Buscar",
+    "noResults": "Sin resultados",
+    "loading": "Cargando…",
+    "loadMore": "Cargar más",
+    "selectAll": "Seleccionar todo",
+    "selectRow": "Seleccionar fila",
+    "selected": "{count, plural, one {# seleccionado} other {# seleccionados}}",
+    "columns": "Columnas",
+    "required": "Obligatorio",
+    "select": "Elegir…",
+    "discardTitle": "¿Descartar los cambios?",
+    "discardBody": "Los cambios sin guardar se pierden.",
+    "discard": "Descartar cambios",
+    "keepEditing": "Seguir editando",
+    "addFilter": "Filtro",
+    "apply": "Aplicar",
+    "notifications": "Avisos",
+    "editCell": "Editar {column}",
+    "moveUp": "Subir {name}",
+    "moveDown": "Bajar {name}",
+    "edit": "Editar",
+    "save": "Guardar",
+    "empty": "Sin datos",
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "bulletList": "Lista",
+    "orderedList": "Lista numerada",
+    "link": "Enlace",
+    "linkUrl": "Dirección del enlace",
+    "more": "Más acciones"
+  },
+  "common": {
+    "save": "Guardar cambios",
+    "saved": "Cambios guardados",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "actions": "Acciones",
+    "moreActions": "Más acciones de {name}",
+    "none": "Ninguno",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "name": "Nombre",
+    "nameEs": "Nombre en español",
+    "nameEn": "Nombre en inglés",
+    "nameEnHint": "Si lo dejas vacío se usa el nombre en español",
+    "description": "Descripción",
+    "status": "Estado",
+    "never": "Nunca",
+    "yes": "Sí",
+    "no": "No",
+    "undo": "Deshacer",
+    "languages": {
+      "es": "Español",
+      "en": "Inglés"
+    },
+    "notSet": "Sin definir"
+  },
+  "nav": {
+    "main": "Principal",
+    "toggle": "Contraer o expandir la navegación",
+    "more": "Más",
+    "skip": "Ir al contenido",
+    "groups": {
+      "commercial": "Comercial",
+      "operations": "Operaciones",
+      "management": "Gestión",
+      "config": "Configuración"
+    },
+    "home": "Inicio",
+    "sales": "Ventas",
+    "pos": "Punto de venta",
+    "customers": "Clientes",
+    "catalog": "Catálogo",
+    "inventory": "Inventario",
+    "purchasing": "Compras",
+    "cash": "Caja",
+    "payments": "Pagos",
+    "reports": "Reportes",
+    "finance": "Finanzas",
+    "settings": "Administración",
+    "short": {
+      "pos": "POS",
+      "settings": "Admin."
+    }
+  },
+  "header": {
+    "search": "Buscar o ejecutar…",
+    "searchLabel": "Buscar o ejecutar",
+    "goTo": "Ir a",
+    "commands": "Acciones",
+    "useLight": "Usar tema claro",
+    "useDark": "Usar tema oscuro",
+    "useSystem": "Usar tema automático",
+    "help": "Atajos de teclado"
+  },
+  "shortcuts": {
+    "palette": "Buscar o ejecutar",
+    "localSearch": "Buscar en la vista",
+    "help": "Ver los atajos",
+    "goTo": "Ir a {place}",
+    "rows": "Recorrer los registros"
+  },
+  "home": {
+    "title": "Inicio",
+    "greeting": "Hola, {name}",
+    "emptyTitle": "Todavía no hay movimientos",
+    "emptyBody": "Acá vas a ver ventas, caja y stock de tu sucursal cuando empieces a operar.",
+    "setupTitle": "Administración",
+    "onboardingTitle": "Configurá tu comercio",
+    "onboardingBody": "Indicá el rubro, la moneda y los canales de venta. Podés hacerlo ahora o más adelante; no bloquea nada.",
+    "onboardingAction": "Configurar"
+  },
+  "module": {
+    "emptyTitle": "Este módulo aún no está disponible",
+    "emptyBody": "Se habilitará en una próxima versión de Commerce.",
+    "backHome": "Ir a Inicio"
+  },
+  "preferences": {
+    "title": "Preferencias",
+    "description": "Sólo cambian tu experiencia en Commerce.",
+    "theme": "Tema",
+    "themeLight": "Claro",
+    "themeDark": "Oscuro",
+    "themeSystem": "Automático",
+    "density": "Densidad de las tablas",
+    "densityComfortable": "Cómoda",
+    "densityCompact": "Compacta",
+    "language": "Idioma",
+    "languageEs": "Español",
+    "languageEn": "English",
+    "default": "Predeterminado ({value})",
+    "timezone": "Zona horaria",
+    "saved": "Preferencias guardadas"
+  },
+  "user": {
+    "menu": "Menú de usuario",
+    "logout": "Cerrar sesión"
+  },
+  "auth": {
+    "signIn": "Iniciar sesión",
+    "signedOut": "Cerraste sesión.",
+    "signInAgain": "Volver a iniciar sesión"
+  },
+  "access": {
+    "title": "No puedes acceder a Commerce",
+    "contactAdmin": "Consulta con un administrador de tu organización.",
+    "productNotEnabled": "Tu organización no tiene habilitado Veltrix One · Commerce.",
+    "organizationSuspended": "La organización está suspendida.",
+    "organizationUnavailable": "La organización no está disponible.",
+    "commerceAccessRequired": "Tu usuario no tiene acceso a Commerce.",
+    "generic": "No tienes acceso a este recurso.",
+    "pendingTitle": "Tu acceso está casi listo",
+    "pendingBody": "Ya perteneces a {organization} en Commerce, pero todavía no tienes un rol. Un administrador de Commerce debe asignártelo.",
+    "recoverBody": "Commerce no tiene un administrador activo. Como administrador de la organización puedes asumir ese rol. El cambio queda registrado en la auditoría.",
+    "recoverAction": "Asumir como administrador de Commerce",
+    "recoverConfirm": "¿Asumir como administrador de Commerce?",
+    "recoverConfirmBody": "Reemplaza tu rol actual y te da acceso a todos los datos y la configuración de Commerce.",
+    "noPermissionTitle": "No tienes permiso para ver esta página",
+    "noPermissionBody": "Si la necesitas para tu trabajo, pídele acceso a un administrador de Commerce."
+  },
+  "errors": {
+    "title": "Algo salió mal",
+    "generic": "Ocurrió un error inesperado.",
+    "retry": "Reintentar",
+    "reference": "Código de referencia: {requestId}",
+    "platformUnavailable": "No pudimos comunicarnos con la plataforma Veltrix. Inténtalo en unos minutos.",
+    "notFoundTitle": "No encontramos esta página",
+    "notFoundBody": "Puede que se haya movido o eliminado."
+  },
+  "problems": {
+    "validation_failed": "Revisa los datos e inténtalo de nuevo.",
+    "not_found": "Ya no existe. Actualiza la página.",
+    "conflict": "El estado actual no permite este cambio. Actualiza la página y revisa los datos.",
+    "version_conflict": "Otra persona lo modificó mientras lo editabas. Actualiza la página para ver la última versión.",
+    "rate_limited": "Demasiadas solicitudes seguidas. Espera un momento.",
+    "forbidden": "No tienes permiso para hacer esto.",
+    "role_required": "Necesitas un rol de Commerce para hacer esto.",
+    "feature_not_available": "Tu plan no incluye esta función.",
+    "permission_escalation": "No puedes otorgar ni quitar permisos que tú no tienes.",
+    "last_admin": "Es el único administrador activo de Commerce. Asigna ese rol a otra persona primero.",
+    "role_locked": "El rol de administrador no se puede modificar.",
+    "role_in_use": "Hay usuarios con este rol. Asígnales otro antes de eliminarlo.",
+    "network": "No hay conexión con el servidor. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "validation": {
+    "required": "Completa este campo",
+    "invalid": "Revisa este valor",
+    "duplicated": "Ya existe otro con ese código.",
+    "base_currency_locked": "No se puede cambiar porque ya hay tasas de cambio cargadas",
+    "future_date": "La fecha no puede ser futura",
+    "rate": "Escribe un número mayor que cero, con hasta 10 decimales",
+    "in_use": "Está en uso en uno o más registros",
+    "incompatible_type": "No se puede cambiar a ese tipo sin perder datos",
+    "unknown_field": "Ese campo ya no existe",
+    "not_allowed": "No tienes permiso para usar este valor",
+    "not_found": "Ya no existe. Elige otro",
+    "invalid_option": "Elige una de las opciones",
+    "invalid_number": "Escribe un número",
+    "invalid_date": "Escribe una fecha válida",
+    "invalid_url": "Escribe una dirección que empiece con https://",
+    "invalid_email": "Escribe un correo válido",
+    "invalid_phone": "Escribe un teléfono válido, sólo con números",
+    "invalid_domain": "Escribe un dominio válido, por ejemplo empresa.com",
+    "tax_id_taken": "Otra empresa ya tiene esta identificación fiscal",
+    "hierarchy_cycle": "Una empresa no puede depender de sí misma ni de una de sus filiales",
+    "hierarchy_too_deep": "El grupo tiene demasiados niveles",
+    "already_linked": "Ya están vinculados",
+    "before_start": "Debe ser posterior al inicio",
+    "past_date": "La fecha debe ser futura",
+    "upload_incomplete": "El archivo no llegó completo. Súbelo de nuevo",
+    "not_scanned": "El archivo todavía no se puede descargar",
+    "different_kind": "Sólo se fusionan registros del mismo tipo",
+    "too_big": "Es demasiado largo",
+    "invalid_operator": "Ese filtro no se puede aplicar",
+    "in_future": "Lo que ya ocurrió no puede tener una fecha futura",
+    "not_planned": "Sólo se puede cambiar la serie desde una actividad pendiente",
+    "logged": "Se registró como ya ocurrida: no se puede volver a pendiente",
+    "invalid_timezone": "Elige una zona horaria válida",
+    "regular_exists": "Ya hay un precio habitual en esta lista. Edítalo o carga un precio temporal.",
+    "overlap": "Se superpone con otro precio temporal de esta lista.",
+    "bundle_sum_of_items": "El precio de este paquete es la suma de sus componentes.",
+    "has_list": "El cliente ya tiene una lista asignada en esta moneda.",
+    "in_active_bundle": "Es componente de un paquete activo.",
+    "nested_bundle": "Un paquete no puede incluir otro paquete.",
+    "not_bundle": "Sólo los paquetes tienen componentes.",
+    "self": "No puede incluirse a sí mismo.",
+    "cycle": "Generaría un ciclo de categorías.",
+    "default": "No se puede quitar la marca de predeterminada: elige otra.",
+    "default_list": "Es la lista predeterminada de la moneda.",
+    "not_enabled": "La moneda no está habilitada.",
+    "currency_mismatch": "La moneda no coincide.",
+    "invalid_percent": "Porcentaje no válido.",
+    "inactive": "El producto está inactivo.",
+    "missing_rate": "Falta la tasa de cambio para convertir.",
+    "locked": "La versión ya se envió y no se puede modificar.",
+    "approval_required": "Esta versión necesita aprobación antes de enviarse.",
+    "approval_not_required": "Esta versión no necesita aprobación.",
+    "pending_approval": "La versión está esperando aprobación.",
+    "no_approvers": "Ninguna persona puede aprobar esta regla. Revisa la configuración de aprobaciones.",
+    "already_accepted": "Otra propuesta de esta oportunidad ya fue aceptada.",
+    "opportunity_closed": "La oportunidad está cerrada.",
+    "not_ready": "El PDF todavía se está generando.",
+    "proposal_document": "Es el PDF o la evidencia de una propuesta: no se puede eliminar.",
+    "past": "La fecha ya pasó.",
+    "future": "La fecha no puede ser futura.",
+    "mismatch": "No coincide con el precio de lista.",
+    "sent": "La propuesta ya se envió.",
+    "closed": "La propuesta está cerrada.",
+    "approved": "La versión ya fue aprobada.",
+    "deleted": "El registro fue eliminado.",
+    "duplicate": "Ya existe.",
+    "edit_prices": "No tienes permiso para cambiar precios de lista.",
+    "no_price": "Este producto no tiene precio vigente en la lista.",
+    "last_active_branch": "Es la única sucursal activa: no se puede desactivar.",
+    "default_warehouse": "Es el depósito predeterminado: elegí otro antes de desactivarlo.",
+    "inactive_branch": "La sucursal está inactiva.",
+    "inactive_warehouse": "El depósito está inactivo."
+  },
+  "scopes": {
+    "none": "Ninguno",
+    "own": "Propios",
+    "branch": "Sucursal",
+    "org": "Organización",
+    "granted": "Sí",
+    "denied": "No"
+  },
+  "permissions": {
+    "resources": {
+      "sales": "Ventas",
+      "customers": "Clientes",
+      "catalog": "Catálogo",
+      "inventory": "Inventario",
+      "purchasing": "Compras",
+      "cash": "Caja",
+      "payments": "Pagos",
+      "finance": "Finanzas",
+      "reports": "Reportes"
+    },
+    "actions": {
+      "view": "Ver",
+      "create": "Crear",
+      "manage": "Gestionar",
+      "export": "Exportar",
+      "import": "Importar"
+    },
+    "special": {
+      "catalog": {
+        "prices": {
+          "manage": "Gestionar precios y listas"
+        },
+        "promotions": {
+          "manage": "Gestionar promociones"
+        }
+      },
+      "inventory": {
+        "move": "Registrar movimientos de stock",
+        "transfer": "Transferir entre depósitos",
+        "count": "Hacer conteos",
+        "adjust": {
+          "approve": "Aprobar ajustes de stock"
+        },
+        "negative_stock": "Vender o mover sin stock (excepción)"
+      },
+      "purchasing": {
+        "approve": "Aprobar órdenes de compra",
+        "receive": "Recibir mercadería"
+      },
+      "suppliers": {
+        "manage": "Gestionar proveedores"
+      },
+      "sales": {
+        "cancel": "Anular ventas",
+        "return": "Registrar cambios y devoluciones",
+        "discount": {
+          "_": "Aplicar descuentos",
+          "exceed": "Superar el descuento máximo (excepción)"
+        },
+        "price": {
+          "override": "Cambiar el precio en la venta (excepción)"
+        }
+      },
+      "pos": {
+        "use": "Usar el punto de venta"
+      },
+      "customers": {
+        "merge": "Fusionar clientes duplicados",
+        "credit": {
+          "manage": "Gestionar cuenta corriente y crédito",
+          "exception": "Vender por encima del crédito (excepción)"
+        }
+      },
+      "cash": {
+        "operate": "Operar caja (abrir, cobrar, cerrar)",
+        "difference": {
+          "approve": "Aprobar diferencias de arqueo"
+        },
+        "treasury": {
+          "manage": "Gestionar tesorería"
+        },
+        "closure": {
+          "correct": "Corregir cierres de caja (excepción)"
+        }
+      },
+      "payments": {
+        "reconcile": "Conciliar pagos",
+        "refund": "Hacer reembolsos",
+        "providers": {
+          "manage": "Configurar medios y proveedores de pago"
+        }
+      },
+      "reports": {
+        "export": "Exportar reportes"
+      },
+      "audit": {
+        "view": "Ver la auditoría"
+      },
+      "members": {
+        "manage": "Gestionar usuarios y sus sucursales"
+      },
+      "roles": {
+        "manage": "Gestionar roles y excepciones"
+      },
+      "settings": {
+        "organization": {
+          "manage": "Configurar la organización"
+        },
+        "branches": {
+          "manage": "Gestionar sucursales y depósitos"
+        }
+      }
+    }
+  },
+  "settings": {
+    "title": "Administración",
+    "section": "Sección de configuración",
+    "groups": {
+      "personal": "Personal",
+      "general": "Comercio",
+      "access": "Usuarios y permisos",
+      "control": "Control"
+    },
+    "me": "Preferencias",
+    "organization": "Organización",
+    "users": "Usuarios de Commerce",
+    "roles": "Roles",
+    "overrides": "Excepciones por usuario",
+    "audit": "Auditoría",
+    "auditPage": {
+      "title": "Auditoría",
+      "description": "Quién hizo qué y cuándo. Los registros no se pueden editar ni eliminar y se conservan 2 años.",
+      "viewLabel": "Vista",
+      "views": {
+        "all": "Todo",
+        "security": "Eventos de seguridad"
+      },
+      "securityNote": "Incluye denegaciones reiteradas, exportaciones grandes y cambios de permisos registrados por Commerce. Los ingresos y otros eventos de acceso los registra la plataforma Veltrix.",
+      "filters": {
+        "from": "Desde",
+        "to": "Hasta",
+        "actor": "Usuario",
+        "anyone": "Cualquiera",
+        "actorType": "Origen",
+        "any": "Todos",
+        "category": "Categoría",
+        "entity": "Entidad",
+        "action": "Acción",
+        "actionPlaceholder": "p. ej. branch.",
+        "branch": "Sucursal"
+      },
+      "columns": {
+        "occurredAt": "Fecha y hora",
+        "actor": "Actor",
+        "action": "Acción",
+        "entity": "Registro",
+        "category": "Categoría",
+        "summary": "Campos",
+        "ip": "IP",
+        "branch": "Sucursal"
+      },
+      "actors": {
+        "member": "Usuario",
+        "system": "Sistema",
+        "automation": "Automatización",
+        "import": "Importación",
+        "api": "API",
+        "platform": "Plataforma"
+      },
+      "categories": {
+        "data": "Datos",
+        "assignment": "Asignación",
+        "permissions": "Permisos",
+        "administration": "Administración",
+        "security": "Seguridad",
+        "automation": "Automatización",
+        "data_exchange": "Importación y exportación",
+        "operations": "Operaciones"
+      },
+      "entities": {
+        "organization": "Organización",
+        "settings": "Configuración",
+        "branch": "Sucursal",
+        "warehouse": "Depósito",
+        "location": "Ubicación",
+        "member": "Usuario",
+        "role": "Rol"
+      },
+      "detail": {
+        "action": "Código de acción",
+        "userAgent": "Navegador",
+        "requestId": "Id. de solicitud",
+        "changes": "Cambios",
+        "noChanges": "Sin cambios de campos.",
+        "context": "Contexto",
+        "changedTo": "cambió a"
+      },
+      "empty": "Todavía no hay registros de auditoría",
+      "emptyFiltered": "Ningún registro coincide con los filtros"
+    },
+    "branches": "Sucursales y depósitos"
+  },
+  "organization": {
+    "description": "Valores por defecto para todo Commerce.",
+    "nameHint": "Se cambia en la plataforma Veltrix One",
+    "baseCurrency": "Moneda base",
+    "baseCurrencyHint": "Los totales y reportes se expresan en esta moneda. Después de cargar tasas de cambio ya no se puede cambiar.",
+    "defaultLocale": "Idioma predeterminado",
+    "timezone": "Zona horaria",
+    "fiscalYearStartMonth": "Inicio del año fiscal",
+    "weekStart": "La semana empieza el",
+    "businessType": "Rubro",
+    "businessTypeHint": "Orienta los valores iniciales; no limita funciones.",
+    "businessTypes": {
+      "apparel": "Indumentaria y calzado",
+      "electronics": "Electrónica y tecnología",
+      "hardware": "Ferretería y construcción",
+      "pets": "Mascotas",
+      "grocery": "Almacén y dietética",
+      "perfumery": "Perfumería",
+      "cosmetics": "Cosmética",
+      "bookstore": "Librería",
+      "home": "Bazar y hogar",
+      "other": "Otro"
+    },
+    "salesChannels": "Canales de venta",
+    "channels": {
+      "store": "Local",
+      "whatsapp": "WhatsApp",
+      "social": "Redes sociales",
+      "phone": "Teléfono",
+      "assisted": "Venta asistida",
+      "online": "Tienda online"
+    },
+    "onboardingBanner": "Completá estos datos para terminar la configuración inicial. Podés cambiarlos cuando quieras.",
+    "completeOnboarding": "Guardar y terminar"
+  },
+  "users": {
+    "description": "El rol de Commerce define a qué datos accede cada persona. Para invitar o dar de baja usuarios, usa la plataforma Veltrix One.",
+    "search": "Buscar por nombre o correo",
+    "filter": "Mostrar",
+    "filterAll": "Todos",
+    "filterActive": "Activos",
+    "filterPending": "Pendientes de rol",
+    "filterNoAccess": "Sin acceso",
+    "user": "Usuario",
+    "role": "Rol de Commerce",
+    "platformRole": "Rol en la plataforma",
+    "lastSeen": "Último acceso",
+    "pending": "Pendiente de rol",
+    "statusActive": "Activo",
+    "statusNoAccess": "Sin acceso",
+    "assignRole": "Asignar rol",
+    "assignRoleTo": "Rol de {name}",
+    "roleAssigned": "Rol asignado a {name}",
+    "viewPermissions": "Ver permisos",
+    "empty": "No hay usuarios que coincidan",
+    "emptyBody": "Prueba con otro nombre o cambia el filtro.",
+    "branches": "Sucursales",
+    "branchesHint": "Con alcance \"sucursal\" ve y opera solo en estas.",
+    "defaultBranch": "{branch} (predeterminada)",
+    "defaultBranchLabel": "Sucursal predeterminada",
+    "assignBranches": "Asignar sucursales",
+    "assignBranchesTo": "Sucursales de {name}",
+    "branchesSaved": "Sucursales de {name} actualizadas"
+  },
+  "roles": {
+    "description": "Cada usuario tiene un rol. El rol define qué puede hacer y sobre qué registros.",
+    "create": "Crear rol",
+    "created": "Rol creado",
+    "duplicate": "Duplicar",
+    "copyOf": "Copia de {name}",
+    "users": "Usuarios",
+    "type": "Tipo",
+    "typeTemplate": "Inicial",
+    "typeCustom": "Propio",
+    "lockedNotice": "El administrador de Commerce tiene siempre todos los permisos. Este rol no se edita ni se elimina.",
+    "readOnlyNotice": "Puedes ver este rol, pero no modificarlo.",
+    "matrix": "Permisos por módulo",
+    "matrixHint": "Propios: registros a su cargo. Equipo: los de sus equipos. Organización: todos. Ninguna acción puede superar el alcance de Ver.",
+    "module": "Módulo",
+    "special": "Permisos especiales",
+    "admin": "Administración",
+    "affects": "{count, plural, =0 {Ningún usuario tiene este rol} one {Afecta a # usuario} other {Afecta a # usuarios}}",
+    "deleteTitle": "¿Eliminar el rol {name}?",
+    "deleteBody": "Esta acción no se puede deshacer.",
+    "deleteAction": "Eliminar rol",
+    "deleted": "Rol eliminado"
+  },
+  "overrides": {
+    "description": "Concede o limita permisos puntuales a una persona, y consulta qué puede hacer.",
+    "member": "Usuario",
+    "pickTitle": "Elige un usuario",
+    "pickBody": "Verás sus excepciones y el resultado final de sus permisos.",
+    "tabOverrides": "Excepciones",
+    "tabEffective": "Permisos efectivos",
+    "add": "Agregar excepción",
+    "added": "Excepción agregada",
+    "removed": "Excepción quitada",
+    "permission": "Permiso",
+    "effect": "Efecto",
+    "grant": "Concede",
+    "restrict": "Limita",
+    "scope": "Alcance",
+    "expires": "Vence",
+    "expiresHint": "Déjalo vacío para que no venza",
+    "expired": "Vencida",
+    "reason": "Motivo",
+    "empty": "Sin excepciones",
+    "emptyBody": "Sus permisos son los de su rol.",
+    "needsRole": "Esta persona no tiene un rol de Commerce. Asígnale uno antes de agregar excepciones.",
+    "lockedRole": "El administrador de Commerce tiene todos los permisos: no admite excepciones.",
+    "removeTitle": "¿Quitar esta excepción?",
+    "removeBody": "{permission} volverá a ser lo que define su rol.",
+    "result": "Resultado",
+    "fromRole": "Según su rol",
+    "why": "Por qué cambia",
+    "limited": {
+      "override": "Excepción",
+      "requires": "Limitado por otro permiso",
+      "plan": "Fuera del plan"
+    }
+  },
+  "history": {
+    "actions": {
+      "organization_provisioned": "habilitó Commerce en la organización",
+      "organization_synced": "sincronizó la organización",
+      "organization_updated": "actualizó la organización",
+      "organization_settings_updated": "modificó la configuración",
+      "organization_onboarding_completed": "completó la configuración inicial",
+      "organization_suspended": "suspendió la organización",
+      "organization_reactivated": "reactivó la organización",
+      "organization_deleted": "dio de baja la organización",
+      "member_created": "incorporó un usuario",
+      "member_updated": "actualizó un usuario",
+      "member_deactivated": "desactivó un usuario",
+      "member_preferences_updated": "cambió sus preferencias",
+      "member_role_assigned": "asignó un rol",
+      "member_permissions_changed": "cambió excepciones de permisos",
+      "member_branches_changed": "cambió las sucursales de un usuario",
+      "role_created": "creó un rol",
+      "role_updated": "modificó un rol",
+      "role_deleted": "eliminó un rol",
+      "branch_created": "creó una sucursal",
+      "branch_updated": "modificó una sucursal",
+      "warehouse_created": "creó un depósito",
+      "warehouse_updated": "modificó un depósito",
+      "location_created": "creó una ubicación",
+      "location_updated": "modificó una ubicación",
+      "access_admin_bootstrapped": "asignó el administrador inicial",
+      "access_admin_recovered": "recuperó el acceso de administrador",
+      "access_denied_repeatedly": "registró rechazos repetidos"
+    }
+  },
+  "context": {
+    "label": "Organización y sucursal de trabajo",
+    "organization": "Organización",
+    "branch": "Sucursal",
+    "noBranches": "No tenés sucursales asignadas.",
+    "current": "Actual",
+    "switchOrganization": "Cambiar de organización"
+  },
+  "pos": {
+    "exit": "Volver al panel",
+    "emptyTitle": "El punto de venta se habilita en la etapa de ventas",
+    "emptyBody": "Acá vas a vender con lector de códigos, teclado o pantalla táctil."
+  },
+  "branches": {
+    "title": "Sucursales y depósitos",
+    "description": "Locales, depósitos y ubicaciones donde se guarda y vende la mercadería.",
+    "branchList": "Sucursales",
+    "newBranch": "Nueva sucursal",
+    "editBranch": "Editar sucursal",
+    "warehouses": "Depósitos",
+    "newWarehouse": "Nuevo depósito",
+    "editWarehouse": "Editar {name}",
+    "noWarehouses": "Esta sucursal no tiene depósitos.",
+    "warehouseCount": "{count, plural, one {# depósito} other {# depósitos}}",
+    "name": "Nombre",
+    "code": "Código",
+    "codeHint": "Letras, números, - y _. Único en la organización.",
+    "address": "Dirección",
+    "phone": "Teléfono",
+    "kind": "Tipo",
+    "kinds": {
+      "sales_floor": "Salón de ventas",
+      "storage": "Depósito",
+      "transit": "En tránsito",
+      "quarantine": "Cuarentena"
+    },
+    "allowsSales": "Permite vender",
+    "default": "Predeterminado",
+    "defaultHint": "Lo usan por defecto las operaciones de la sucursal.",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "yes": "Sí",
+    "no": "No",
+    "actions": "Acciones",
+    "createDefaultWarehouse": "Crear también su depósito principal",
+    "locations": "Ubicaciones",
+    "locationsOf": "Ubicaciones del depósito {code}",
+    "locationsHint": "Opcionales: pasillo, estante o bin dentro del depósito.",
+    "noLocations": "Sin ubicaciones.",
+    "add": "Agregar",
+    "locationActive": "Ubicación {code} activa"
+  }
+}
