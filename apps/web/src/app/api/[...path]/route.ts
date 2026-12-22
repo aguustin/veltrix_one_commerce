@@ -14,6 +14,7 @@ const FORWARD_RESPONSE_HEADERS = [
   'x-request-id',
   'cache-control',
   'location',
+  'content-disposition',
 ];
 
 function problem(status: number, code: ErrorCode, requestId: string) {

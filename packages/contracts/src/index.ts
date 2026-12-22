@@ -8,3 +8,7 @@ export * from './settings';
 export * from './filters';
 export * from './audit';
 export * from './branches';
+export * from './catalog';
+export * from './inventory';
+export * from './purchasing';
+export * from './finance';

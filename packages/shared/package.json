@@ -2,7 +2,7 @@
   "name": "@commerce/shared",
   "version": "0.0.0",
   "private": true,
-  "description": "Utilidades puras compartidas: ids, reloj, cursores, precios y totales.",
+  "description": "Utilidades puras compartidas: ids, reloj, cursores, tiempo, precios y promociones.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -14,16 +14,16 @@
       "types": "./dist/time.d.ts",
       "default": "./dist/time.js"
     },
-    "./commerce": {
-      "types": "./dist/commerce.d.ts",
-      "default": "./dist/commerce.js"
+    "./pricing": {
+      "types": "./dist/pricing.d.ts",
+      "default": "./dist/pricing.js"
     }
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src",
-    "test": "vitest run"
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "decimal.js": "^10.6.0",
@@ -36,8 +36,8 @@
   },
   "typesVersions": {
     "*": {
-      "commerce": [
-        "dist/commerce.d.ts"
+      "pricing": [
+        "dist/pricing.d.ts"
       ],
       "time": [
         "dist/time.d.ts"

@@ -11,8 +11,12 @@ import { AccessGuard } from './modules/access/access.guard';
 import { AccessModule } from './modules/access/access.module';
 import { AuditLogModule } from './modules/audit-log/audit-log.module';
 import { AuditModule } from './modules/audit/audit.module';
+import { CatalogModule } from './modules/catalog/catalog.module';
+import { FinanceModule } from './modules/finance/finance.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
 import { AuthGuard } from './modules/platform/auth/auth.guard';
 import { PlatformModule } from './modules/platform/platform.module';
+import { PurchasingModule } from './modules/purchasing/purchasing.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { StructureModule } from './modules/structure/structure.module';
 
@@ -24,6 +28,10 @@ export const DOMAIN_MODULES = [
   SettingsModule,
   StructureModule,
   AuditLogModule,
+  CatalogModule,
+  InventoryModule,
+  FinanceModule,
+  PurchasingModule,
 ];
 
 @Module({

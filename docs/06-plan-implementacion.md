@@ -105,6 +105,8 @@ Incluye:
 
 ## 7. Etapa 5 — Clientes, ventas y POS
 
+> **Facturación electrónica (`P02` resuelta):** esta etapa incluye la emisión de comprobantes con ARCA mediante un adaptador detrás de un puerto propio (CAE, tipos A/B/C, punto de venta y contingencia). Requisitos en [08 §10](08-diagnostico-etapa-0.md).
+
 **Objetivo:** habilitar la operación comercial.
 
 Incluye:
@@ -280,7 +282,7 @@ Se consideran posibles etapas futuras:
 - Integración con marketplaces.
 - Aplicación móvil nativa.
 - POS offline completo.
-- Facturación fiscal y contabilidad.
+- Contabilidad. (La facturación electrónica con ARCA se adelantó a E5: `P02` de [08](08-diagnostico-etapa-0.md).)
 - Fidelización avanzada.
 - Logística avanzada.
 - Inteligencia artificial y predicción.
