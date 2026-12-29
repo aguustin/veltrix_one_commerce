@@ -18,11 +18,18 @@ const list = (byDefault: string) =>
 
 const EnvShape = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  /**
+   * Entorno de despliegue (05 §12). Staging corre con NODE_ENV=production pero puede usar la
+   * plataforma simulada; producción no.
+   */
+  DEPLOY_ENV: z.enum(['local', 'staging', 'production']).default('local'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   API_PORT: z.coerce.number().int().positive().default(3101),
 
   DATABASE_URL: z.string().url(),
   DATABASE_LOG_QUERIES: bool,
+  /** Consultas más lentas que esto (ms) se registran como advertencia; 0 lo desactiva. */
+  DATABASE_SLOW_QUERY_MS: z.coerce.number().int().min(0).default(500),
   REDIS_URL: z.string().url(),
 
   /** dev = tools/dev-platform · veltrix = contrato real (no disponible: falla al iniciar). */
@@ -39,6 +46,15 @@ const EnvShape = z.object({
    */
   PLATFORM_OWNER_ROLES: list('owner'),
   PLATFORM_ADMIN_ROLES: list('owner,admin'),
+
+  /**
+   * Token para leer /metrics (Authorization: Bearer). Sin valor, /metrics responde 404.
+   */
+  METRICS_TOKEN: z
+    .string()
+    .min(24)
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
 
   OTEL_EXPORTER_OTLP_ENDPOINT: z
     .string()
@@ -86,6 +102,26 @@ const EnvShape = z.object({
 
   /** Plazo de la papelera y para deshacer fusiones (D13). */
   TRASH_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+
+  // ── Facturación electrónica (ARCA, P02) ──
+  /** Clave para cifrar el certificado, la clave privada y el ticket de acceso (AES-256-GCM). */
+  FISCAL_SECRET_KEY: z.string().min(32).default('commerce-dev-fiscal-secret-key-change-me'),
+  /** Clave para cifrar las credenciales de los proveedores de pago (AES-256-GCM). */
+  PAYMENTS_SECRET_KEY: z.string().min(32).default('commerce-dev-payments-secret-key-change-me'),
+
+  // ── Integración con Veltrix (Etapa 9) ──
+  /** Clave para cifrar los secretos de firma de los webhooks (AES-256-GCM). */
+  INTEGRATIONS_SECRET_KEY: z
+    .string()
+    .min(32)
+    .default('commerce-dev-integrations-secret-key-change-me'),
+  /**
+   * Permite webhooks hacia direcciones privadas o locales (sólo desarrollo). En producción las
+   * URL deben ser https y resolver a direcciones públicas (protección SSRF).
+   */
+  WEBHOOK_ALLOW_PRIVATE_URLS: bool,
+  /** Reintentos máximos de una entrega de webhook antes de darla por fallida. */
+  WEBHOOK_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(20).default(8),
 });
 
 export const EnvSchema = EnvShape.superRefine((env, ctx) => {
@@ -94,7 +130,27 @@ export const EnvSchema = EnvShape.superRefine((env, ctx) => {
     ctx.addIssue({ code: 'custom', path: [path], message });
   if (env.FILE_SCANNER === 'none') fail('FILE_SCANNER', 'el análisis de archivos es obligatorio');
   if (env.SMTP_URL === 'smtp://localhost:1026') fail('SMTP_URL', 'falta el servidor de correo');
-  if (env.S3_SECRET_KEY === 'commerce-dev-secret') fail('S3_SECRET_KEY', 'credencial de desarrollo');
+  if (env.S3_SECRET_KEY === 'commerce-dev-secret')
+    fail('S3_SECRET_KEY', 'credencial de desarrollo');
+  if (env.FISCAL_SECRET_KEY.startsWith('commerce-dev-'))
+    fail('FISCAL_SECRET_KEY', 'clave de desarrollo');
+  if (env.PAYMENTS_SECRET_KEY.startsWith('commerce-dev-'))
+    fail('PAYMENTS_SECRET_KEY', 'clave de desarrollo');
+  if (env.INTEGRATIONS_SECRET_KEY.startsWith('commerce-dev-'))
+    fail('INTEGRATIONS_SECRET_KEY', 'clave de desarrollo');
+  if (env.WEBHOOK_ALLOW_PRIVATE_URLS)
+    fail('WEBHOOK_ALLOW_PRIVATE_URLS', 'no se permiten webhooks a direcciones privadas');
+  if (env.DEPLOY_ENV === 'local') fail('DEPLOY_ENV', 'indicar staging o production');
+  if (env.DEPLOY_ENV === 'production') {
+    if (env.PLATFORM_ADAPTER === 'dev')
+      fail('PLATFORM_ADAPTER', 'la plataforma simulada no se usa en producción');
+    if (env.PLATFORM_API_KEY.startsWith('dev-'))
+      fail('PLATFORM_API_KEY', 'credencial de desarrollo');
+    if (env.PLATFORM_EVENTS_SECRET.startsWith('dev-'))
+      fail('PLATFORM_EVENTS_SECRET', 'secreto de desarrollo');
+    if (!env.METRICS_TOKEN || env.METRICS_TOKEN.startsWith('dev-'))
+      fail('METRICS_TOKEN', 'el monitoreo es obligatorio en producción');
+  }
 });
 
 export type Env = z.infer<typeof EnvSchema>;

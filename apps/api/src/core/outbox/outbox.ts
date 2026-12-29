@@ -38,6 +38,7 @@ export class Outbox {
         actorType: ctx?.actorType ?? 'system',
         actorId: ctx?.actorId ?? null,
         requestId: ctx?.requestId ?? null,
+        correlationId: ctx?.correlationId ?? ctx?.requestId ?? null,
         payload: input.payload ?? {},
       },
     });

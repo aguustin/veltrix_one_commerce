@@ -53,7 +53,8 @@ export const IvaRate = z.enum([
   'not_taxed',
 ]);
 export const ProductCodeKind = z.enum(['barcode', 'internal']);
-export const PriceListScope = z.enum(['general', 'branch', 'channel']);
+/** `customer`: sólo se aplica a los clientes o grupos que la tienen asignada. */
+export const PriceListScope = z.enum(['general', 'branch', 'channel', 'customer']);
 export const PromotionType = z.enum(['percent', 'amount', 'promo_price', 'quantity', 'combo']);
 export const PriceChangeSource = z.enum(['manual', 'bulk', 'import']);
 /** Unidades que admiten cantidades fraccionadas. */
@@ -436,7 +437,8 @@ const scopeFields = (v: {
   v.scope === undefined ||
   (v.scope === 'general' && !v.branchId && !v.channel) ||
   (v.scope === 'branch' && !!v.branchId && !v.channel) ||
-  (v.scope === 'channel' && !!v.channel && !v.branchId);
+  (v.scope === 'channel' && !!v.channel && !v.branchId) ||
+  (v.scope === 'customer' && !v.branchId && !v.channel);
 
 export const CreatePriceListSchema = z
   .object({

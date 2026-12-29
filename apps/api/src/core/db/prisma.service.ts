@@ -1,8 +1,16 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { Inject, Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from '@nestjs/common';
 import { createPrismaClient, type Prisma, type PrismaClient } from '@commerce/db';
 import { ENV } from '../config/config.module';
 import type { Env } from '../config/env';
+import { requestContext } from '../context/request-context';
+import { metrics } from '../observability/metrics';
 import { applyTenantGuard } from './tenant-guard';
 
 /** Organización activa de la transacción en curso (la fija TenantDb). */
@@ -57,7 +65,20 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   readonly client: AppPrismaClient;
 
   constructor(@Inject(ENV) env: Env) {
-    this.base = createPrismaClient({ url: env.DATABASE_URL, logQueries: env.DATABASE_LOG_QUERIES });
+    const logger = new Logger('SlowQuery');
+    this.base = createPrismaClient({
+      url: env.DATABASE_URL,
+      logQueries: env.DATABASE_LOG_QUERIES,
+      slowQueryMs: env.DATABASE_SLOW_QUERY_MS,
+      onSlowQuery: ({ durationMs, query }) => {
+        metrics.inc('commerce_db_slow_queries_total');
+        const ctx = requestContext.get();
+        logger.warn(
+          { durationMs, query, requestId: ctx?.requestId, organizationId: ctx?.organizationId },
+          'Consulta lenta',
+        );
+      },
+    });
     this.client = extend(this.base);
   }
 

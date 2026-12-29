@@ -71,7 +71,11 @@ export class SettingsService {
           version: { increment: 1 },
         },
       });
-      await this.record(tx, completes ? 'organization.onboarding_completed' : 'organization.settings_updated', changes);
+      await this.record(
+        tx,
+        completes ? 'organization.onboarding_completed' : 'organization.settings_updated',
+        changes,
+      );
       return this.read(tx);
     });
   }
@@ -91,7 +95,9 @@ export class SettingsService {
       fiscalYearStartMonth: s.fiscalYearStartMonth,
       weekStart: s.weekStart,
       businessType: businessType.success ? businessType.data : null,
-      salesChannels: s.salesChannels.filter((c) => SalesChannel.safeParse(c).success) as OrganizationSettings['salesChannels'],
+      salesChannels: s.salesChannels.filter(
+        (c) => SalesChannel.safeParse(c).success,
+      ) as OrganizationSettings['salesChannels'],
       onboardingCompletedAt: s.onboardingCompletedAt?.toISOString() ?? null,
       version: s.version,
     };

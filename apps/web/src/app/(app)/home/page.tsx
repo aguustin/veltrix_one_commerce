@@ -3,7 +3,8 @@ import { buttonClass, Card, EmptyState, PageHeader } from '@commerce/ui';
 import { ChevronRight, House, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { getAccess, getMe, getOrganizationSettings } from '@/lib/api';
+import { SetupChecklist } from '@/components/home/setup-checklist';
+import { getAccess, getMe, getOrganizationSettings, getSetupProgress } from '@/lib/api';
 import { visibleSettings } from '@/lib/navigation';
 
 export default async function HomePage() {
@@ -12,8 +13,12 @@ export default async function HomePage() {
   const t = await getTranslations();
   const can = (...anyOf: PermissionKey[]) =>
     anyOf.some((key) => (access.data.permissions[key] ?? 'none') !== 'none');
-  const settings = can('settings.organization.manage') ? await getOrganizationSettings() : null;
+  const admin = can('settings.organization.manage');
+  const [settings, progress] = admin
+    ? await Promise.all([getOrganizationSettings(), getSetupProgress()])
+    : [null, null];
   const onboardingPending = settings?.ok === true && settings.data.onboardingCompletedAt === null;
+  const setupPending = progress?.ok === true && !progress.data.completed;
   const setup = visibleSettings(can)
     .filter((g) => g.id !== 'personal')
     .flatMap((g) => g.entries);
@@ -24,7 +29,9 @@ export default async function HomePage() {
         description={me.data.organization.name}
       />
       <div className="flex flex-col gap-4">
-        {onboardingPending ? (
+        {setupPending ? (
+          <SetupChecklist progress={progress.data} />
+        ) : onboardingPending ? (
           <Card>
             <EmptyState
               icon={Sparkles}

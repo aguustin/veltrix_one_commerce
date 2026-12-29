@@ -119,7 +119,57 @@
     "setupTitle": "Administration",
     "onboardingTitle": "Set up your store",
     "onboardingBody": "Choose your business type, currency and sales channels. You can do it now or later; nothing is blocked.",
-    "onboardingAction": "Set up"
+    "onboardingAction": "Set up",
+    "setup": {
+      "title": "Getting started",
+      "description": "{done} of {total} steps to start selling. Do them in any order.",
+      "progressLabel": "Getting started progress",
+      "optional": "Optional",
+      "doneLabel": " (done)",
+      "pendingLabel": " (pending)",
+      "steps": {
+        "organization": {
+          "title": "Complete your store details",
+          "body": "Business type, currency, time zone and sales channels."
+        },
+        "branches": {
+          "title": "Review your branches and warehouses",
+          "body": "Each branch sells from a warehouse."
+        },
+        "catalog": {
+          "title": "Add your products",
+          "body": "One by one or by importing a spreadsheet."
+        },
+        "prices": {
+          "title": "Set your prices",
+          "body": "A general price list is enough to start."
+        },
+        "stock": {
+          "title": "Enter your opening stock",
+          "body": "With a receipt, a purchase or a count."
+        },
+        "cash": {
+          "title": "Set up cash registers",
+          "body": "At least one register per branch that takes cash."
+        },
+        "payments": {
+          "title": "Add payment methods",
+          "body": "Cards, transfers and payment providers."
+        },
+        "fiscal": {
+          "title": "Set up electronic invoicing",
+          "body": "CUIT, ARCA certificate and point of sale."
+        },
+        "team": {
+          "title": "Add your team",
+          "body": "Assign each person a role and branches."
+        },
+        "firstSale": {
+          "title": "Make your first sale",
+          "body": "From the point of sale or as an order."
+        }
+      }
+    }
   },
   "module": {
     "emptyTitle": "This module is not available yet",
@@ -141,7 +191,9 @@
     "languageEn": "English",
     "default": "Default ({value})",
     "timezone": "Time zone",
-    "saved": "Preferences saved"
+    "saved": "Preferences saved",
+    "notifyByEmail": "Email me notifications",
+    "notifyByEmailHint": "Besides the in-app notice, we send an email to {email}."
   },
   "user": {
     "menu": "User menu",
@@ -191,7 +243,11 @@
     "last_admin": "This is the only active Commerce administrator. Assign that role to someone else first.",
     "role_locked": "The administrator role can't be changed.",
     "role_in_use": "Some users have this role. Assign them another one before deleting it.",
-    "network": "Can't reach the server. Check your connection and try again."
+    "network": "Can't reach the server. Check your connection and try again.",
+    "plan_limit_reached": "Your plan limit was reached. Free up a spot or upgrade the plan.",
+    "integration_client_required": "This feature is only for integrations.",
+    "scope_required": "The integration lacks the required scope.",
+    "webhook_url_not_allowed": "The webhook address is not allowed."
   },
   "validation": {
     "required": "Fill in this field",
@@ -241,7 +297,7 @@
     "not_enabled": "The currency is not enabled.",
     "currency_mismatch": "The currency does not match.",
     "invalid_percent": "Enter a valid percentage.",
-    "inactive": "The product is inactive.",
+    "inactive": "It is inactive.",
     "missing_rate": "The exchange rate to convert is missing.",
     "locked": "The version was already sent and cannot be changed.",
     "approval_required": "This version needs approval before it is sent.",
@@ -348,7 +404,87 @@
     "order_closed": "The order is closed: it cannot expect a replacement",
     "obligation_paid": "The obligation has payments",
     "managed_by_source": "It is managed from the document that created it",
-    "invalid_tax_id": "Invalid tax ID"
+    "invalid_tax_id": "Invalid tax ID",
+    "already_authorized": "The invoice is already authorized.",
+    "already_processed": "This operation was already recorded.",
+    "base_currency_required": "Include the base currency.",
+    "branch_has_point": "The branch already has an active point of sale.",
+    "cancelled": "It's cancelled.",
+    "currency": "Currency not valid for this operation.",
+    "customer_required": "Choose a customer.",
+    "delivered": "It already has deliveries.",
+    "exceeds": "Exceeds the allowed amount.",
+    "exceeds_paid": "Exceeds what was paid.",
+    "exceeds_pending": "Exceeds what's pending.",
+    "exceeds_returnable": "Exceeds what can be returned.",
+    "exchange_remainder": "The exchange credit exceeds the sale: choose a customer to keep the rest in their favor.",
+    "exchange_used": "That exchange was already used.",
+    "fiscal_cuit_required": "Invoice A requires a customer with a CUIT.",
+    "fiscal_currency": "Only sales in pesos can be invoiced.",
+    "fiscal_disabled": "E-invoicing isn't enabled or isn't fully configured.",
+    "fiscal_identification_required": "Above the walk-in limit: identify the buyer.",
+    "fiscal_no_invoice": "The sale has no invoice to relate the credit note to.",
+    "inactive_customer": "The customer is inactive.",
+    "insufficient_cash": "Not enough cash in the register.",
+    "insufficient_payment": "Payments don't cover the total.",
+    "merged": "The customer was merged.",
+    "must_match_amount": "Refunds must add up to the return amount.",
+    "no_open_shift": "There's no open register to collect cash.",
+    "not_confirmed": "The sale isn't confirmed.",
+    "not_customer_list": "Choose a list with the per-customer scope.",
+    "not_expected": "Not applicable to this operation.",
+    "not_for_sales": "The warehouse isn't enabled for sales.",
+    "open_orders": "It has open orders.",
+    "other_branch": "It belongs to another branch.",
+    "overpaid": "Payments exceed the total.",
+    "paid": "It already has payments.",
+    "price_changed": "Prices changed: check the total.",
+    "same": "Choose a different one.",
+    "shift_open": "There's already an open shift in this register.",
+    "tendered_short": "The tendered amount isn't enough.",
+    "missing_currency": "Count every currency in the shift.",
+    "credit_disabled": "The customer has no credit: approval required.",
+    "credit_overdue": "The customer has overdue debt: approval required.",
+    "credit_limit": "Exceeds the credit limit: approval required.",
+    "not_in_shift": "That currency isn't in the shift.",
+    "exceeds_declared": "You can't withdraw more than you counted.",
+    "same_register": "Choose another register.",
+    "transfers_in_transit": "It has transfers in transit waiting to be received.",
+    "shift_closed": "The shift is already closed.",
+    "not_closed": "The shift is still open.",
+    "unchanged": "It's the same value it already had.",
+    "below_withdrawn": "It can't be less than what was withdrawn at closing.",
+    "exceeds_available": "It exceeds what's available.",
+    "already_settled": "It's already in another settlement.",
+    "has_credits": "It has recorded credits.",
+    "not_recorded": "It's already cancelled.",
+    "already_reversed": "It was already reversed.",
+    "reverse_from_source": "Reverse it by cancelling the operation that created it.",
+    "has_balance": "The account has a balance. Transfer or adjust it before deactivating.",
+    "same_account": "Pick another account.",
+    "exceeds_amount": "It exceeds the payment amount.",
+    "exceeds_outstanding": "It exceeds the obligation's balance.",
+    "direction_mismatch": "The obligation goes the other way (payable or receivable).",
+    "counterparty_mismatch": "The obligation belongs to another counterparty.",
+    "unbalanced": "Both sides of the offset must be equal.",
+    "cancel_from_source": "Cancel it from the operation that created it.",
+    "already_matched": "The line is already reconciled.",
+    "already_reconciled": "The movement is already reconciled.",
+    "other_account": "The movement belongs to another account.",
+    "amount_mismatch": "The amount does not match the line's.",
+    "in_statement": "It is matched with a statement line: unlink it from reconciliation.",
+    "not_matched": "The line is not reconciled.",
+    "unavailable": "Not available right now.",
+    "plan_limit_reached": "Plan limit reached.",
+    "too_many_files": "This record already has the maximum number of attachments.",
+    "admin_role_not_allowed": "Integrations cannot have the administration role.",
+    "out_of_scope": "Some events require scopes the integration does not have.",
+    "https_required": "The address must use https.",
+    "private_address": "The address points to a private network.",
+    "credentials_in_url": "The address cannot include a username or password.",
+    "client_revoked": "The integration is revoked.",
+    "webhook_inactive": "The webhook is not active.",
+    "job_expired": "The event can no longer be retried."
   },
   "scopes": {
     "none": "None",
@@ -461,6 +597,13 @@
         "branches": {
           "manage": "Manage branches and warehouses"
         }
+      },
+      "finance": {
+        "pay": "Record payments, collections and transfers",
+        "accounts": {
+          "manage": "Manage bank accounts and wallets"
+        },
+        "reconcile": "Reconcile bank statements"
       }
     }
   },
@@ -471,7 +614,8 @@
       "personal": "Personal",
       "general": "Store",
       "access": "Users and permissions",
-      "control": "Control"
+      "control": "Control",
+      "operation": "Commercial settings"
     },
     "me": "Preferences",
     "organization": "Organization",
@@ -550,7 +694,92 @@
       "empty": "No audit entries yet",
       "emptyFiltered": "No entries match the filters"
     },
-    "branches": "Branches and warehouses"
+    "branches": "Branches and warehouses",
+    "integrations": "Integrations",
+    "salesSettings": "Sales",
+    "fiscal": "Invoicing (ARCA)",
+    "priceLists": "Price lists",
+    "promotions": "Promotions",
+    "inventorySettings": "Inventory",
+    "purchasingSettings": "Purchasing",
+    "cashSettings": "Registers",
+    "paymentProviders": "Payment methods and providers",
+    "financeSettings": "Finance",
+    "financeAccounts": "Financial accounts",
+    "integrationsPage": {
+      "title": "Integrations",
+      "description": "Services connected to Commerce. Credentials are never shown: only whether they are set.",
+      "configure": "Configure",
+      "loaded": "Set",
+      "missing": "Missing",
+      "plannedHint": "Available once the Veltrix ecosystem is connected.",
+      "status": {
+        "active": "Active",
+        "simulated": "Simulated",
+        "not_configured": "Not configured",
+        "planned": "Coming soon"
+      },
+      "values": {
+        "veltrix": "Veltrix One",
+        "simulated": "Simulated",
+        "homologation": "Testing",
+        "production": "Production",
+        "dev": "Development"
+      },
+      "detail": {
+        "adapter": "Adapter",
+        "issuer": "Identity provider",
+        "environment": "Environment",
+        "cuit": "CUIT",
+        "certificate": "Certificate",
+        "certificateExpiresOn": "Certificate expires",
+        "providers": "Active providers",
+        "integrations": "Integrations",
+        "host": "Server",
+        "bucket": "Bucket",
+        "clients": "Registered clients",
+        "webhooks": "Webhooks",
+        "lastUsedAt": "Last used"
+      },
+      "items": {
+        "platform": {
+          "name": "Veltrix One platform",
+          "description": "Identity, organizations, users and entitlements."
+        },
+        "arca": {
+          "name": "ARCA (e-invoicing)",
+          "description": "Authorization of fiscal documents."
+        },
+        "payment_providers": {
+          "name": "Payment providers",
+          "description": "Cards, QR, wallets and their settlements."
+        },
+        "mail": {
+          "name": "Email",
+          "description": "Sending documents and notifications by email."
+        },
+        "storage": {
+          "name": "File storage",
+          "description": "Images, attachments and exports."
+        },
+        "crm": {
+          "name": "Veltrix One · CRM",
+          "description": "Shared customers and opportunities."
+        },
+        "projects": {
+          "name": "Veltrix One · Projects",
+          "description": "Linked tasks and projects."
+        },
+        "desk": {
+          "name": "Veltrix One · Desk",
+          "description": "Customer support and claims."
+        },
+        "flow": {
+          "name": "Veltrix One · Flow",
+          "description": "Cross-product automations."
+        }
+      }
+    }
   },
   "organization": {
     "description": "Defaults for the whole Commerce.",
@@ -754,8 +983,101 @@
       "purchase_return_posted": "Posted a supplier return",
       "purchase_return_settled": "Settled a supplier return",
       "purchasing_settings_updated": "Changed purchasing settings",
-      "finance_obligation_created": "An obligation was created",
-      "finance_obligation_cancelled": "An obligation was cancelled"
+      "finance_obligation_created": "Recorded an obligation",
+      "finance_obligation_cancelled": "Cancelled an obligation",
+      "customer_created": "created a customer",
+      "customer_updated": "updated a customer",
+      "customer_merged": "merged customers",
+      "customer_group_changed": "changed a customer group",
+      "customer_account_payment_recorded": "recorded an account payment",
+      "customer_account_adjusted": "adjusted a customer account",
+      "cash_register_changed": "changed a register",
+      "cash_shift_opened": "opened a cash shift",
+      "cash_shift_closed": "closed a cash shift",
+      "payment_recorded": "recorded a payment",
+      "payment_confirmed": "confirmed a payment",
+      "payment_rejected": "rejected a payment",
+      "sale_draft_saved": "saved an order or cart",
+      "sale_confirmed": "confirmed a sale",
+      "sale_cancelled": "cancelled a sale",
+      "sale_delivered": "recorded a delivery",
+      "sale_paid": "recorded a payment",
+      "sale_returned": "recorded a return",
+      "sale_exception_used": "used an exception in a sale",
+      "sales_settings_updated": "updated sales settings",
+      "fiscal_settings_updated": "updated e-invoicing",
+      "fiscal_document_authorized": "got a CAE for a document",
+      "fiscal_document_rejected": "recorded a rejected document",
+      "cash_register_created": "Created a register",
+      "cash_register_updated": "Edited a register",
+      "cash_movement_income": "Recorded a cash income",
+      "cash_movement_withdrawal": "Recorded a cash withdrawal",
+      "cash_movement_expense": "Paid an expense in cash",
+      "cash_movement_deposit": "Recorded a bank deposit",
+      "cash_transfer_sent": "Sent cash to another register",
+      "cash_transfer_received": "Received a cash transfer",
+      "cash_transfer_cancelled": "Cancelled a cash transfer",
+      "cash_audit_recorded": "Counted the cash",
+      "cash_audit_approved": "Approved a count difference",
+      "cash_audit_rejected": "Rejected a count difference",
+      "cash_shift_difference_approved": "Approved a closing difference",
+      "cash_shift_difference_rejected": "Rejected a closing difference",
+      "cash_shift_closure_corrected": "Corrected a register closing",
+      "cash_settings_updated": "Edited the cash settings",
+      "finance_expense_recorded": "Recorded an expense",
+      "finance_expense_cancelled": "Cancelled an expense",
+      "finance_expense_category_created": "Created an expense category",
+      "finance_expense_category_updated": "Edited an expense category",
+      "payment_provider_created": "Created a payment provider",
+      "payment_provider_updated": "Edited a payment provider",
+      "payment_condition_created": "Added a payment condition",
+      "payment_condition_updated": "Edited a payment condition",
+      "payment_refunded": "Refunded a payment",
+      "payment_chargeback_opened": "Recorded a chargeback",
+      "payment_chargeback_resolved": "Resolved a chargeback",
+      "payment_settlement_recorded": "Recorded a settlement",
+      "payment_settlement_credited": "Recorded a credit",
+      "payment_settlement_difference_resolved": "Resolved a settlement difference",
+      "payment_settlement_cancelled": "Cancelled a settlement",
+      "finance_account_created": "Created a finance account",
+      "finance_account_updated": "Edited a finance account",
+      "finance_movement_income": "Recorded other income",
+      "finance_movement_bank_fee": "Recorded a bank fee",
+      "finance_movement_adjustment": "Recorded an account adjustment",
+      "finance_movement_reversed": "Reversed a movement",
+      "finance_movement_reconciled": "Marked a movement as reconciled",
+      "finance_movement_unreconciled": "Unmarked a movement as reconciled",
+      "finance_transfer_recorded": "Transferred between accounts",
+      "finance_payment_recorded": "Recorded a payment or collection",
+      "finance_payment_applied": "Applied an advance",
+      "finance_payment_compensated": "Offset balances with a supplier",
+      "finance_payment_cancelled": "Cancelled a payment or collection",
+      "finance_statement_imported": "Imported a bank statement",
+      "finance_statement_line_matched": "Reconciled a statement line",
+      "finance_statement_line_unmatched": "Unlinked a statement line",
+      "finance_statement_line_ignored": "Ignored a statement line",
+      "finance_statement_line_restored": "Restored a statement line",
+      "finance_settings_updated": "Changed finance settings",
+      "member_dashboard_updated": "Customized their dashboard",
+      "report_exported": "Exported a report",
+      "file_uploaded": "Attached a file",
+      "file_deleted": "Removed an attachment",
+      "file_infected": "File blocked by the antivirus",
+      "integration_client_created": "Registered an integration",
+      "integration_client_updated": "Updated an integration",
+      "integration_client_revoked": "Revoked an integration",
+      "webhook_created": "Created a webhook",
+      "webhook_updated": "Updated a webhook",
+      "webhook_deleted": "Deleted a webhook",
+      "webhook_secret_rotated": "Rotated a webhook secret",
+      "webhook_disabled": "Webhook disabled after failures",
+      "webhook_redelivered": "Redelivered a webhook delivery",
+      "webhook_replayed": "Replayed events to a webhook",
+      "event_retried": "Retried an event",
+      "platform_event_retried": "Retried a platform event",
+      "sale_draft_received": "Received an order from another app",
+      "external_link_created": "Linked with another app",
+      "integration_client_reactivated": "Reactivated an integration"
     }
   },
   "context": {
@@ -767,9 +1089,72 @@
     "switchOrganization": "Switch organization"
   },
   "pos": {
-    "exit": "Back to dashboard",
-    "emptyTitle": "The point of sale is enabled in the sales stage",
-    "emptyBody": "You'll sell here with a barcode scanner, keyboard or touch screen."
+    "exit": "Back to the panel",
+    "scan": "Scan or type a code (F2)",
+    "search": "Search a product",
+    "notFound": "Code {code} not found",
+    "noWarehouse": "This branch has no warehouse enabled for sales.",
+    "emptyCart": "The cart is empty",
+    "emptyCartBody": "Scan a code or search a product to start.",
+    "lineDiscount": "{percent} % off",
+    "warnings": {
+      "no_price": "No price",
+      "no_stock": "Not enough stock",
+      "inactive": "Inactive",
+      "not_sellable": "Not for sale"
+    },
+    "less": "Remove one",
+    "more": "Add one",
+    "quantity": "Quantity",
+    "customer": "Customer",
+    "finalConsumer": "Walk-in customer",
+    "newCustomer": "New customer",
+    "customerDiscount": "{percent} % discount",
+    "creditAvailable": "Available credit {amount}",
+    "creditNoLimit": "Unlimited credit",
+    "overdue": "Overdue {amount}",
+    "recovered": "You resumed “{label}”",
+    "cart": "Cart",
+    "discountException": "The discount exceeds the maximum ({max} %): approval required.",
+    "priceException": "Some prices were changed: approval required.",
+    "quoteError": "We couldn't compute the total. Check the cart.",
+    "noTotals": "Add products to see the total.",
+    "charge": "Charge",
+    "suspend": "Hold",
+    "recover": "Resume",
+    "discount": "Discount",
+    "clear": "Clear",
+    "shiftOpen": "Register open",
+    "noShift": "There's no open register at this branch.",
+    "openShift": "Open register",
+    "priceChanged": "Prices changed. Check the total and charge again.",
+    "suspended": "Cart on hold",
+    "discountPercent": "Discount %",
+    "priceOverride": "Unit price",
+    "priceOverrideHint": "Empty: the list price.",
+    "globalDiscount": "Overall discount",
+    "maxDiscount": "Maximum without approval: {max} %",
+    "heldTitle": "Held carts",
+    "heldEmpty": "No held carts",
+    "discard": "Discard",
+    "discardReason": "Discarded at the point of sale",
+    "done": "Sale {number} confirmed",
+    "print": "Print receipt",
+    "nextSale": "New sale",
+    "total": "Total",
+    "balanceDue": "Balance due",
+    "toAccount": "On account",
+    "pendingTransfer": "There are reported transfers: they're credited once verified.",
+    "fiscalPending": "Invoice pending authorization (retried automatically).",
+    "caeDue": "expires {date}",
+    "notValid": "Test document: not valid for tax purposes",
+    "notFiscal": "Not a valid invoice",
+    "thanks": "Thanks for your purchase!",
+    "deliveryPending": {
+      "immediate": "",
+      "pickup": "Pickup is pending.",
+      "delivery": "Shipping is pending."
+    }
   },
   "branches": {
     "title": "Branches and warehouses",
@@ -865,7 +1250,8 @@
     "scopes": {
       "general": "General",
       "branch": "By branch",
-      "channel": "By channel"
+      "channel": "By channel",
+      "customer": "Per customer"
     },
     "priceSource": {
       "presentation": "Own price",
@@ -1346,7 +1732,8 @@
       "transfer_in": "Transfer in",
       "return_in": "Customer return",
       "reversal": "Reversal",
-      "return_out": "Return to supplier"
+      "return_out": "Return to supplier",
+      "sale": "Sale"
     },
     "kindHints": {
       "receipt": "Goods coming in: initial load, findings or corrections.",
@@ -1951,19 +2338,38 @@
   "finance": {
     "obligations": {
       "title": "Obligations",
-      "description": "What you owe your suppliers and what they owe you. Purchasing invoices create them; payments come in a later stage.",
+      "description": "What you owe suppliers and third parties, and what they owe you. They come from Purchasing, Expenses or manual entry.",
       "empty": "No obligations",
-      "emptyBody": "They appear when supplier invoices are registered."
+      "emptyBody": "They appear when supplier invoices are registered.",
+      "new": "New obligation",
+      "newHint": "A debt or receivable that does not come from a purchase invoice (rent, taxes, a loan).",
+      "created": "Obligation {number} recorded",
+      "search": "Search by number, description or counterparty",
+      "cancel": "Cancel",
+      "cancelled": "Obligation {number} cancelled",
+      "cancelTitle": "Cancel obligation {number}",
+      "cancelledReason": "Cancelled: {reason}",
+      "allocations": "Applied payments",
+      "noAllocations": "No payments applied yet.",
+      "pay": "Pay",
+      "collect": "Collect"
     },
     "fields": {
       "number": "Number",
-      "counterparty": "Supplier",
+      "counterparty": "Counterparty",
       "issuedOn": "Issued on",
       "dueOn": "Due on",
       "amount": "Amount",
       "outstanding": "Outstanding",
       "status": "Status",
-      "direction": "Direction"
+      "direction": "Direction",
+      "counterpartyName": "Other counterparty",
+      "supplier": "Supplier",
+      "currency": "Currency",
+      "description": "Description",
+      "paid": "Paid",
+      "source": "Source",
+      "reason": "Reason"
     },
     "status": {
       "open": "Open",
@@ -1986,8 +2392,1977 @@
     "summary": {
       "payable": "Payable · {currency}",
       "overdue": "{amount} overdue",
-      "dueSoon": "{amount} due within 7 days",
+      "dueSoon": "{amount} due soon",
       "receivable": "Receivable: {amount}"
+    },
+    "tabs": {
+      "label": "Finance sections",
+      "obligations": "Obligations",
+      "expenses": "Expenses",
+      "overview": "Overview",
+      "payments": "Payments",
+      "incomes": "Income",
+      "accounts": "Accounts",
+      "reconciliation": "Reconciliation"
+    },
+    "expenses": {
+      "title": "Expenses",
+      "description": "Business expenses: cash ones start in Cash; the rest are recorded here, paid from an account or payable later.",
+      "empty": "No expenses",
+      "emptyBody": "They appear when an expense is paid with a register's cash.",
+      "noCategory": "No category",
+      "fromShift": "Shift {number}",
+      "cancel": "Cancel",
+      "cancelled": "Expense {number} cancelled",
+      "cancelTitle": "Cancel expense {number} ({amount})",
+      "cancelCashHint": "The cash goes back to the register shift where it was paid. Only possible while the shift is open.",
+      "cancelHint": "The expense is cancelled.",
+      "categories": "Categories",
+      "categoriesHint": "They group expenses for analysis. Inactive ones aren't offered when recording.",
+      "addCategory": "Add",
+      "allStatuses": "All",
+      "allCategories": "All categories",
+      "status": {
+        "recorded": "Recorded",
+        "cancelled": "Cancelled"
+      },
+      "fields": {
+        "number": "Number",
+        "description": "Description",
+        "source": "Source",
+        "amount": "Amount",
+        "status": "Status",
+        "category": "Category",
+        "from": "From",
+        "to": "To",
+        "reason": "Reason",
+        "newCategory": "New category",
+        "payment": "Payment",
+        "receipt": "Receipt",
+        "currency": "Currency",
+        "issuedOn": "Date",
+        "account": "Account",
+        "dueOn": "Due date"
+      },
+      "new": "New expense",
+      "newHint": "Record an expense paid from an account or to be paid later. Cash expenses are recorded from Cash.",
+      "created": "Expense {number} recorded",
+      "allPayments": "All payment modes",
+      "payment": {
+        "cash": "Cash",
+        "account": "From an account",
+        "later": "Payable"
+      },
+      "paymentHints": {
+        "account": "It leaves the chosen account now.",
+        "later": "It becomes a payable obligation with its due date."
+      },
+      "cancelHints": {
+        "cash": "The cash goes back to the register shift where it was paid. Only while the shift is open.",
+        "account": "The account movement is reversed.",
+        "later": "The obligation is cancelled. Not possible if payments were applied."
+      },
+      "dueHint": "If empty, it is due today."
+    },
+    "saved": "Changes saved",
+    "reasonMin": "At least {min} characters.",
+    "counterpartyHint": "For rent, taxes or services without a registered supplier.",
+    "sources": {
+      "purchase_invoice": "Purchase invoice",
+      "finance_expense": "Expense",
+      "manual": "Manual entry",
+      "other": "Other"
+    },
+    "categories": {
+      "title": {
+        "expense": "Expense categories",
+        "income": "Income categories"
+      },
+      "hint": "They group records for analysis. Inactive ones are not offered when recording.",
+      "new": "New category",
+      "add": "Add"
+    },
+    "overview": {
+      "title": "Finance overview",
+      "description": "Available money, what comes in and goes out in the coming weeks, and what needs attention.",
+      "settings": "Settings",
+      "alerts": "Alerts",
+      "noAlerts": "Nothing needs attention right now.",
+      "alertTypes": {
+        "payable_overdue": "Overdue obligations",
+        "payable_due_soon": "Due in the next {days} days",
+        "receivable_overdue": "Overdue receivables",
+        "settlement_late": "Late settlements",
+        "account_negative": "Negative accounts",
+        "statement_unmatched": "Unreconciled statement lines"
+      },
+      "flowTitle": "Cash flow",
+      "horizon": "Horizon",
+      "days": "{days} days",
+      "currencyTitle": "In {currency}",
+      "available": {
+        "accounts": "In accounts",
+        "cash": "In registers",
+        "total": "Available"
+      },
+      "cols": {
+        "period": "Period",
+        "settlements": "Pending credit",
+        "receivables": "Receivable",
+        "customers": "Customers",
+        "payables": "Payable",
+        "net": "Net",
+        "projected": "Projected available"
+      },
+      "overdue": "Overdue",
+      "range": "{from} to {to}",
+      "flowHint": "Projection based on recorded due dates and settlement terms. Overdue items are added to the first period.",
+      "empty": "No data yet",
+      "emptyBody": "Create an account or record movements to see the cash flow.",
+      "dueSoonDays": "Warn about due dates this many days ahead",
+      "dueSoonHint": "Between 0 and 90. Used in the overview and due-date notices."
+    },
+    "payments": {
+      "title": "Payments and collections",
+      "description": "Payments to suppliers and third parties, and collections of receivables. Applied to one or more obligations; any remainder is an advance.",
+      "newPayment": "Record payment",
+      "newCollection": "Record collection",
+      "compensate": "Offset",
+      "advance": "Advance {amount}",
+      "allDirections": "Payments and collections",
+      "allStatuses": "All statuses",
+      "onlyAdvances": "Only with advance",
+      "empty": "No payments",
+      "emptyBody": "Record a payment or collection, or pay an obligation from its detail.",
+      "payTitle": "Record payment",
+      "collectTitle": "Record collection",
+      "payHint": "Choose where the money comes from and which obligations it applies to.",
+      "pay": "Pay",
+      "collect": "Collect",
+      "saved": "Payment {number} recorded",
+      "cashHint": "Paid from register cash: it needs an open shift.",
+      "allocationsTitle": "Apply to",
+      "allocationSummary": "Applied {allocated} · left as advance {advance}",
+      "cancel": "Cancel",
+      "cancelled": "Payment {number} cancelled",
+      "cancelTitle": "Cancel payment {number}",
+      "cancelHint": "The account movement is reversed and the obligations become pending again.",
+      "cancelCashHint": "The cash goes back to the register (the shift must still be open) and the obligations become pending again.",
+      "cancelledReason": "Cancelled: {reason}",
+      "noAllocations": "No allocations.",
+      "apply": "Apply advance",
+      "applied": "Advance applied",
+      "applyTitle": "Apply the advance of {number}",
+      "applyHint": "{amount} left to apply.",
+      "compensateTitle": "Offset balances",
+      "compensateHint": "Apply a supplier's credit notes or receivables against what you owe them, without moving money.",
+      "debts": "What you owe",
+      "credits": "What they owe you",
+      "compensateSummary": "Debts {debts} · Credits {credits}",
+      "pickParty": "Pick the counterparty and currency to see their pending obligations.",
+      "noOpen": "No pending obligations in that currency.",
+      "outstandingLine": "Balance {amount} · due {due}",
+      "direction": {
+        "payable": "Payment",
+        "receivable": "Collection"
+      },
+      "methods": {
+        "account": "Account",
+        "cash": "Cash",
+        "compensation": "Offset"
+      },
+      "status": {
+        "recorded": "Recorded",
+        "cancelled": "Cancelled"
+      },
+      "fields": {
+        "number": "Number",
+        "direction": "Type",
+        "method": "Method",
+        "counterparty": "Counterparty",
+        "account": "Account",
+        "register": "Register",
+        "currency": "Currency",
+        "amount": "Amount",
+        "applied": "Applied",
+        "unapplied": "Advance",
+        "occurredOn": "Date",
+        "reference": "Reference",
+        "note": "Note",
+        "status": "Status"
+      }
+    },
+    "incomes": {
+      "title": "Other income",
+      "description": "Money that comes into an account without a sale or collection: interest, refunds, contributions.",
+      "new": "New income",
+      "categories": "Categories"
+    },
+    "accounts": {
+      "title": "Accounts",
+      "description": "Bank accounts, digital wallets and other fund accounts. The balance comes from their movements.",
+      "new": "New account",
+      "newHint": "The opening balance is recorded as the account's first movement.",
+      "edit": "Edit account",
+      "editTitle": "Edit {name}",
+      "transfer": "Transfer",
+      "transferTitle": "Transfer between accounts",
+      "transferHint": "Creates two related movements: it is neither income nor expense.",
+      "transferred": "Transfer recorded",
+      "movement": "Record movement",
+      "movementsOf": "Movements of {name}",
+      "pick": "Pick an account",
+      "inactive": "Inactive",
+      "empty": "No accounts yet",
+      "emptyBody": "Create your bank account or wallet to record payments, credits and reconcile statements.",
+      "reconciledLine": "Reconciled {amount} · {count, plural, =0 {all reconciled} one {# unreconciled movement} other {# unreconciled movements}}",
+      "identifierHint": "Account number, CBU, CVU or alias.",
+      "openingHint": "May be negative (overdraft).",
+      "activeHint": "An account with a balance cannot be deactivated.",
+      "exchangeHint": "What enters the target account, at the operation's exchange rate.",
+      "kinds": {
+        "bank": "Bank",
+        "wallet": "Digital wallet",
+        "other": "Other"
+      },
+      "fields": {
+        "name": "Name",
+        "kind": "Type",
+        "bankName": "Bank or institution",
+        "identifier": "Identifier",
+        "currency": "Currency",
+        "opening": "Opening balance",
+        "openingOn": "As of",
+        "active": "Active",
+        "from": "From account",
+        "to": "To account",
+        "amount": "Amount",
+        "amountIn": "Amount in {currency}",
+        "date": "Date",
+        "reference": "Reference"
+      }
+    },
+    "movements": {
+      "title": "Movements",
+      "empty": "No movements",
+      "emptyBody": "They appear when recording payments, collections, credits, deposits or manual movements.",
+      "allKinds": "All types",
+      "allReconciled": "Reconciled and pending",
+      "pending": "Unreconciled",
+      "reconciled": "Reconciled",
+      "reconcile": "Mark as reconciled",
+      "unreconcile": "Unmark reconciliation",
+      "reverse": "Reverse",
+      "reversed": "Movement reversed",
+      "reverseTitle": "Reverse movement {number}",
+      "reverseHint": "An opposite movement is recorded. The original is not modified.",
+      "reverseTransferHint": "Both movements of the transfer are reversed.",
+      "reverseFromSource": "To reverse it, cancel the operation that created it.",
+      "reversedBy": "Reversed by {number}",
+      "saved": "Movement recorded",
+      "newTitle": "Record movement",
+      "fromLineTitle": "Record movement from the statement",
+      "fromStatement": "The statement's account",
+      "noCategory": "No category",
+      "in": "In",
+      "out": "Out",
+      "kinds": {
+        "opening": "Opening balance",
+        "income": "Income",
+        "expense": "Expense",
+        "obligation_payment": "Payment",
+        "collection": "Collection",
+        "transfer_out": "Transfer sent",
+        "transfer_in": "Transfer received",
+        "settlement_credit": "Settlement credit",
+        "cash_deposit": "Cash deposit",
+        "bank_fee": "Bank fee",
+        "adjustment": "Adjustment",
+        "reversal": "Reversal"
+      },
+      "kindHints": {
+        "income": "Money that comes in without a sale or collection: interest, refunds, contributions.",
+        "bank_fee": "Fees, maintenance or bank taxes charged by the institution.",
+        "adjustment": "Corrects a balance difference. Explain why in the description."
+      },
+      "sources": {
+        "finance_expense": "Expense",
+        "finance_payment": "Payment or collection",
+        "payment_settlement_credit": "Settlement credit",
+        "cash_movement": "Deposit from register",
+        "finance_statement_line": "Statement line",
+        "other": "Other"
+      },
+      "fields": {
+        "date": "Date",
+        "description": "Description",
+        "kind": "Type",
+        "amount": "Amount",
+        "reconciled": "Reconciliation",
+        "account": "Account",
+        "category": "Category",
+        "counterparty": "Counterparty",
+        "reference": "Reference",
+        "direction": "Direction",
+        "from": "From",
+        "to": "To",
+        "source": "Source",
+        "pair": "Counterpart",
+        "reversalOf": "Reverses",
+        "reversedBy": "Reversed by",
+        "statement": "Statement",
+        "createdBy": "Recorded by"
+      }
+    },
+    "reconciliation": {
+      "title": "Bank reconciliation",
+      "description": "Import the account statement and match it with recorded movements.",
+      "import": "Import statement",
+      "importTitle": "Import bank statement",
+      "importHint": "CSV with date, description, reference and signed amount, or with separate debit and credit columns. Lines match automatically when the amount is equal and the date is within 7 days.",
+      "importSave": "{count, plural, =0 {Import} one {Import # line} other {Import # lines}}",
+      "imported": "Statement {number} imported",
+      "importedBody": "{matched} matched automatically · {unmatched} to review",
+      "parsed": "{count, plural, one {# line read} other {# lines read}}{errors, plural, =0 {} one { · # with errors, skipped} other { · # with errors, skipped}}",
+      "fileHint": "You can also paste the content below.",
+      "closingHint": "Optional. Compared with the account's reconciled balance.",
+      "allAccounts": "All accounts",
+      "empty": "No statements",
+      "emptyBody": "Import an account statement to reconcile it.",
+      "range": "{from} to {to}",
+      "balanced": "Matches the reconciled balance",
+      "difference": "Difference {amount}",
+      "noLines": "No lines with that status.",
+      "match": "Link",
+      "matchTitle": "Link with a movement",
+      "matchHint": "Unreconciled movements for {amount}, near {date}.",
+      "noCandidates": "No unreconciled movements with that amount. You can record one from the line.",
+      "matched": "Line reconciled",
+      "link": "Link",
+      "unmatch": "Unlink",
+      "ignore": "Ignore",
+      "restore": "Restore",
+      "createMovement": "Record movement",
+      "saved": "Changes saved",
+      "status": {
+        "unmatched": "Unreconciled",
+        "matched": "Reconciled",
+        "ignored": "Ignored"
+      },
+      "counts": {
+        "total": "All ({count})",
+        "matched": "{count} reconciled",
+        "unmatched": "{count} unreconciled",
+        "ignored": "{count} ignored"
+      },
+      "fields": {
+        "number": "Number",
+        "account": "Account",
+        "period": "Period",
+        "progress": "Reconciliation",
+        "closing": "Closing balance",
+        "reference": "Reference",
+        "file": "File",
+        "csv": "CSV content"
+      }
+    }
+  },
+  "sales": {
+    "title": "Sales",
+    "tabs": {
+      "label": "Sales sections",
+      "sales": "Sales",
+      "orders": "Orders",
+      "returns": "Exchanges and returns",
+      "fiscal": "Invoices",
+      "settings": "Settings"
+    },
+    "sales": {
+      "title": "Sales",
+      "description": "Confirmed and cancelled sales, with payment, delivery and invoice status.",
+      "empty": "No sales yet",
+      "emptyBody": "Point of sale sales and confirmed orders show up here."
+    },
+    "orders": {
+      "title": "Orders",
+      "description": "Unconfirmed orders. They don't deduct stock; they may reserve it.",
+      "empty": "No open orders",
+      "emptyBody": "Create an order for a customer and confirm it when it's paid or delivered.",
+      "new": "New order",
+      "newHint": "Prices are recalculated on confirmation.",
+      "create": "Create order",
+      "created": "Order {number} created",
+      "editTitle": "Edit order {number}",
+      "reserved": "Stock for this order is reserved."
+    },
+    "returns": {
+      "title": "Exchanges and returns",
+      "description": "Customer returns and exchange credits. They never change the original sale.",
+      "empty": "No returns",
+      "emptyBody": "Returns are recorded from a sale's detail.",
+      "sale": "Sale",
+      "refundMode": "Refund",
+      "all": "All",
+      "openExchange": "Unused exchanges",
+      "usedIn": "Used in {number}",
+      "unused": "Unused credit",
+      "newTitle": "Return for {number}",
+      "newHint": "Choose what comes back and how it's refunded. Stock returns with the status you choose.",
+      "confirm": "Record return · {amount}",
+      "created": "Return {number} recorded for {amount}",
+      "exchangeHint": "Apply the credit when charging the customer's new sale.",
+      "returnable": "{qty} returnable",
+      "stockStatus": "Returns as",
+      "stockStatuses": {
+        "sellable": "Sellable",
+        "quarantine": "Quarantine",
+        "damaged": "Damaged"
+      },
+      "creditNote": "The sale has an authorized invoice: a related credit note is issued.",
+      "modeHints": {
+        "payment": "Money is returned with the methods you choose (up to what was paid).",
+        "account": "The amount is credited to the customer's account.",
+        "exchange": "A credit is kept for a new sale (exchange).",
+        "none": "The return is recorded without a refund."
+      }
+    },
+    "settings": {
+      "title": "Sales settings",
+      "description": "Discounts, orders and e-invoicing.",
+      "salesTitle": "Sales and orders",
+      "maxDiscount": "Maximum discount without approval (%)",
+      "maxDiscountHint": "Above this value the permission to exceed it is required.",
+      "orderValidity": "Order validity (days)",
+      "orderValidityHint": "Empty: no expiry.",
+      "reserveOrders": "Reserve stock when saving orders"
+    },
+    "checkout": {
+      "title": "Charge {total}",
+      "deliveryMode": "Delivery",
+      "modes": {
+        "immediate": "Right now",
+        "pickup": "Picks up later",
+        "delivery": "Shipping"
+      },
+      "address": "Shipping address",
+      "deliveryOn": "Delivery date",
+      "pendingHint": "With pickup or shipping you can leave a balance: it's collected on delivery.",
+      "noShift": "There's no open register at this branch: only non-cash methods are available.",
+      "toAccount": "On account",
+      "creditAvailable": "Available credit: {amount}",
+      "creditNoLimit": "Unlimited credit",
+      "creditDisabled": "The customer has no credit: approval required",
+      "blocked": {
+        "disabled": "The customer has no credit enabled: approval required.",
+        "overdue": "The customer has overdue debt: approval required.",
+        "limit": "Exceeds the credit limit: approval required."
+      },
+      "exchange": "Exchange credit",
+      "exchangeHint": "Apply a return with unused credit.",
+      "noExchange": "No exchange",
+      "invoice": "Issue an e-invoice (ARCA)",
+      "note": "Note",
+      "total": "Total",
+      "paid": "Payments",
+      "remaining": "Still due",
+      "overpaid": "Overpaid",
+      "confirm": "Confirm sale",
+      "confirmPending": "Confirm with {amount} due"
+    },
+    "fields": {
+      "number": "Number",
+      "customer": "Customer",
+      "warehouse": "Warehouse",
+      "status": "Status",
+      "paymentStatus": "Payment",
+      "deliveryStatus": "Delivery",
+      "quantity": "Quantity",
+      "discount": "Disc. %",
+      "globalDiscount": "Overall discount %",
+      "note": "Note",
+      "reason": "Reason",
+      "amount": "Amount"
+    },
+    "status": {
+      "draft": "Draft",
+      "order": "Order",
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled"
+    },
+    "paymentStatus": {
+      "unpaid": "Unpaid",
+      "partial": "Partially paid",
+      "paid": "Paid"
+    },
+    "deliveryStatus": {
+      "pending": "Delivery pending",
+      "partial": "Partially delivered",
+      "delivered": "Delivered"
+    },
+    "refundModes": {
+      "payment": "Money refund",
+      "account": "On account",
+      "exchange": "Exchange",
+      "none": "No refund"
+    },
+    "returnReasons": {
+      "changed_mind": "Changed mind",
+      "defective": "Defective",
+      "wrong_item": "Wrong item",
+      "other": "Other"
+    },
+    "totals": {
+      "gross": "Subtotal",
+      "discount": "Discounts",
+      "net": "Net",
+      "tax": "VAT",
+      "total": "Total"
+    },
+    "warnings": {
+      "no_price": "No price",
+      "no_stock": "Not enough stock",
+      "inactive": "Inactive",
+      "not_sellable": "Not for sale"
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "return": "Return",
+      "deliver": "Deliver",
+      "pay": "Charge",
+      "checkout": "Confirm and charge"
+    },
+    "search": "Search by number",
+    "allCustomers": "All customers",
+    "allPaymentStatuses": "All payments",
+    "allDeliveryStatuses": "All deliveries",
+    "allWarehouses": "All warehouses",
+    "from": "From",
+    "to": "To",
+    "finalConsumer": "Walk-in customer",
+    "pickCustomer": "Search a customer",
+    "createCustomer": "Create customer “{name}”",
+    "addItem": "Add a product",
+    "empty": "No sales",
+    "held": "Held cart",
+    "available": "Available: {qty}",
+    "lot": "Lot {code}",
+    "priceOverridden": "Price changed",
+    "delivered": "Delivered",
+    "returned": "Returned",
+    "paid": "Paid",
+    "pendingVerification": "To verify",
+    "toAccount": "On account",
+    "returnedAmount": "Returned",
+    "balanceDue": "Balance due",
+    "cae": "CAE {cae} · expires {date}",
+    "fiscalEnv": {
+      "simulated": "Simulated",
+      "homologation": "Testing",
+      "production": "Production"
+    },
+    "fiscalRetry": "Retry",
+    "fiscalRetried": "The invoice was retried",
+    "payments": "Payments",
+    "deliveries": "Deliveries",
+    "returnsTitle": "Returns",
+    "units": "{count, plural, one {# unit} other {# units}}",
+    "cancelledReason": "Cancelled: {reason}",
+    "exchangeOf": "Exchange of return {number}",
+    "payTitle": "Charge {number} · {amount}",
+    "paidDone": "Payment recorded",
+    "deliverTitle": "Deliver {number}",
+    "deliverHint": "Enter what's delivered now. The rest stays reserved.",
+    "deliveredDone": "Delivery recorded",
+    "pendingQty": "Pending: {qty}",
+    "serials": "Serial numbers",
+    "serialsHint": "Separated by commas or spaces.",
+    "cancelTitle": "Cancel {number}",
+    "cancelDraftBody": "The draft is discarded and its reservation released.",
+    "cancelConfirmedBody": "Only possible with no deliveries, payments or invoice. Any amount on account is reversed.",
+    "cancelledDone": "Cancelled",
+    "origins": {
+      "crm": "From CRM",
+      "projects": "From Projects",
+      "desk": "From Desk",
+      "flow": "From Flow",
+      "other": "From another app"
+    }
+  },
+  "customers": {
+    "title": "Customers",
+    "description": "Customer records, credit terms and account statements.",
+    "tabs": {
+      "label": "Customer sections",
+      "list": "Customers",
+      "groups": "Groups",
+      "account": "Account",
+      "sales": "Purchases",
+      "data": "Details",
+      "files": "Attachments"
+    },
+    "new": "New customer",
+    "create": "Create customer",
+    "created": "Customer {name} created",
+    "editTitle": "Edit {name}",
+    "search": "Search by name, ID, email or phone",
+    "empty": "No customers",
+    "emptyBody": "Create customers here or from the point of sale.",
+    "allGroups": "All groups",
+    "withDebt": "With debt",
+    "statusFilter": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "all": "All"
+    },
+    "fields": {
+      "name": "Name",
+      "legalName": "Legal name",
+      "tradeName": "Trade name",
+      "code": "Code",
+      "kind": "Type",
+      "docType": "ID",
+      "docNumber": "Number",
+      "taxCondition": "VAT status",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "city": "City",
+      "notes": "Notes",
+      "group": "Group",
+      "status": "Status",
+      "balance": "Balance",
+      "priceList": "Price list",
+      "discountPercent": "Customer discount %",
+      "creditEnabled": "Allow credit sales",
+      "creditLimit": "Credit limit",
+      "creditTermDays": "Term (days)",
+      "blockOnOverdue": "Block with overdue debt",
+      "createdAt": "Created"
+    },
+    "kinds": {
+      "person": "Person",
+      "company": "Company"
+    },
+    "docTypes": {
+      "cuit": "CUIT",
+      "cuil": "CUIL",
+      "dni": "DNI",
+      "passport": "Passport",
+      "other": "Other"
+    },
+    "taxCondition": {
+      "registered": "VAT registered",
+      "monotax": "Monotax",
+      "exempt": "Exempt",
+      "final_consumer": "Final consumer",
+      "not_responsible": "Not responsible",
+      "uncategorized": "Uncategorized"
+    },
+    "noDoc": "No ID",
+    "noGroup": "No group",
+    "noPriceList": "The branch's",
+    "conditions": "Commercial and credit terms",
+    "priceListHint": "Only lists with the “Per customer” scope.",
+    "discountHint": "Always applied, on top of promotions.",
+    "creditLimitHint": "Empty: unlimited.",
+    "duplicates": {
+      "title": "This customer may already exist.",
+      "body": "Check before creating a new one:",
+      "reasons": {
+        "doc": "same ID",
+        "email": "same email",
+        "phone": "same phone",
+        "name": "similar name"
+      }
+    },
+    "inactive": "Inactive",
+    "merged": "Merged",
+    "mergedInto": "This customer was merged into",
+    "inactiveBody": "Inactive customer: sales are not allowed.",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "deactivateBody": "You won't be able to sell to them until reactivated. History is kept.",
+    "noBalance": "No balance",
+    "inFavor": "{amount} in favor",
+    "overdueAmount": "({amount} overdue)",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "yes": "Yes",
+    "no": "No",
+    "summary": {
+      "balance": "Balance",
+      "credit": "Credit",
+      "available": "{amount} available",
+      "noLimit": "Unlimited",
+      "noCredit": "No credit",
+      "sales": "Purchases",
+      "salesCount": "{count, plural, one {# purchase} other {# purchases}}",
+      "lastSale": "Last: {date}",
+      "orders": "Open orders"
+    },
+    "account": {
+      "title": "Account statement",
+      "openOnly": "Open only",
+      "collect": "Record payment",
+      "adjust": "Adjustment",
+      "empty": "No entries",
+      "date": "Date",
+      "description": "Description",
+      "debit": "Debit",
+      "credit": "Credit",
+      "openAmount": "Open",
+      "runningBalance": "Balance",
+      "kinds": {
+        "charge": "Credit sale",
+        "payment": "Payment",
+        "credit": "Credit",
+        "adjustment": "Adjustment"
+      },
+      "dueOn": "due {date}",
+      "overdue": "overdue",
+      "collectTitle": "Payment from {name}",
+      "collectHint": "Applied to the oldest charges. Any surplus stays in the customer's favor.",
+      "currency": "Currency",
+      "registerHint": "Required to collect cash.",
+      "debt": "Debt: {amount}",
+      "note": "Note",
+      "collectConfirm": "Collect {amount}",
+      "collected": "Payment recorded for {amount}",
+      "pendingVerification": "Transfers are credited once verified.",
+      "unallocated": "{amount} stays in the customer's favor.",
+      "adjustTitle": "Account adjustment",
+      "adjustHint": "Requires approval and is audited.",
+      "side": "Type",
+      "sides": {
+        "credit": "Lowers the debt",
+        "debit": "Raises the debt"
+      },
+      "amount": "Amount",
+      "reason": "Reason",
+      "adjusted": "Adjustment recorded"
+    },
+    "merge": {
+      "action": "Merge",
+      "title": "Merge {name}",
+      "body": "Sales, payments and balances move to the target customer. This one becomes inactive and history is kept.",
+      "target": "Target customer",
+      "reason": "Reason",
+      "confirm": "Merge",
+      "done": "Customer merged into {name}"
+    },
+    "groups": {
+      "title": "Customer groups",
+      "description": "Shared terms: price list and discount.",
+      "new": "New group",
+      "name": "Name",
+      "priceList": "Price list",
+      "noPriceList": "No list",
+      "discount": "Discount %",
+      "customers": "Customers",
+      "empty": "No groups"
+    }
+  },
+  "cash": {
+    "title": "Cash",
+    "description": "Registers and shifts: opening cash, movements, counts and closing with what was counted.",
+    "shifts": "Shifts",
+    "empty": "No shifts",
+    "emptyBody": "Open the register to start collecting cash.",
+    "open": "Open register",
+    "close": "Close register",
+    "viewShift": "View shift",
+    "closedBody": "Register closed.",
+    "openSince": "Shift {number} by {name} since {date}",
+    "openTitle": "Open {name}",
+    "openHint": "Count the cash you start with.",
+    "opened": "Shift {number} opened",
+    "addCurrency": "Add currency",
+    "closeTitle": "Close shift {number}",
+    "closeHint": "Count the cash for each currency. It's compared with the expected amount.",
+    "closed": "Shift {number} closed",
+    "closedWithDifference": "There are differences between expected and counted.",
+    "expectedValue": "Expected: {amount}",
+    "cashIn": "Cash in {currency}",
+    "otherMethods": "Other methods in the shift",
+    "otherMethodsHint": "For reference: they don't change the cash balance.",
+    "movements": "Movements",
+    "openedBy": "Opened by {name} on {date}",
+    "closedBy": "closed by {name} on {date}",
+    "allStatuses": "All",
+    "noRegister": "No register",
+    "status": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "kinds": {
+      "opening": "Opening",
+      "sale": "Sale",
+      "refund": "Refund",
+      "account_payment": "Account payment",
+      "income": "Income",
+      "withdrawal": "Withdrawal",
+      "expense": "Expense",
+      "deposit": "Deposit",
+      "transfer_out": "Sent to another register",
+      "transfer_in": "Transfer received",
+      "adjustment": "Count adjustment",
+      "finance_payment": "Obligation payment"
+    },
+    "balance": {
+      "opening": "Opening",
+      "sales": "Sales",
+      "accountPayments": "Account payments",
+      "refunds": "Refunds",
+      "expected": "Expected",
+      "declared": "Counted",
+      "difference": "Difference",
+      "incomes": "Incomes",
+      "withdrawals": "Withdrawals",
+      "expenses": "Expenses",
+      "deposits": "Deposits",
+      "transfersIn": "Transfers received",
+      "transfersOut": "Sent to other registers",
+      "adjustments": "Count adjustments",
+      "withdrawn": "Withdrawn at closing",
+      "remaining": "Left in the register",
+      "corrected": "Corrected declared",
+      "financePayments": "Obligation payments"
+    },
+    "fields": {
+      "register": "Register",
+      "shift": "Shift",
+      "openedAt": "Opened",
+      "closedAt": "Closed",
+      "expected": "Expected",
+      "difference": "Difference",
+      "status": "Status",
+      "currency": "Currency",
+      "openingCash": "Opening cash",
+      "counted": "Counted in {currency}",
+      "note": "Note",
+      "differenceStatus": "Difference",
+      "kind": "Type",
+      "amount": "Amount",
+      "reason": "Reason",
+      "reference": "Reference",
+      "receipt": "Receipt",
+      "expenseCategory": "Expense category",
+      "toRegister": "Destination register",
+      "differenceReason": "Reason for the difference",
+      "withdraw": "Withdraw in {currency}",
+      "withdrawTo": "Withdrawal destination",
+      "declared": "Counted",
+      "depositAccount": "Deposit account"
+    },
+    "registers": {
+      "new": "New register",
+      "edit": "Edit",
+      "inactive": "Inactive",
+      "branch": "Branch",
+      "code": "Code",
+      "name": "Name",
+      "kind": "Register type",
+      "kindHint": "The central register receives withdrawals from point-of-sale registers."
+    },
+    "tabs": {
+      "label": "Cash sections",
+      "registers": "Registers and shifts",
+      "treasury": "Treasury",
+      "transfers": "Transfers",
+      "settings": "Settings"
+    },
+    "registerKinds": {
+      "pos": "Point-of-sale register",
+      "central": "Central register"
+    },
+    "allDifferences": "All differences",
+    "differenceStatus": {
+      "none": "No difference",
+      "pending": "Difference to approve",
+      "approved": "Difference approved",
+      "rejected": "Difference rejected"
+    },
+    "differenceDecided": {
+      "approved": "Difference approved by {name} on {date}",
+      "rejected": "Difference rejected by {name} on {date}"
+    },
+    "differencePending": "The difference exceeds the tolerance and is awaiting approval. Reason: {reason}",
+    "openSuggested": "Shift {number} closed leaving {amounts}.",
+    "openDiffers": "What you declare doesn't match what was left at the previous closing: it's recorded as an opening difference.",
+    "openingDifferences": "Opening difference (declared / left at previous closing): {list}",
+    "actions": {
+      "move": "Movement",
+      "transfer": "Transfer",
+      "audit": "Count",
+      "correct": "Correct closing"
+    },
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "Difference approved",
+    "rejected": "Difference rejected",
+    "approveTitle": "Approve the difference of {number}",
+    "rejectTitle": "Reject the difference of {number}",
+    "approveBody": "If the shift is still open, the expected amount is adjusted to what was counted.",
+    "rejectBody": "The difference is recorded as rejected so it can be reviewed.",
+    "audits": "Counts",
+    "auditLine": "Counted {declared} · expected {expected} · difference {difference}",
+    "auditTitle": "Count for shift {number}",
+    "auditHint": "Count the cash without closing the shift. A difference within the tolerance is adjusted automatically.",
+    "auditSaved": "Count {number} recorded",
+    "auditPending": "The difference exceeds the tolerance: it's pending approval.",
+    "transfers": "Transfers",
+    "transferTitle": "Send cash to another register",
+    "transferHint": "It's an internal movement: it leaves this register now and enters the other one when received.",
+    "transferSent": "Transfer {number} sent",
+    "transferReceived": "Transfer {number} received",
+    "transferCancelled": "Transfer {number} cancelled",
+    "transferRoute": "{from} → {to}",
+    "transferStatus": {
+      "in_transit": "In transit",
+      "received": "Received",
+      "cancelled": "Cancelled"
+    },
+    "receive": "Receive",
+    "transferCancel": "Cancel transfer",
+    "transferCancelTitle": "Cancel transfer {number}",
+    "transferCancelHint": "The cash goes back to the source shift.",
+    "corrections": "Closing corrections",
+    "correctionLine": "Declared {previous} → {declared}",
+    "correctTitle": "Correct the closing of shift {number}",
+    "correctHint": "This is an exceptional procedure: the original closing doesn't change and the correction is audited with your name and the reason.",
+    "corrected": "Closing corrected",
+    "declaredValue": "Currently declared: {amount}",
+    "movementTitle": "Cash movement",
+    "movementSaved": "Movement recorded",
+    "available": "Available: {amount}",
+    "expenseHint": "The expense is recorded in Finance together with this movement.",
+    "noCategory": "No category",
+    "kindHints": {
+      "income": "Cash coming in that isn't from a sale (for example, change brought by the person in charge).",
+      "withdrawal": "Cash leaving the register that isn't an expense (for example, an owner withdrawal).",
+      "expense": "An expense paid with the register's cash.",
+      "deposit": "Cash deposited at the bank. Enter the slip number and the receiving account."
+    },
+    "closedPending": "The difference exceeds the tolerance and is pending approval.",
+    "differenceReasonHint": "Required when the difference exceeds the tolerance.",
+    "withdrawTitle": "Withdrawal at closing",
+    "withdrawHint": "What you withdraw isn't left for the next shift. You can send it to another register (for example, the central one).",
+    "withdrawOut": "Withdrawal out of the register",
+    "loadMore": "Load more",
+    "treasury": {
+      "title": "Treasury",
+      "description": "Cash across all registers, transfers in transit and differences to approve.",
+      "total": "Total in {currency}",
+      "inTransitAmount": "Plus {amount} in transit",
+      "pending": "Differences to approve",
+      "pendingKinds": {
+        "audit": "Count",
+        "shift": "Closing"
+      },
+      "registers": "Registers",
+      "lastClosed": "Closed on {date}",
+      "noBalance": "No movements",
+      "inTransit": "Transfers in transit",
+      "noTransit": "There are no transfers in transit."
+    },
+    "transfersPage": {
+      "title": "Transfers between registers",
+      "description": "Cash moved from one register to another. It's neither income nor expense.",
+      "empty": "No transfers",
+      "emptyBody": "They appear when you send cash to another register or withdraw at closing."
+    },
+    "settings": {
+      "title": "Cash settings",
+      "description": "Rules for cash control.",
+      "differences": "Count and closing differences",
+      "differencesHint": "Differences above the tolerance require a reason and approval from a manager.",
+      "tolerance": "Tolerance per currency",
+      "toleranceHint": "Maximum difference (over or short) accepted without approval.",
+      "registersHint": "Registers are created and edited from Registers and shifts."
+    },
+    "depositAccountHint": "If you pick one, the deposit is recorded as an inflow in that finance account.",
+    "noDepositAccount": "Not recorded in Finance"
+  },
+  "payments": {
+    "title": "Payments",
+    "description": "Payments and refunds: verification, provider costs, refunds and chargebacks.",
+    "empty": "No payments",
+    "emptyBody": "No payments match these filters.",
+    "fields": {
+      "number": "Number",
+      "source": "Source",
+      "method": "Method",
+      "amount": "Amount",
+      "status": "Status",
+      "direction": "Type",
+      "tendered": "Tendered",
+      "reference": "Reference",
+      "note": "Note",
+      "provider": "Provider",
+      "cardBrand": "Card",
+      "installments": "Installments",
+      "settlement": "Settlement",
+      "customer": "Customer",
+      "refundOf": "Refund of",
+      "fee": "Fee",
+      "financialCost": "Financial cost",
+      "withholding": "Withholding",
+      "netExpected": "Expected net",
+      "settlementExpectedOn": "Expected credit",
+      "reason": "Reason",
+      "register": "Register"
+    },
+    "methods": {
+      "cash": "Cash",
+      "debit_card": "Debit card",
+      "credit_card": "Credit card",
+      "transfer": "Bank transfer",
+      "qr": "QR",
+      "wallet": "Digital wallet",
+      "other": "Other"
+    },
+    "status": {
+      "pending": "To verify",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected"
+    },
+    "directions": {
+      "inbound": "Payment",
+      "refund": "Refund"
+    },
+    "sources": {
+      "sale": "Sale",
+      "sale_return": "Return",
+      "customer_account": "Customer account"
+    },
+    "allStatuses": "All statuses",
+    "allMethods": "All methods",
+    "allDirections": "Payments and refunds",
+    "confirm": "Confirm",
+    "reject": "Reject",
+    "confirmed": "Payment confirmed",
+    "rejected": "Payment rejected",
+    "confirmTitle": "Confirm {number} · {amount}",
+    "rejectTitle": "Reject {number} · {amount}",
+    "confirmBody": "You verified the money arrived. The payment is applied to its source.",
+    "rejectBody": "The money didn't arrive. The balance becomes due again.",
+    "addMethod": "Add method",
+    "change": "Change: {amount}",
+    "changeLabel": "Change",
+    "tabs": {
+      "label": "Payment sections",
+      "transactions": "Transactions",
+      "settlements": "Settlements",
+      "reversals": "Refunds and chargebacks",
+      "providers": "Providers"
+    },
+    "defaultProvider": "Default ({name})",
+    "noProvider": "No provider",
+    "netShort": "Net {amount}",
+    "settledBadge": "Settled",
+    "reversedBadge": "Reversed",
+    "allProviders": "All providers",
+    "allSettlement": "Settled and unsettled",
+    "settlementFilter": {
+      "pending": "Unsettled",
+      "settled": "Settled"
+    },
+    "refund": "Refund",
+    "chargeback": "Chargeback",
+    "refunded": "Refund recorded",
+    "chargebackOpened": "Chargeback recorded",
+    "refundTitle": "Refund payment {number}",
+    "refundHint": "A refund is recorded through the same method. The source operation has a balance again.",
+    "chargebackTitle": "Chargeback for payment {number}",
+    "chargebackHint": "It stays open until the provider reports whether it's won or lost.",
+    "available": "Available: {amount}",
+    "installmentsN": "{n, plural, one {# installment} other {# installments}}",
+    "reversedAmount": "Reversed: {amount}",
+    "reversals": {
+      "title": "Refunds and chargebacks",
+      "description": "Money returned through the same method and disputes reported by providers.",
+      "kind": "Type",
+      "kinds": {
+        "refund": "Refund",
+        "chargeback": "Chargeback"
+      },
+      "allKinds": "All types",
+      "payment": "Payment",
+      "status": {
+        "done": "Done",
+        "open": "Open",
+        "won": "Won",
+        "lost": "Lost"
+      },
+      "empty": "No refunds or chargebacks",
+      "emptyBody": "They're recorded from a payment's detail.",
+      "resolve": "Resolve",
+      "resolved": "Chargeback resolved",
+      "resolveTitle": "Resolve chargeback {number} ({amount})",
+      "resolveHint": "Enter what the provider reported.",
+      "outcome": "Outcome",
+      "outcomeHints": {
+        "won": "The payment stands.",
+        "lost": "The payment is reversed and the source operation has a balance again."
+      },
+      "note": "Note"
+    },
+    "providers": {
+      "title": "Payment providers",
+      "description": "Card processors, banks and wallets with their conditions: fee, costs, withholdings and credit term.",
+      "new": "New provider",
+      "edit": "Edit",
+      "empty": "No providers",
+      "emptyBody": "Add your card processors, banks or wallets to calculate each payment's net amount.",
+      "kinds": {
+        "card_processor": "Card processor",
+        "bank": "Bank",
+        "wallet": "Digital wallet",
+        "gateway": "Payment gateway",
+        "other": "Other"
+      },
+      "inactive": "Inactive",
+      "hasCredentials": "Has credentials",
+      "defaultFor": "Default for {list}",
+      "integration": "Integration: {name}",
+      "integrations": {
+        "manual": "Manual (no connection)"
+      },
+      "addCondition": "Add condition",
+      "editCondition": "Edit condition",
+      "conditions": "Conditions",
+      "noConditions": "No conditions: payments have no calculated fee.",
+      "anyMethod": "Any method",
+      "anyBranch": "All branches",
+      "installmentsRange": "{from} to {to} installments",
+      "validity": "Valid {from} – {to}",
+      "defaultForHint": "When charging with that method, this provider is used unless another is chosen.",
+      "integrationHint": "For now reconciliation is manual or by importing the provider's statement.",
+      "credentialsHint": "They're stored encrypted and never shown again.",
+      "credentialsKept": "Credentials are stored. Enter new ones only to replace them.",
+      "clearCredentials": "Delete the stored credentials",
+      "conditionHint": "The most specific valid condition of {name} applies.",
+      "cardBrandHint": "Empty: any card.",
+      "daysHint": "Days until credit.",
+      "fields": {
+        "scope": "Applies to",
+        "fee": "Fee",
+        "financialCost": "Financial cost",
+        "withholding": "Withholding",
+        "days": "Term (days)",
+        "name": "Name",
+        "kind": "Type",
+        "methods": "Methods it processes",
+        "defaultFor": "Default provider for",
+        "integration": "Integration",
+        "credentials": "Credentials",
+        "method": "Method",
+        "cardBrand": "Card",
+        "installmentsFrom": "From installment",
+        "installmentsTo": "To installment",
+        "branch": "Branch",
+        "feePercent": "Fee (%)",
+        "fixedFee": "Fixed fee",
+        "financialCostPercent": "Financial cost (%)",
+        "withholdingPercent": "Withholding (%)",
+        "validFrom": "Valid from",
+        "validUntil": "Valid until",
+        "account": "Settlement account"
+      },
+      "accountHint": "Where the provider deposits settlements. Suggested when recording each credit.",
+      "noAccount": "No account"
+    },
+    "settlements": {
+      "title": "Settlements",
+      "description": "What each provider settles, its reconciliation with transactions and the credits to your account.",
+      "manual": "Reconcile",
+      "import": "Import statement",
+      "allProviders": "All providers",
+      "allStatuses": "All statuses",
+      "allDifferences": "With and without differences",
+      "empty": "No settlements",
+      "emptyBody": "Reconcile a provider's transactions or import its statement.",
+      "status": {
+        "open": "Not credited",
+        "partially_credited": "Partially credited",
+        "credited": "Credited",
+        "cancelled": "Cancelled"
+      },
+      "differenceStatus": {
+        "none": "No differences",
+        "pending": "Difference pending",
+        "resolved": "Difference resolved"
+      },
+      "sources": {
+        "manual": "Manual reconciliation",
+        "import": "Imported"
+      },
+      "match": {
+        "ok": "Matches",
+        "amount_difference": "Different net",
+        "unmatched": "No transaction",
+        "missing": "Missing from statement"
+      },
+      "differenceShort": "Difference {amount}",
+      "adjustmentsHint": "Signed: negative if it deducts (chargebacks, charges).",
+      "manualTitle": "Reconcile a settlement",
+      "manualHint": "Choose the confirmed transactions included in the provider's settlement and enter its deductions.",
+      "pickProvider": "Choose the provider to see its unsettled transactions.",
+      "pendingPayments": "Unsettled transactions",
+      "noPending": "There are no confirmed unsettled transactions for this provider in that currency.",
+      "feesHint": "The sum of calculated fees is suggested.",
+      "save": "Record settlement",
+      "created": "Settlement {number} recorded",
+      "importTitle": "Import the provider's statement",
+      "importHint": "Paste or upload the CSV with headers: reference, date, gross, fee and net. Each row is matched by reference and, failing that, by amount and date.",
+      "fileHint": "CSV separated by comma or semicolon.",
+      "parsed": "{count, plural, one {# row ready} other {# rows ready}}{errors, plural, =0 {} one { · # row with errors} other { · # rows with errors}}",
+      "importSave": "{count, plural, one {Import # row} other {Import # rows}}",
+      "importIssues": "{count, plural, one {# row has a difference or no match} other {# rows have a difference or no match}}",
+      "differencePending": "There are differences to resolve: {amount} between the reported and expected net, and {issues, plural, =0 {no flagged rows} one {# flagged row} other {# flagged rows}}.",
+      "resolvedNote": "Resolution: {note}",
+      "credits": "Credits",
+      "lines": "{count, plural, one {# transaction} other {# transactions}}",
+      "credit": "Record credit",
+      "resolve": "Resolve difference",
+      "cancel": "Cancel",
+      "creditTitle": "Credit for {number}",
+      "creditHint": "Record what came into your account. It can be partial.",
+      "resolveTitle": "Resolve the difference of {number}",
+      "resolveHint": "Explain how it was resolved (provider adjustment, data entry error, claim).",
+      "cancelTitle": "Cancel settlement {number}",
+      "cancelHint": "The transactions go back to unsettled.",
+      "done": {
+        "credit": "Credit recorded",
+        "resolve": "Difference resolved",
+        "cancel": "Settlement cancelled"
+      },
+      "fields": {
+        "number": "Number",
+        "provider": "Provider",
+        "net": "Net",
+        "credited": "Credited",
+        "status": "Status",
+        "difference": "Difference",
+        "currency": "Currency",
+        "settledOn": "Settlement date",
+        "reference": "Reference",
+        "note": "Note",
+        "financialCosts": "Financial costs",
+        "withholdings": "Withholdings",
+        "adjustments": "Adjustments",
+        "fees": "Fees",
+        "gross": "Gross",
+        "expectedNet": "Expected net",
+        "pendingCredit": "To be credited",
+        "match": "Reconciliation",
+        "file": "File",
+        "csv": "CSV content",
+        "creditedOn": "Credit date",
+        "amount": "Amount",
+        "resolution": "Resolution",
+        "reason": "Reason",
+        "account": "Receiving account"
+      },
+      "accountHint": "The credit is recorded as an inflow in that finance account.",
+      "noAccount": "Not recorded in Finance"
+    }
+  },
+  "fiscal": {
+    "title": "E-invoices",
+    "description": "Invoices and credit notes authorized by ARCA, with their CAE. Pending ones are retried automatically.",
+    "empty": "No invoices",
+    "emptyBody": "They're issued when a sale is confirmed with “Issue an e-invoice”.",
+    "status": {
+      "pending": "Pending",
+      "authorized": "Authorized",
+      "rejected": "Rejected"
+    },
+    "kinds": {
+      "invoice": "Invoice",
+      "credit_note": "Credit note"
+    },
+    "environments": {
+      "simulated": "Simulated",
+      "homologation": "Testing",
+      "production": "Production"
+    },
+    "fields": {
+      "document": "Document",
+      "receiver": "Receiver",
+      "total": "Total",
+      "status": "Status",
+      "kind": "Type",
+      "issuedOn": "Date",
+      "source": "Source",
+      "associated": "Related to",
+      "caeDueOn": "CAE expiry",
+      "attempts": "Attempts",
+      "netTaxed": "Taxed net",
+      "netUntaxed": "Untaxed",
+      "exempt": "Exempt"
+    },
+    "allStatuses": "All statuses",
+    "allKinds": "All types",
+    "finalConsumer": "Walk-in customer",
+    "retry": "Retry now",
+    "authorized": "Invoice authorized",
+    "stillPending": "Still pending: it'll be retried later.",
+    "notValid": "Issued in a test environment: not valid for tax purposes.",
+    "typeCode": "Type {code}",
+    "nextAttempt": "next attempt {date}",
+    "iva": "VAT {rate} %",
+    "settings": {
+      "title": "E-invoicing (ARCA)",
+      "description": "Issuer data, certificate and points of sale. Start in Simulated or Testing before moving to Production.",
+      "ready": "Ready to issue in {environment}.",
+      "missing": "To issue you still need:",
+      "missingItems": {
+        "cuit": "CUIT",
+        "legal_name": "legal name",
+        "tax_condition": "VAT status",
+        "certificate": "certificate",
+        "certificate_expired": "a valid certificate",
+        "point_of_sale": "an active point of sale"
+      },
+      "test": "Test connection",
+      "testOk": "Connection OK.",
+      "testFailed": "Couldn't connect.",
+      "lastNumber": "POS {pos} type {type}: last {number}",
+      "enabled": "Issue e-invoices",
+      "environment": "Environment",
+      "environmentHint": "Simulated doesn't connect to ARCA. Testing uses the homologation environment.",
+      "cuit": "Issuer CUIT",
+      "legalName": "Legal name",
+      "taxCondition": "VAT status",
+      "grossIncome": "Gross income number",
+      "activityStart": "Start of activities",
+      "address": "Business address",
+      "anonymousLimit": "Limit for unidentified walk-in customers",
+      "anonymousLimitHint": "Above this amount the buyer's ID is required.",
+      "certificate": "Digital certificate",
+      "certificateInfo": "Uploaded: {subject} · expires {date}",
+      "noCertificate": "No certificate uploaded.",
+      "certificateHint": "Generate it in ARCA for the e-invoicing service. The private key is stored encrypted.",
+      "certificatePem": "Certificate (PEM)",
+      "privateKey": "Private key (PEM)",
+      "upload": "Save certificate",
+      "pointsOfSale": "Points of sale",
+      "pointsOfSaleHint": "One active per branch, registered in ARCA as “Web Services”.",
+      "branch": "Branch",
+      "posNumber": "Number",
+      "addPos": "Add"
+    }
+  },
+  "reports": {
+    "tabs": {
+      "label": "Report sections",
+      "dashboard": "Dashboard",
+      "sales": "Sales",
+      "products": "Products",
+      "customers": "Customers",
+      "inventory": "Inventory",
+      "purchasing": "Purchasing",
+      "cash": "Cash & payments",
+      "finance": "Finance"
+    },
+    "areas": {
+      "dashboard": "Dashboard",
+      "sales": "Sales",
+      "products": "Products",
+      "customers": "Customers",
+      "inventory": "Inventory",
+      "purchasing": "Purchasing",
+      "cash": "Cash & payments",
+      "finance": "Finance"
+    },
+    "descriptions": {
+      "dashboard": "The key figures of the period at a glance. Choose which indicators to show and their order.",
+      "sales": "Confirmed sales by confirmation date, including taxes. Returns count on their own date.",
+      "products": "Sales by product, excluding taxes and net of returns, with cost and margin.",
+      "customers": "Activity, repeat purchases and debt of your customers.",
+      "inventory": "Current stock valued at weighted average cost, shortages and idle stock.",
+      "purchasing": "Supplier documents recorded in the period and cost changes.",
+      "cash": "Cash movements, closings, collections by method and settlements.",
+      "finance": "Expenses, other income, obligation payments and outstanding balances."
+    },
+    "filters": {
+      "period": "Period",
+      "from": "From",
+      "to": "To",
+      "compare": "Compare with",
+      "branch": "Branch",
+      "allBranches": "All branches",
+      "currency": "Currency",
+      "groupBy": "Group by",
+      "export": "Export",
+      "periods": {
+        "today": "Today",
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "month": "This month",
+        "last_month": "Last month",
+        "quarter": "This quarter",
+        "year": "This year",
+        "custom": "Custom"
+      },
+      "compares": {
+        "previous": "Previous period",
+        "year": "Same period last year",
+        "none": "No comparison"
+      },
+      "groups": {
+        "auto": "Automatic",
+        "day": "Day",
+        "week": "Week",
+        "month": "Month"
+      },
+      "formats": {
+        "csv": "CSV",
+        "xlsx": "Excel (XLSX)",
+        "pdf": "PDF"
+      },
+      "sort": "Sort by",
+      "sorts": {
+        "amount": "Amount sold",
+        "units": "Units",
+        "margin": "Margin"
+      },
+      "warehouse": "Warehouse",
+      "allWarehouses": "All warehouses",
+      "idleDays": "No sales for"
+    },
+    "meta": {
+      "range": "From {from} to {to}",
+      "compare": "compared with {from} – {to}",
+      "own": "your sales only",
+      "snapshot": "Stock as of {date}"
+    },
+    "kpi": {
+      "previous": "before {value}"
+    },
+    "chart": {
+      "view": "View",
+      "chart": "Chart",
+      "table": "Table",
+      "empty": "No data in this period.",
+      "period": "Period",
+      "weekOf": "Wk {date}"
+    },
+    "series": {
+      "current": "Selected period",
+      "compare": "Comparison"
+    },
+    "kpis": {
+      "sales": {
+        "total": "Sales",
+        "net": "Sales excl. taxes",
+        "count": "Tickets",
+        "averageTicket": "Average ticket",
+        "units": "Units sold",
+        "discounts": "Discounts",
+        "returns": "Returns",
+        "netOfReturns": "Sales minus returns"
+      },
+      "products": {
+        "units": "Units",
+        "net": "Sold excl. taxes",
+        "cost": "Cost of goods sold",
+        "margin": "Gross margin",
+        "marginPercent": "Margin"
+      },
+      "customers": {
+        "active": "Active customers",
+        "new": "New customers",
+        "recurring": "Repeat customers",
+        "frequency": "Purchases per customer",
+        "averageValue": "Value per customer",
+        "anonymousShare": "Sales without customer"
+      },
+      "inventory": {
+        "value": "Inventory value",
+        "units": "Units on hand",
+        "items": "Items",
+        "idleValue": "Idle stock value",
+        "shortages": "Shortages",
+        "withoutCost": "Without cost"
+      },
+      "purchasing": {
+        "net": "Purchases excl. taxes",
+        "total": "Purchases incl. taxes",
+        "invoices": "Documents",
+        "receipts": "Receipts"
+      },
+      "cash": {
+        "total": "Collections",
+        "fees": "Fees",
+        "netExpected": "Net to be settled",
+        "refunds": "Refunds",
+        "shifts": "Closed registers",
+        "withDifference": "Closings with difference",
+        "difference": "Net closing difference",
+        "pendingApproval": "Differences pending approval",
+        "credited": "Settled by providers",
+        "pendingCredit": "Pending settlement"
+      },
+      "finance": {
+        "expenses": "Expenses",
+        "incomes": "Other income",
+        "paid": "Obligation payments",
+        "payable": "Payable",
+        "payableOverdue": "Payable overdue",
+        "receivable": "Receivable",
+        "receivableOverdue": "Receivable overdue"
+      }
+    },
+    "hints": {
+      "sales": {
+        "total": "Sales confirmed in the period, including taxes. Not collections nor invoicing.",
+        "net": "Confirmed sales excluding taxes.",
+        "returns": "Returns recorded in the period, regardless of the sale date.",
+        "netOfReturns": "Sales including taxes minus returns in the period."
+      },
+      "products": {
+        "cost": "Cost of the deliveries of those sales at the weighted average cost at that time.",
+        "withoutCost": "{amount} sold without known cost are excluded from cost and margin.",
+        "costMethod": "Weighted average cost (P05), in base currency."
+      },
+      "customers": {
+        "active": "Identified customers with at least one sale in the period.",
+        "new": "Their first sale was in the period.",
+        "recurring": "Bought two or more times in the period.",
+        "frequency": "Sales per active customer.",
+        "averageValue": "Total sold per active customer.",
+        "anonymousShare": "Share of sales without an identified customer."
+      },
+      "inventory": {
+        "value": "Current stock × weighted average cost, in base currency.",
+        "idle": "With stock and no sales or receipts in the last {days} days.",
+        "withoutCost": "{count, plural, one {# item has} other {# items have}} no cost and are not valued."
+      },
+      "purchasing": {
+        "net": "Recorded supplier documents; credit notes subtract.",
+        "costChanges": "Unit cost in base currency of the first and last receipt in the period."
+      },
+      "cash": {
+        "total": "Payments confirmed in the period (excluding refunds). Not the same as sales or settlements.",
+        "netExpected": "Collections minus fees: what providers should settle.",
+        "movements": "Register movements in the period, by type."
+      },
+      "finance": {
+        "incomes": "Income that is not sales.",
+        "obligations": "Outstanding balances today, regardless of the period."
+      }
+    },
+    "sections": {
+      "summary": "Summary",
+      "series": "Trend",
+      "byBranch": "By branch",
+      "byChannel": "By channel",
+      "bySeller": "By seller",
+      "products": "Products",
+      "byCategory": "By category",
+      "byWarehouse": "By warehouse",
+      "valuation": "Highest stock value",
+      "shortages": "Shortages",
+      "idle": "Idle stock",
+      "bySupplier": "By supplier",
+      "costChanges": "Cost changes",
+      "topCustomers": "Top customers",
+      "debt": "Account debt",
+      "byMethod": "Collections by method",
+      "cashMovements": "Cash movements",
+      "shifts": "Register closings and settlements",
+      "expensesByCategory": "Expenses by category",
+      "incomesByCategory": "Other income by category",
+      "obligations": "Outstanding obligations"
+    },
+    "columns": {
+      "indicator": "Indicator",
+      "value": "Value",
+      "previous": "Comparison",
+      "change": "Change",
+      "period": "Period",
+      "total": "Total",
+      "count": "Count",
+      "returns": "Returns",
+      "compare": "Comparison",
+      "branch": "Branch",
+      "channel": "Channel",
+      "seller": "Seller",
+      "averageTicket": "Average ticket",
+      "product": "Product",
+      "sku": "SKU",
+      "category": "Category",
+      "units": "Units",
+      "returnedUnits": "Returned units",
+      "net": "Net",
+      "cost": "Cost",
+      "margin": "Margin",
+      "marginPercent": "Margin %",
+      "onHand": "On hand",
+      "coverageDays": "Coverage (days)",
+      "available": "Available",
+      "averageCost": "Average cost",
+      "warehouse": "Warehouse",
+      "minQuantity": "Minimum",
+      "targetQuantity": "Target",
+      "lastSaleOn": "Last sale",
+      "supplier": "Supplier",
+      "receipts": "Receipts",
+      "firstCost": "First cost",
+      "lastCost": "Last cost",
+      "customer": "Customer",
+      "lastOn": "Last purchase",
+      "balance": "Balance",
+      "overdue": "Overdue",
+      "oldestDueOn": "Oldest due date",
+      "method": "Payment method",
+      "amount": "Amount",
+      "fees": "Fees",
+      "kind": "Type",
+      "countValue": "{count, plural, one {# operation} other {# operations}}",
+      "returnedValue": "{value} returned",
+      "days": "{days, plural, one {# day} other {# days}}",
+      "noCategory": "No category",
+      "unitsValue": "{value} units",
+      "never": "Never",
+      "methodDetail": "{count, plural, one {# payment} other {# payments}} · fees {fees} · net {net}"
+    },
+    "debtSummary": "Balance due {total} · overdue {overdue}",
+    "export": {
+      "title": "Report",
+      "period": "Period",
+      "compare": "Compared with",
+      "currency": "Currency",
+      "branch": "Branch",
+      "allBranches": "All branches",
+      "generated": "Generated"
+    },
+    "dashboard": {
+      "customize": "Customize dashboard",
+      "customizeHint": "Choose which indicators to show and their order. Only for you.",
+      "reset": "Reset",
+      "saved": "Dashboard saved",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "seeAll": "See all",
+      "noAlerts": "No pending alerts.",
+      "widgets": {
+        "sales": "Sales",
+        "tickets": "Tickets",
+        "average_ticket": "Average ticket",
+        "units": "Units sold",
+        "collections": "Collections",
+        "margin": "Gross margin",
+        "stock_value": "Inventory value",
+        "sales_trend": "Sales trend",
+        "top_products": "Best-selling products",
+        "payment_methods": "Collections by payment method",
+        "alerts": "Alerts"
+      },
+      "alerts": {
+        "low_stock": "Products below minimum",
+        "payable_overdue": "Overdue payables",
+        "receivable_overdue": "Overdue receivables",
+        "cash_differences": "Cash differences pending approval",
+        "pending_payments": "Payments pending confirmation",
+        "statement_unmatched": "Unreconciled bank lines"
+      }
+    }
+  },
+  "notifications": {
+    "bell": "Notifications",
+    "bellUnread": "Notifications: {count} unread",
+    "title": "Notifications",
+    "onlyUnread": "Unread only",
+    "markAll": "Mark all as read",
+    "empty": "No notifications",
+    "emptyHint": "Due dates, low stock, approvals and orders from other apps show up here.",
+    "unread": "Unread",
+    "loadMore": "Load more",
+    "origins": {
+      "crm": "Veltrix CRM",
+      "projects": "Veltrix Projects",
+      "desk": "Veltrix Desk",
+      "flow": "Veltrix Flow",
+      "other": "Other product"
+    },
+    "kinds": {
+      "receipt": "Receipt",
+      "issue": "Issue",
+      "sale": "Sale delivery",
+      "adjustment": "Adjustment",
+      "count": "Count",
+      "reclassify": "Reclassification",
+      "transfer_out": "Transfer out",
+      "transfer_in": "Transfer in",
+      "return_in": "Return"
+    },
+    "email": {
+      "open": "Open in Commerce",
+      "footer": "You get this email because you turned on email notifications in your Veltrix One Commerce preferences."
+    },
+    "types": {
+      "obligation_due_soon": {
+        "title": "{number} is due soon",
+        "body": "{direction, select, payable {Payment} other {Collection}} of {amount}, due {dueOn}."
+      },
+      "obligation_overdue": {
+        "title": "{number} is overdue",
+        "body": "{direction, select, payable {Payment} other {Collection}} of {amount}, was due {dueOn}."
+      },
+      "low_stock": {
+        "title": "Low stock: {product}",
+        "body": "{available} left in {warehouse} (minimum {minimum})."
+      },
+      "cash_difference_pending": {
+        "title": "Cash difference to review",
+        "body": "Shift {number} closed with a difference that needs approval."
+      },
+      "stock_approval_pending": {
+        "title": "Stock movement to approve",
+        "body": "A movement ({kind}) is waiting for your approval."
+      },
+      "sale_draft_received": {
+        "title": "Order received {origin}: {number}",
+        "body": "{label} · {total}. Review and confirm it in Sales."
+      },
+      "webhook_disabled": {
+        "title": "A webhook was disabled",
+        "body": "Deliveries to {host} failed {failures} times in a row."
+      },
+      "file_infected": {
+        "title": "File blocked",
+        "body": "The antivirus found a problem in “{filename}” and it was removed."
+      }
+    }
+  },
+  "files": {
+    "title": "Attachments",
+    "empty": "No attachments.",
+    "drop": "Drag files here or click to choose",
+    "hint": "PDF, images, CSV, Excel or XML. Up to 15 MB.",
+    "uploading": "Uploading…",
+    "uploaded": "“{name}” uploaded. It is being scanned.",
+    "removed": "Attachment removed.",
+    "typeNotAllowed": "“{name}”: file type not allowed.",
+    "tooBig": "“{name}” is larger than 15 MB.",
+    "download": "Download {name}",
+    "remove": "Remove {name}",
+    "status": {
+      "pending": "Uploading",
+      "uploaded": "Scanning",
+      "clean": "Ready",
+      "infected": "Blocked"
+    }
+  },
+  "integrationsAdmin": {
+    "tabs": {
+      "status": "Status",
+      "clients": "Clients",
+      "webhooks": "Webhooks",
+      "events": "Events",
+      "plan": "Plan & usage"
+    },
+    "status": "Status",
+    "actions": "Actions",
+    "edit": "Edit",
+    "copy": "Copy",
+    "copied": "Copied",
+    "loadMore": "Load more",
+    "products": {
+      "crm": "Veltrix CRM",
+      "projects": "Veltrix Projects",
+      "desk": "Veltrix Desk",
+      "flow": "Veltrix Flow",
+      "other": "Other product"
+    },
+    "scopes": {
+      "catalog_read": {
+        "label": "Read catalog",
+        "hint": "Products, variants and packagings."
+      },
+      "prices_read": {
+        "label": "Quote",
+        "hint": "Prices, promotions and VAT from the Commerce engine."
+      },
+      "customers_read": {
+        "label": "Read customers",
+        "hint": "Profile and purchase summary, no transactions."
+      },
+      "customers_write": {
+        "label": "Create and link customers",
+        "hint": "Create customers from the other app."
+      },
+      "sales_read": {
+        "label": "Read sales",
+        "hint": "Status of linked sales and orders."
+      },
+      "sales_drafts": {
+        "label": "Prepare orders",
+        "hint": "Drafts a person confirms. They never reserve or charge."
+      },
+      "inventory_read": {
+        "label": "Stock events",
+        "hint": "Low stock alerts."
+      },
+      "purchasing_read": {
+        "label": "Purchasing events",
+        "hint": "Receipt notices."
+      }
+    },
+    "eventNames": {
+      "sale_completed": "Sale confirmed",
+      "sale_cancelled": "Sale or order cancelled",
+      "sale_delivered": "Delivery recorded",
+      "sale_returned": "Return recorded",
+      "sale_refunded": "Payment refunded",
+      "customer_created": "Customer created",
+      "customer_updated": "Customer updated",
+      "customer_merged": "Customers merged",
+      "inventory_low_stock": "Stock below minimum",
+      "purchase_received": "Purchase received",
+      "catalog_product_changed": "Product created or updated",
+      "catalog_prices_changed": "Prices changed"
+    },
+    "clients": {
+      "title": "Integration clients",
+      "new": "Register integration",
+      "edit": "Edit integration",
+      "bannerTitle": "How it works.",
+      "banner": "Each Veltrix app connects with the identifier the platform issues. Commerce stores no passwords: scopes decide what it can do and the role you assign decides which data it sees.",
+      "dialogHint": "The integration works as a technical account with the role you choose. Grant only what it needs.",
+      "name": "Name",
+      "product": "App",
+      "clientId": "Client identifier (client_id)",
+      "clientIdHint": "Issued by the Veltrix platform. It cannot be changed later.",
+      "role": "Role",
+      "roleHint": "Filters the data it sees. For orders, it needs to be able to sell.",
+      "pickRole": "Choose a role",
+      "scopes": "Scopes",
+      "scopeCount": "{count, plural, one {# scope} other {# scopes}}",
+      "lastUsed": "Last used",
+      "never": "Never",
+      "statuses": {
+        "active": "Active",
+        "revoked": "Revoked"
+      },
+      "revoke": "Revoke",
+      "revoked": "Integration revoked",
+      "revokeTitle": "Revoke “{name}”?",
+      "revokeDescription": "It can no longer call Commerce within a minute and its webhooks are paused. To reconnect it, register it again with the same identifier.",
+      "empty": "No integrations yet",
+      "emptyHint": "Register the CRM or another Veltrix app to share catalog, prices and orders."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "new": "New webhook",
+      "edit": "Edit webhook",
+      "bannerTitle": "Signed events.",
+      "banner": "Commerce sends each event with an HMAC signature (veltrix-signature header) and retries it up to 8 times over a day and a half. After 15 failures in a row, the webhook is disabled.",
+      "url": "Address",
+      "urlHint": "It must be https and public.",
+      "description": "Description",
+      "client": "Integration",
+      "events": "Events",
+      "eventCount": "{count, plural, one {# event} other {# events}}",
+      "lastDelivery": "Last delivery",
+      "failures": "{count, plural, one {# failure} other {# failures}}",
+      "statuses": {
+        "active": "Active",
+        "paused": "Paused",
+        "disabled": "Disabled"
+      },
+      "ping": "Send test",
+      "rotate": "Rotate secret",
+      "pause": "Pause",
+      "activate": "Activate",
+      "remove": "Delete",
+      "done": {
+        "ping": "Test sent",
+        "rotate": "Secret rotated",
+        "remove": "Webhook deleted",
+        "toggle": "Webhook updated",
+        "redeliver": "The delivery will be resent"
+      },
+      "removeTitle": "Delete the webhook?",
+      "removeDescription": "It is deleted with its delivery history. The app stops receiving these events.",
+      "secretTitle": "Signing secret",
+      "secretHint": "Copy it now: it will not be shown again. The app uses it to verify events come from Commerce.",
+      "secretDone": "I copied it",
+      "empty": "No webhooks",
+      "emptyHint": "Create one to notify another app when something changes.",
+      "needsClient": "Register an integration first.",
+      "deliveries": "Deliveries",
+      "allDeliveries": "All deliveries",
+      "noDeliveries": "No deliveries yet",
+      "deliveryStatuses": {
+        "pending": "Pending",
+        "succeeded": "Delivered",
+        "failed": "Failed"
+      },
+      "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+      "nextAttempt": "next attempt {at}",
+      "redeliver": "Resend",
+      "replay": "Resend from a date",
+      "replayHint": "To recover events after an outage. They keep their id: the app recognizes the ones it already had.",
+      "replayFrom": "From",
+      "replayAction": "Resend events",
+      "replayed": "{count, plural, =0 {There were no events to resend} one {# event will be resent} other {# events will be resent}}",
+      "replayMore": "There are more: repeat from {until}."
+    },
+    "events": {
+      "outbox": "Events to publish",
+      "oldest": "oldest {at}",
+      "upToDate": "Up to date",
+      "failedJobs": "Failed jobs",
+      "failedJobsHint": "Internal tasks that ran out of retries. Retrying does not duplicate effects.",
+      "webhooksPending": "Pending deliveries",
+      "webhooksFailed": "{count, plural, one {# failed in 30 days} other {# failed in 30 days}}",
+      "webhooksDisabled": "Disabled webhooks",
+      "platform": "Platform events with errors",
+      "platformHint": "Organization or member changes that could not be applied.",
+      "retry": "Retry",
+      "retried": "It will be retried",
+      "recent": "Recent events",
+      "recentHint": "Search by correlation to follow an operation across apps.",
+      "correlation": "Correlation",
+      "correlationPlaceholder": "Correlation id",
+      "search": "Search",
+      "clear": "Clear",
+      "noRecent": "No events in the last 30 days.",
+      "when": "When",
+      "type": "Event",
+      "actor": "Source",
+      "dispatched": "Published",
+      "pending": "Pending",
+      "actors": {
+        "user": "User",
+        "system": "System",
+        "platform": "Platform",
+        "api": "Integration",
+        "automation": "Automation"
+      }
+    },
+    "plan": {
+      "name": "{plan} plan",
+      "none": "No plan reported",
+      "synced": "Updated from the platform {at}",
+      "notSynced": "Not synced with the platform yet",
+      "plans": {
+        "starter": "Starter",
+        "growth": "Growth",
+        "scale": "Scale"
+      },
+      "limits": {
+        "commerce_seats": "Users with a role",
+        "commerce_branches": "Active branches"
+      },
+      "usage": "{used} of {limit}",
+      "unlimited": "{used} · no limit",
+      "reached": "You reached the limit: upgrade the plan to add more.",
+      "hint": "Limits come from your plan on the Veltrix platform. Integrations do not use seats."
     }
   }
 }

@@ -23,8 +23,7 @@ module.exports = {
     {
       name: 'adapters-only-in-platform',
       severity: 'error',
-      comment:
-        'Ningún módulo de dominio importa un adaptador concreto de la plataforma (03 §15).',
+      comment: 'Ningún módulo de dominio importa un adaptador concreto de la plataforma (03 §15).',
       from: { path: API, pathNot: `${API}/modules/platform/` },
       to: { path: `${API}/modules/platform/adapters/` },
     },

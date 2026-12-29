@@ -87,6 +87,8 @@ enum MemberStatus {
   active
   deactivated
   no_commerce_access
+  /// Cuenta técnica de un cliente de integración (E9): no viene del directorio ni ocupa asiento.
+  integration
 
   @@map("member_status")
 }
@@ -144,15 +146,19 @@ enum DensityPreference {
 
 /// Preferencias de Commerce por miembro (el tema es independiente por producto).
 model UserPreference {
-  memberId       String            @id @map("member_id") @db.Uuid
-  organizationId String            @map("organization_id") @db.Uuid
-  theme          ThemePreference   @default(system)
-  density        DensityPreference @default(comfortable)
-  locale         String?           @db.VarChar(20)
-  timezone       String?           @db.VarChar(64)
-  version        Int               @default(1)
-  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  memberId         String            @id @map("member_id") @db.Uuid
+  organizationId   String            @map("organization_id") @db.Uuid
+  theme            ThemePreference   @default(system)
+  density          DensityPreference @default(comfortable)
+  locale           String?           @db.VarChar(20)
+  timezone         String?           @db.VarChar(64)
+  /// Widgets del dashboard en el orden elegido; vacío = los predeterminados.
+  dashboardWidgets String[]          @default([]) @map("dashboard_widgets")
+  /// Además del aviso interno, recibir las notificaciones por correo.
+  notifyByEmail    Boolean           @default(false) @map("notify_by_email")
+  version          Int               @default(1)
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
@@ -410,6 +416,8 @@ model DomainEvent {
   actorType      ActorType @map("actor_type")
   actorId        String?   @map("actor_id") @db.VarChar(200)
   requestId      String?   @map("request_id") @db.VarChar(100)
+  /// Correlación entre productos (03 §13): la recibida en `x-correlation-id` o el id del request.
+  correlationId  String?   @map("correlation_id") @db.VarChar(100)
   payload        Json      @default("{}")
   claimedUntil   DateTime? @map("claimed_until") @db.Timestamptz(6)
   dispatchedAt   DateTime? @map("dispatched_at") @db.Timestamptz(6)
@@ -520,6 +528,8 @@ enum PriceListScope {
   general
   branch
   channel
+  /// Sólo se aplica a los clientes o grupos que la tienen asignada (P03: cliente › grupo).
+  customer
 
   @@map("price_list_scope")
 }
@@ -965,6 +975,8 @@ enum StockStatus {
 enum StockOperationKind {
   receipt
   issue
+  /// Entrega de una venta (Ventas).
+  sale
   adjustment
   count
   reclassify
@@ -1081,6 +1093,7 @@ model StockSerial {
   @@unique([organizationId, variantId, serial])
   @@unique([organizationId, id])
   @@index([organizationId, warehouseId, variantId])
+  @@index([organizationId, lotId])
   @@map("stock_serial")
 }
 
@@ -1100,6 +1113,7 @@ model StockBalance {
   @@unique([organizationId, id])
   @@index([organizationId, variantId])
   @@index([organizationId, warehouseId, variantId])
+  @@index([organizationId, lotId])
   @@map("stock_balance")
 }
 
@@ -1166,6 +1180,7 @@ model StockMovement {
   @@index([organizationId, operationId])
   @@index([organizationId, variantId, createdAt])
   @@index([organizationId, warehouseId, createdAt])
+  @@index([organizationId, lotId])
   @@map("stock_movement")
 }
 
@@ -1210,6 +1225,7 @@ model StockReservation {
   @@unique([organizationId, id])
   @@index([organizationId, warehouseId, variantId, status])
   @@index([organizationId, status, expiresAt])
+  @@index([organizationId, variantId])
   @@map("stock_reservation")
 }
 
@@ -1358,7 +1374,51 @@ model StockCostLayer {
   @@unique([organizationId, id])
   @@index([organizationId, variantId, occurredAt])
   @@index([organizationId, sourceType, sourceId])
+  @@index([organizationId, movementId])
+  @@index([organizationId, lotId])
   @@map("stock_cost_layer")
+}
+
+/// Costo promedio ponderado (P05) de un artículo en toda la organización, en moneda base.
+/// `quantity` es la existencia total valorizada; el promedio cambia sólo con las capas de costo.
+model StockCost {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  variantId      String   @map("variant_id") @db.Uuid
+  quantity       Decimal  @default(0) @db.Decimal(18, 4)
+  averageCost    Decimal? @map("average_cost") @db.Decimal(18, 6)
+  updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, variantId])
+  @@map("stock_cost")
+}
+
+/// Costo de cada movimiento de stock al confirmarse (salidas y entradas sin capa propia), con el
+/// promedio vigente. Sólo inserción: es la base del costo de lo vendido y de los ajustes.
+model StockValuationEntry {
+  id             String             @id @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  movementId     String             @map("movement_id") @db.Uuid
+  operationId    String             @map("operation_id") @db.Uuid
+  kind           StockOperationKind
+  branchId       String             @map("branch_id") @db.Uuid
+  warehouseId    String             @map("warehouse_id") @db.Uuid
+  variantId      String             @map("variant_id") @db.Uuid
+  quantity       Decimal            @db.Decimal(18, 4)
+  unitCost       Decimal?           @map("unit_cost") @db.Decimal(18, 6)
+  amount         Decimal?           @db.Decimal(18, 4)
+  sourceType     String?            @map("source_type") @db.VarChar(40)
+  sourceId       String?            @map("source_id") @db.Uuid
+  occurredAt     DateTime           @map("occurred_at") @db.Timestamptz(6)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, movementId])
+  @@index([organizationId, kind, occurredAt])
+  @@index([organizationId, variantId, occurredAt])
+  @@index([organizationId, sourceType, sourceId])
+  @@index([organizationId, operationId])
+  @@map("stock_valuation_entry")
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -1593,6 +1653,7 @@ model PurchaseOrderLine {
 
   @@unique([organizationId, id])
   @@index([organizationId, orderId])
+  @@index([organizationId, variantId])
   @@map("purchase_order_line")
 }
 
@@ -1666,6 +1727,7 @@ model PurchaseReceiptLine {
   @@unique([organizationId, id])
   @@index([organizationId, receiptId])
   @@index([organizationId, orderLineId])
+  @@index([organizationId, variantId])
   @@map("purchase_receipt_line")
 }
 
@@ -1723,6 +1785,7 @@ model PurchaseInvoice {
   @@unique([organizationId, id])
   @@index([organizationId, supplierId, issuedOn])
   @@index([organizationId, branchId, createdAt])
+  @@index([organizationId, orderId])
   @@map("purchase_invoice")
 }
 
@@ -1747,6 +1810,7 @@ model PurchaseInvoiceLine {
   @@unique([organizationId, id])
   @@index([organizationId, invoiceId])
   @@index([organizationId, receiptLineId])
+  @@index([organizationId, variantId])
   @@map("purchase_invoice_line")
 }
 
@@ -1781,6 +1845,7 @@ model PurchaseReturn {
   @@unique([organizationId, id])
   @@index([organizationId, supplierId, createdAt])
   @@index([organizationId, branchId, createdAt])
+  @@index([organizationId, receiptId])
   @@map("purchase_return")
 }
 
@@ -1833,27 +1898,32 @@ enum ObligationStatus {
 }
 
 model FinanceObligation {
-  id             String              @id @db.Uuid
-  organizationId String              @map("organization_id") @db.Uuid
-  number         String              @db.VarChar(20)
-  direction      ObligationDirection
-  status         ObligationStatus
-  supplierId     String              @map("supplier_id") @db.Uuid
-  branchId       String?             @map("branch_id") @db.Uuid
-  sourceType     String              @map("source_type") @db.VarChar(40)
-  sourceId       String              @map("source_id") @db.Uuid
-  description    String              @db.VarChar(300)
-  currency       String              @db.Char(3)
-  amount         Decimal             @db.Decimal(18, 4)
-  paidAmount     Decimal             @default(0) @map("paid_amount") @db.Decimal(18, 4)
-  issuedOn       DateTime            @map("issued_on") @db.Date
-  dueOn          DateTime?           @map("due_on") @db.Date
-  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy      String?             @map("created_by") @db.Uuid
-  cancelledAt    DateTime?           @map("cancelled_at") @db.Timestamptz(6)
-  cancelledBy    String?             @map("cancelled_by") @db.Uuid
-  cancelReason   String?             @map("cancel_reason") @db.VarChar(300)
-  version        Int                 @default(1)
+  id                String              @id @db.Uuid
+  organizationId    String              @map("organization_id") @db.Uuid
+  number            String              @db.VarChar(20)
+  direction         ObligationDirection
+  status            ObligationStatus
+  /// Proveedor. Sin proveedor, la contraparte es `counterpartyName` (obligación manual, E7).
+  supplierId        String?             @map("supplier_id") @db.Uuid
+  counterpartyName  String?             @map("counterparty_name") @db.VarChar(120)
+  branchId          String?             @map("branch_id") @db.Uuid
+  sourceType        String              @map("source_type") @db.VarChar(40)
+  sourceId          String              @map("source_id") @db.Uuid
+  description       String              @db.VarChar(300)
+  currency          String              @db.Char(3)
+  amount            Decimal             @db.Decimal(18, 4)
+  paidAmount        Decimal             @default(0) @map("paid_amount") @db.Decimal(18, 4)
+  issuedOn          DateTime            @map("issued_on") @db.Date
+  dueOn             DateTime?           @map("due_on") @db.Date
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String?             @map("created_by") @db.Uuid
+  cancelledAt       DateTime?           @map("cancelled_at") @db.Timestamptz(6)
+  cancelledBy       String?             @map("cancelled_by") @db.Uuid
+  cancelReason      String?             @map("cancel_reason") @db.VarChar(300)
+  /// Alertas emitidas (una vez por estado): por vencer y vencida.
+  dueSoonNotifiedAt DateTime?           @map("due_soon_notified_at") @db.Timestamptz(6)
+  overdueNotifiedAt DateTime?           @map("overdue_notified_at") @db.Timestamptz(6)
+  version           Int                 @default(1)
 
   @@unique([organizationId, number])
   @@unique([organizationId, sourceType, sourceId])
@@ -1861,4 +1931,1540 @@ model FinanceObligation {
   @@index([organizationId, supplierId, status])
   @@index([organizationId, status, dueOn])
   @@map("finance_obligation")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Clientes y cuenta corriente (02 §6, Etapa 5). Clientes es dueño de la ficha y de la cuenta
+// corriente; Ventas registra los cargos y Pagos los cobros por contrato.
+// ─────────────────────────────────────────────────────────────
+
+enum CustomerKind {
+  person
+  company
+
+  @@map("customer_kind")
+}
+
+/// Documento de identidad (códigos de ARCA: CUIT 80, CUIL 86, DNI 96, pasaporte 94).
+enum CustomerDocType {
+  cuit
+  cuil
+  dni
+  passport
+  other
+
+  @@map("customer_doc_type")
+}
+
+/// Grupo comercial: comparte lista de precios y condiciones (P03: grupo).
+model CustomerGroup {
+  id              String   @id @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  name            String   @db.Citext
+  priceListId     String?  @map("price_list_id") @db.Uuid
+  discountPercent Decimal? @map("discount_percent") @db.Decimal(7, 4)
+  isActive        Boolean  @default(true) @map("is_active")
+  version         Int      @default(1)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?  @map("created_by") @db.Uuid
+
+  @@unique([organizationId, name])
+  @@unique([organizationId, id])
+  @@map("customer_group")
+}
+
+/// Cliente: persona o empresa. No se elimina: se desactiva o se fusiona con otro (`mergedIntoId`).
+model Customer {
+  id              String           @id @db.Uuid
+  organizationId  String           @map("organization_id") @db.Uuid
+  kind            CustomerKind     @default(person)
+  name            String           @db.VarChar(200)
+  tradeName       String?          @map("trade_name") @db.VarChar(200)
+  code            String?          @db.Citext
+  docType         CustomerDocType? @map("doc_type")
+  docNumber       String?          @map("doc_number") @db.VarChar(20)
+  taxCondition    TaxCondition?    @map("tax_condition")
+  email           String?          @db.Citext
+  phone           String?          @db.VarChar(40)
+  address         String?          @db.VarChar(300)
+  city            String?          @db.VarChar(120)
+  notes           String?          @db.VarChar(2000)
+  groupId         String?          @map("group_id") @db.Uuid
+  priceListId     String?          @map("price_list_id") @db.Uuid
+  /// Descuento habitual de sus ventas (condición comercial).
+  discountPercent Decimal?         @map("discount_percent") @db.Decimal(7, 4)
+  /// Cuenta corriente habilitada.
+  creditEnabled   Boolean          @default(false) @map("credit_enabled")
+  /// Límite en moneda base; null = sin límite.
+  creditLimit     Decimal?         @map("credit_limit") @db.Decimal(18, 4)
+  creditTermDays  Int              @default(30) @map("credit_term_days")
+  /// Con deuda vencida no se le vende a crédito (salvo excepción autorizada).
+  blockOnOverdue  Boolean          @default(true) @map("block_on_overdue")
+  /// Identificador del contacto en Veltrix CRM (vinculación opcional).
+  crmContactId    String?          @map("crm_contact_id") @db.VarChar(100)
+  mergedIntoId    String?          @map("merged_into_id") @db.Uuid
+  isActive        Boolean          @default(true) @map("is_active")
+  version         Int              @default(1)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?          @map("created_by") @db.Uuid
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?          @map("updated_by") @db.Uuid
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive, name])
+  @@index([organizationId, docNumber])
+  @@index([organizationId, groupId])
+  @@map("customer")
+}
+
+enum AccountEntryKind {
+  /// Venta a crédito (debe).
+  charge
+  /// Cobro (haber).
+  payment
+  /// Nota de crédito o devolución acreditada (haber).
+  credit
+  /// Ajuste autorizado (debe o haber).
+  adjustment
+
+  @@map("account_entry_kind")
+}
+
+/// Movimiento de la cuenta corriente: inmutable salvo su saldo abierto, que bajan las imputaciones.
+model CustomerAccountEntry {
+  id             String           @id @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  customerId     String           @map("customer_id") @db.Uuid
+  number         String           @db.VarChar(20)
+  kind           AccountEntryKind
+  /// `debit` aumenta lo que el cliente debe; `credit` lo disminuye.
+  side           String           @db.VarChar(6)
+  currency       String           @db.Char(3)
+  amount         Decimal          @db.Decimal(18, 4)
+  /// Lo que falta imputar (de un cargo: lo que falta cobrar; de un haber: lo que queda a favor).
+  openAmount     Decimal          @map("open_amount") @db.Decimal(18, 4)
+  issuedOn       DateTime         @map("issued_on") @db.Date
+  dueOn          DateTime?        @map("due_on") @db.Date
+  description    String           @db.VarChar(300)
+  sourceType     String?          @map("source_type") @db.VarChar(40)
+  sourceId       String?          @map("source_id") @db.Uuid
+  branchId       String?          @map("branch_id") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?          @map("created_by") @db.Uuid
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, id])
+  @@index([organizationId, customerId, currency, issuedOn])
+  @@index([organizationId, sourceType, sourceId])
+  @@map("customer_account_entry")
+}
+
+/// Imputación de un haber (cobro, crédito) a un cargo. Sólo inserción.
+model CustomerAccountAllocation {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  customerId     String   @map("customer_id") @db.Uuid
+  debitEntryId   String   @map("debit_entry_id") @db.Uuid
+  creditEntryId  String   @map("credit_entry_id") @db.Uuid
+  amount         Decimal  @db.Decimal(18, 4)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?  @map("created_by") @db.Uuid
+
+  @@unique([organizationId, id])
+  @@index([organizationId, debitEntryId])
+  @@index([organizationId, creditEntryId])
+  @@index([organizationId, customerId])
+  @@map("customer_account_allocation")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Caja mínima (02 §7, adelantada a E5 por P01): cajas, turnos y movimientos de efectivo. E6 la
+// completa (retiros, gastos, arqueos con aprobación, tesorería).
+// ─────────────────────────────────────────────────────────────
+
+model CashRegister {
+  id             String           @id @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  branchId       String           @map("branch_id") @db.Uuid
+  code           String           @db.Citext
+  name           String           @db.VarChar(120)
+  /// `pos`: caja operativa de punto de venta; `central`: caja central o tesorería.
+  kind           CashRegisterKind @default(pos)
+  isActive       Boolean          @default(true) @map("is_active")
+  version        Int              @default(1)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?          @map("created_by") @db.Uuid
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId])
+  @@map("cash_register")
+}
+
+enum CashShiftStatus {
+  open
+  closed
+
+  @@map("cash_shift_status")
+}
+
+/// Turno de caja con un responsable. Uno abierto por caja.
+model CashShift {
+  id                  String               @id @db.Uuid
+  organizationId      String               @map("organization_id") @db.Uuid
+  number              String               @db.VarChar(20)
+  registerId          String               @map("register_id") @db.Uuid
+  branchId            String               @map("branch_id") @db.Uuid
+  status              CashShiftStatus
+  openedAt            DateTime             @map("opened_at") @db.Timestamptz(6)
+  openedBy            String               @map("opened_by") @db.Uuid
+  closedAt            DateTime?            @map("closed_at") @db.Timestamptz(6)
+  closedBy            String?              @map("closed_by") @db.Uuid
+  note                String?              @db.VarChar(1000)
+  closeNote           String?              @map("close_note") @db.VarChar(1000)
+  /// Diferencia del cierre: `none` (dentro de la tolerancia), pendiente, aprobada o rechazada.
+  differenceStatus    CashDifferenceStatus @default(none) @map("difference_status")
+  differenceReason    String?              @map("difference_reason") @db.VarChar(500)
+  differenceDecidedAt DateTime?            @map("difference_decided_at") @db.Timestamptz(6)
+  differenceDecidedBy String?              @map("difference_decided_by") @db.Uuid
+  differenceNote      String?              @map("difference_note") @db.VarChar(500)
+  version             Int                  @default(1)
+
+  counts CashShiftCount[]
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, id])
+  @@index([organizationId, registerId, status])
+  @@index([organizationId, branchId, openedAt])
+  @@map("cash_shift")
+}
+
+/// Cierre por moneda: esperado (suma de movimientos), declarado y diferencia. Sólo inserción.
+model CashShiftCount {
+  id             String  @id @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  shiftId        String  @map("shift_id") @db.Uuid
+  currency       String  @db.Char(3)
+  expected       Decimal @db.Decimal(18, 4)
+  declared       Decimal @db.Decimal(18, 4)
+  difference     Decimal @db.Decimal(18, 4)
+  /// Retirado al cerrar (a la caja central o fuera de la caja).
+  withdrawn      Decimal @default(0) @db.Decimal(18, 4)
+  /// Lo que queda en la caja para el próximo turno.
+  remaining      Decimal @default(0) @db.Decimal(18, 4)
+
+  shift CashShift @relation(fields: [organizationId, shiftId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([organizationId, shiftId, currency])
+  @@unique([organizationId, id])
+  @@map("cash_shift_count")
+}
+
+enum CashMovementKind {
+  opening
+  sale
+  refund
+  account_payment
+  income
+  withdrawal
+  expense
+  deposit
+  transfer_out
+  transfer_in
+  adjustment
+  finance_payment
+
+  @@map("cash_movement_kind")
+}
+
+/// Efectivo que entra (+) o sale (−) del turno. Sólo inserción.
+model CashMovement {
+  id             String           @id @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  shiftId        String           @map("shift_id") @db.Uuid
+  kind           CashMovementKind
+  currency       String           @db.Char(3)
+  amount         Decimal          @db.Decimal(18, 4)
+  paymentId      String?          @map("payment_id") @db.Uuid
+  sourceType     String?          @map("source_type") @db.VarChar(40)
+  sourceId       String?          @map("source_id") @db.Uuid
+  note           String?          @db.VarChar(300)
+  /// Comprobante, boleta de depósito u otra referencia externa.
+  reference      String?          @db.VarChar(100)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?          @map("created_by") @db.Uuid
+
+  @@unique([organizationId, id])
+  @@index([organizationId, shiftId, createdAt])
+  @@index([organizationId, paymentId])
+  @@map("cash_movement")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Pagos (02 §8): cada intento de cobro o reintegro es una transacción. E6 agrega proveedores,
+// costos, liquidaciones y conciliación.
+// ─────────────────────────────────────────────────────────────
+
+enum PaymentMethod {
+  cash
+  debit_card
+  credit_card
+  transfer
+  qr
+  wallet
+  other
+
+  @@map("payment_method")
+}
+
+enum PaymentDirection {
+  inbound
+  refund
+
+  @@map("payment_direction")
+}
+
+enum PaymentStatus {
+  /// Informada y sin verificar (transferencias): no cuenta como cobrada.
+  pending
+  confirmed
+  rejected
+
+  @@map("payment_status")
+}
+
+model PaymentTransaction {
+  id                   String           @id @db.Uuid
+  organizationId       String           @map("organization_id") @db.Uuid
+  number               String           @db.VarChar(20)
+  direction            PaymentDirection
+  method               PaymentMethod
+  status               PaymentStatus
+  currency             String           @db.Char(3)
+  amount               Decimal          @db.Decimal(18, 4)
+  /// Efectivo entregado por el cliente (para el vuelto).
+  tendered             Decimal?         @db.Decimal(18, 4)
+  change               Decimal?         @db.Decimal(18, 4)
+  reference            String?          @db.VarChar(100)
+  cardBrand            String?          @map("card_brand") @db.VarChar(40)
+  installments         Int?
+  sourceType           String           @map("source_type") @db.VarChar(40)
+  sourceId             String           @map("source_id") @db.Uuid
+  customerId           String?          @map("customer_id") @db.Uuid
+  branchId             String           @map("branch_id") @db.Uuid
+  shiftId              String?          @map("shift_id") @db.Uuid
+  decidedAt            DateTime?        @map("decided_at") @db.Timestamptz(6)
+  decidedBy            String?          @map("decided_by") @db.Uuid
+  decisionNote         String?          @map("decision_note") @db.VarChar(300)
+  /// Proveedor y condición con que se calcularon comisión, costos y neto esperado.
+  providerId           String?          @map("provider_id") @db.Uuid
+  conditionId          String?          @map("condition_id") @db.Uuid
+  feeAmount            Decimal          @default(0) @map("fee_amount") @db.Decimal(18, 4)
+  financialCost        Decimal          @default(0) @map("financial_cost") @db.Decimal(18, 4)
+  withholdingAmount    Decimal          @default(0) @map("withholding_amount") @db.Decimal(18, 4)
+  /// Neto que debería acreditar el proveedor (con signo: los reintegros restan).
+  netExpected          Decimal?         @map("net_expected") @db.Decimal(18, 4)
+  settlementExpectedOn DateTime?        @map("settlement_expected_on") @db.Date
+  settlementId         String?          @map("settlement_id") @db.Uuid
+  /// Reintegro de otro pago (reembolso).
+  refundOfId           String?          @map("refund_of_id") @db.Uuid
+  /// Reembolsado o perdido por contracargo.
+  reversedAmount       Decimal          @default(0) @map("reversed_amount") @db.Decimal(18, 4)
+  createdAt            DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy            String?          @map("created_by") @db.Uuid
+  version              Int              @default(1)
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, id])
+  @@index([organizationId, providerId, settlementId])
+  @@index([organizationId, sourceType, sourceId])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, branchId, createdAt])
+  @@index([organizationId, customerId])
+  @@index([organizationId, shiftId])
+  @@index([organizationId, refundOfId])
+  @@index([organizationId, settlementId])
+  @@map("payment_transaction")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Ventas, pedidos y POS (02 §5, Etapa 5). Un pedido o un carrito suspendido es una venta en
+// borrador; al confirmarse conserva la foto de precios, descuentos y condiciones.
+// ─────────────────────────────────────────────────────────────
+
+model SalesSettings {
+  organizationId     String   @id @map("organization_id") @db.Uuid
+  /// Descuento manual máximo sin la excepción `sales.discount.exceed`.
+  maxDiscountPercent Decimal  @default(10) @map("max_discount_percent") @db.Decimal(7, 4)
+  /// Los pedidos reservan stock al guardarse.
+  reserveOrders      Boolean  @default(true) @map("reserve_orders")
+  /// Días de vigencia de un pedido (vence su reserva); null = sin vencimiento.
+  orderValidityDays  Int?     @default(7) @map("order_validity_days")
+  version            Int      @default(1)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy          String?  @map("updated_by") @db.Uuid
+
+  @@map("sales_settings")
+}
+
+enum SaleStatus {
+  draft
+  confirmed
+  cancelled
+
+  @@map("sale_status")
+}
+
+enum DeliveryMode {
+  /// Se lleva la mercadería en el momento.
+  immediate
+  /// Retira después en la sucursal.
+  pickup
+  /// Se le envía.
+  delivery
+
+  @@map("delivery_mode")
+}
+
+enum DeliveryStatus {
+  pending
+  partial
+  delivered
+
+  @@map("delivery_status")
+}
+
+enum SalePaymentStatus {
+  unpaid
+  partial
+  paid
+
+  @@map("sale_payment_status")
+}
+
+model Sale {
+  id                    String            @id @db.Uuid
+  organizationId        String            @map("organization_id") @db.Uuid
+  /// Número de venta (VT-): al confirmarse.
+  number                String?           @db.VarChar(20)
+  /// Número de pedido (PE-): los borradores guardados como pedido.
+  orderNumber           String?           @map("order_number") @db.VarChar(20)
+  status                SaleStatus
+  /// Carrito suspendido en el POS.
+  held                  Boolean           @default(false)
+  heldLabel             String?           @map("held_label") @db.VarChar(80)
+  channel               String            @db.VarChar(20)
+  branchId              String            @map("branch_id") @db.Uuid
+  warehouseId           String            @map("warehouse_id") @db.Uuid
+  customerId            String?           @map("customer_id") @db.Uuid
+  /// Foto del cliente al confirmar (nombre, documento, condición frente al IVA, domicilio).
+  customerSnapshot      Json?             @map("customer_snapshot")
+  currency              String            @db.Char(3)
+  globalDiscountPercent Decimal           @default(0) @map("global_discount_percent") @db.Decimal(7, 4)
+  grossTotal            Decimal           @default(0) @map("gross_total") @db.Decimal(18, 4)
+  discountTotal         Decimal           @default(0) @map("discount_total") @db.Decimal(18, 4)
+  netTotal              Decimal           @default(0) @map("net_total") @db.Decimal(18, 4)
+  taxTotal              Decimal           @default(0) @map("tax_total") @db.Decimal(18, 4)
+  total                 Decimal           @default(0) @db.Decimal(18, 4)
+  /// Cobrado y confirmado, neto de reintegros.
+  paidAmount            Decimal           @default(0) @map("paid_amount") @db.Decimal(18, 4)
+  /// Informado y sin verificar.
+  pendingAmount         Decimal           @default(0) @map("pending_amount") @db.Decimal(18, 4)
+  /// Enviado a la cuenta corriente.
+  creditAmount          Decimal           @default(0) @map("credit_amount") @db.Decimal(18, 4)
+  /// Devuelto (importe de las devoluciones).
+  returnedAmount        Decimal           @default(0) @map("returned_amount") @db.Decimal(18, 4)
+  paymentStatus         SalePaymentStatus @default(unpaid) @map("payment_status")
+  deliveryMode          DeliveryMode      @default(immediate) @map("delivery_mode")
+  deliveryStatus        DeliveryStatus    @default(pending) @map("delivery_status")
+  deliveryAddress       String?           @map("delivery_address") @db.VarChar(300)
+  deliveryOn            DateTime?         @map("delivery_on") @db.Date
+  reserved              Boolean           @default(false)
+  note                  String?           @db.VarChar(1000)
+  /// Venta original de un cambio.
+  exchangeOfReturnId    String?           @map("exchange_of_return_id") @db.Uuid
+  /// Producto Veltrix que preparó el borrador (p. ej. `crm`); null = cargado en Commerce.
+  origin                String?           @db.VarChar(20)
+  idempotencyKey        String?           @map("idempotency_key") @db.Uuid
+  createdAt             DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy             String?           @map("created_by") @db.Uuid
+  updatedAt             DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  confirmedAt           DateTime?         @map("confirmed_at") @db.Timestamptz(6)
+  confirmedBy           String?           @map("confirmed_by") @db.Uuid
+  cancelledAt           DateTime?         @map("cancelled_at") @db.Timestamptz(6)
+  cancelledBy           String?           @map("cancelled_by") @db.Uuid
+  cancelReason          String?           @map("cancel_reason") @db.VarChar(300)
+  version               Int               @default(1)
+
+  lines SaleLine[]
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, orderNumber])
+  @@unique([organizationId, idempotencyKey])
+  @@unique([organizationId, id])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, branchId, createdAt])
+  @@index([organizationId, customerId, createdAt])
+  @@map("sale")
+}
+
+model SaleLine {
+  id                String   @id @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  saleId            String   @map("sale_id") @db.Uuid
+  position          Int
+  productId         String   @map("product_id") @db.Uuid
+  variantId         String   @map("variant_id") @db.Uuid
+  presentationId    String   @map("presentation_id") @db.Uuid
+  /// Foto del artículo: nombre, variante, presentación, SKU, unidad.
+  item              Json
+  factor            Decimal  @db.Decimal(18, 6)
+  factorVersion     Int      @map("factor_version")
+  tracksStock       Boolean  @map("tracks_stock")
+  ivaRate           IvaRate? @map("iva_rate")
+  quantity          Decimal  @db.Decimal(18, 4)
+  /// Precio de lista resuelto (por presentación) y la lista de la que salió.
+  listPrice         Decimal? @map("list_price") @db.Decimal(18, 4)
+  priceListId       String?  @map("price_list_id") @db.Uuid
+  taxIncluded       Boolean  @map("tax_included")
+  /// Precio aplicado (distinto del de lista si se cambió con permiso).
+  unitPrice         Decimal  @map("unit_price") @db.Decimal(18, 4)
+  priceOverridden   Boolean  @default(false) @map("price_overridden")
+  promotionDiscount Decimal  @default(0) @map("promotion_discount") @db.Decimal(18, 4)
+  promotions        Json     @default("[]")
+  discountPercent   Decimal  @default(0) @map("discount_percent") @db.Decimal(7, 4)
+  discountAmount    Decimal  @default(0) @map("discount_amount") @db.Decimal(18, 4)
+  net               Decimal  @db.Decimal(18, 4)
+  tax               Decimal  @db.Decimal(18, 4)
+  total             Decimal  @db.Decimal(18, 4)
+  deliveredQuantity Decimal  @default(0) @map("delivered_quantity") @db.Decimal(18, 4)
+  returnedQuantity  Decimal  @default(0) @map("returned_quantity") @db.Decimal(18, 4)
+  reservationId     String?  @map("reservation_id") @db.Uuid
+  lotId             String?  @map("lot_id") @db.Uuid
+  serials           String[] @default([])
+
+  sale Sale @relation(fields: [organizationId, saleId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, saleId])
+  @@index([organizationId, variantId])
+  @@index([organizationId, reservationId])
+  @@map("sale_line")
+}
+
+/// Entrega (total o parcial) de una venta: una salida de stock.
+model SaleDelivery {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  number         String   @db.VarChar(20)
+  saleId         String   @map("sale_id") @db.Uuid
+  warehouseId    String   @map("warehouse_id") @db.Uuid
+  operationId    String?  @map("operation_id") @db.Uuid
+  note           String?  @db.VarChar(300)
+  idempotencyKey String?  @map("idempotency_key") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?  @map("created_by") @db.Uuid
+
+  lines SaleDeliveryLine[]
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, idempotencyKey])
+  @@unique([organizationId, id])
+  @@index([organizationId, saleId])
+  @@map("sale_delivery")
+}
+
+model SaleDeliveryLine {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  deliveryId     String   @map("delivery_id") @db.Uuid
+  saleLineId     String   @map("sale_line_id") @db.Uuid
+  quantity       Decimal  @db.Decimal(18, 4)
+  lotId          String?  @map("lot_id") @db.Uuid
+  serials        String[] @default([])
+
+  delivery SaleDelivery @relation(fields: [organizationId, deliveryId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, deliveryId])
+  @@index([organizationId, saleLineId])
+  @@map("sale_delivery_line")
+}
+
+enum RefundMode {
+  /// Reintegro con un medio de pago.
+  payment
+  /// Crédito en la cuenta corriente del cliente.
+  account
+  /// Cambio: el importe se aplica a una venta nueva.
+  exchange
+  /// Sin reintegro (la venta no estaba cobrada).
+  none
+
+  @@map("refund_mode")
+}
+
+/// Cambio o devolución: operación relacionada que no modifica la venta original.
+model SaleReturn {
+  id             String     @id @db.Uuid
+  organizationId String     @map("organization_id") @db.Uuid
+  number         String     @db.VarChar(20)
+  saleId         String     @map("sale_id") @db.Uuid
+  branchId       String     @map("branch_id") @db.Uuid
+  warehouseId    String     @map("warehouse_id") @db.Uuid
+  customerId     String?    @map("customer_id") @db.Uuid
+  reason         String     @db.VarChar(40)
+  note           String?    @db.VarChar(1000)
+  currency       String     @db.Char(3)
+  amount         Decimal    @db.Decimal(18, 4)
+  refundMode     RefundMode @map("refund_mode")
+  operationId    String?    @map("operation_id") @db.Uuid
+  exchangeSaleId String?    @map("exchange_sale_id") @db.Uuid
+  idempotencyKey String     @map("idempotency_key") @db.Uuid
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?    @map("created_by") @db.Uuid
+
+  lines SaleReturnLine[]
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, idempotencyKey])
+  @@unique([organizationId, id])
+  @@index([organizationId, saleId])
+  @@index([organizationId, branchId, createdAt])
+  @@map("sale_return")
+}
+
+model SaleReturnLine {
+  id             String       @id @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  returnId       String       @map("return_id") @db.Uuid
+  saleLineId     String       @map("sale_line_id") @db.Uuid
+  quantity       Decimal      @db.Decimal(18, 4)
+  /// Estado con el que vuelve al stock; null = no vuelve (artículo sin control de stock).
+  status         StockStatus?
+  amount         Decimal      @db.Decimal(18, 4)
+  serials        String[]     @default([])
+
+  saleReturn SaleReturn @relation(fields: [organizationId, returnId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, returnId])
+  @@index([organizationId, saleLineId])
+  @@map("sale_return_line")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Facturación electrónica con ARCA (P02, Etapa 5): adaptador detrás de un puerto propio.
+// ─────────────────────────────────────────────────────────────
+
+enum FiscalEnvironment {
+  /// Sin conexión con ARCA: CAE de prueba, para desarrollo y demostraciones.
+  simulated
+  homologation
+  production
+
+  @@map("fiscal_environment")
+}
+
+model FiscalSettings {
+  organizationId        String            @id @map("organization_id") @db.Uuid
+  enabled               Boolean           @default(false)
+  environment           FiscalEnvironment @default(simulated)
+  cuit                  String?           @db.VarChar(11)
+  legalName             String?           @map("legal_name") @db.VarChar(200)
+  /// Condición del emisor: responsable inscripto (A/B), monotributo o exento (C).
+  taxCondition          TaxCondition?     @map("tax_condition")
+  grossIncome           String?           @map("gross_income") @db.VarChar(40)
+  activityStart         DateTime?         @map("activity_start") @db.Date
+  address               String?           @db.VarChar(300)
+  /// Desde este total, una factura B a consumidor final exige identificar al cliente.
+  anonymousLimit        Decimal?          @map("anonymous_limit") @db.Decimal(18, 4)
+  /// Certificado y clave privada (PEM) cifrados con la clave de la aplicación.
+  certificate           String?           @db.Text
+  privateKey            String?           @map("private_key") @db.Text
+  certificateExpiresAt  DateTime?         @map("certificate_expires_at") @db.Timestamptz(6)
+  /// Ticket de acceso de WSAA (cifrado), reutilizado hasta que vence.
+  accessTicket          String?           @map("access_ticket") @db.Text
+  accessTicketExpiresAt DateTime?         @map("access_ticket_expires_at") @db.Timestamptz(6)
+  version               Int               @default(1)
+  updatedAt             DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy             String?           @map("updated_by") @db.Uuid
+
+  @@map("fiscal_settings")
+}
+
+/// Punto de venta habilitado en ARCA para el web service, por sucursal.
+model FiscalPointOfSale {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  branchId       String   @map("branch_id") @db.Uuid
+  number         Int
+  isActive       Boolean  @default(true) @map("is_active")
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, id])
+  @@index([organizationId, branchId])
+  @@map("fiscal_point_of_sale")
+}
+
+enum FiscalDocumentKind {
+  invoice
+  credit_note
+
+  @@map("fiscal_document_kind")
+}
+
+enum FiscalDocumentStatus {
+  /// Esperando autorización (también en contingencia, mientras ARCA no responde).
+  pending
+  authorized
+  rejected
+
+  @@map("fiscal_document_status")
+}
+
+model FiscalDocument {
+  id             String               @id @db.Uuid
+  organizationId String               @map("organization_id") @db.Uuid
+  sourceType     String               @map("source_type") @db.VarChar(40)
+  sourceId       String               @map("source_id") @db.Uuid
+  branchId       String               @map("branch_id") @db.Uuid
+  environment    FiscalEnvironment
+  kind           FiscalDocumentKind
+  letter         String               @db.Char(1)
+  /// Código de comprobante de ARCA (1, 3, 6, 8, 11, 13).
+  typeCode       Int                  @map("type_code")
+  pointOfSale    Int                  @map("point_of_sale")
+  /// Número asignado por ARCA al autorizar.
+  number         Int?
+  status         FiscalDocumentStatus
+  issuedOn       DateTime             @map("issued_on") @db.Date
+  /// Receptor: código de documento de ARCA, número, nombre y condición frente al IVA.
+  receiver       Json
+  currency       String               @db.Char(3)
+  exchangeRate   Decimal              @default(1) @map("exchange_rate") @db.Decimal(18, 6)
+  netTaxed       Decimal              @map("net_taxed") @db.Decimal(18, 2)
+  netUntaxed     Decimal              @map("net_untaxed") @db.Decimal(18, 2)
+  exempt         Decimal              @db.Decimal(18, 2)
+  taxTotal       Decimal              @map("tax_total") @db.Decimal(18, 2)
+  total          Decimal              @db.Decimal(18, 2)
+  /// Alícuotas: [{ rate, base, amount }].
+  taxes          Json                 @default("[]")
+  /// Comprobante asociado (nota de crédito).
+  associatedId   String?              @map("associated_id") @db.Uuid
+  cae            String?              @db.VarChar(20)
+  caeDueOn       DateTime?            @map("cae_due_on") @db.Date
+  attempts       Int                  @default(0)
+  nextAttemptAt  DateTime?            @map("next_attempt_at") @db.Timestamptz(6)
+  lastError      String?              @map("last_error") @db.VarChar(1000)
+  observations   Json                 @default("[]")
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?              @map("created_by") @db.Uuid
+  authorizedAt   DateTime?            @map("authorized_at") @db.Timestamptz(6)
+  version        Int                  @default(1)
+
+  @@unique([organizationId, sourceType, sourceId])
+  @@unique([organizationId, id])
+  @@index([organizationId, status, nextAttemptAt])
+  @@index([organizationId, branchId, issuedOn])
+  @@map("fiscal_document")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Etapa 6 — Caja y tesorería, pagos y gasto mínimo de Finanzas
+// ═══════════════════════════════════════════════════════════════
+
+enum CashRegisterKind {
+  pos
+  central
+
+  @@map("cash_register_kind")
+}
+
+enum CashDifferenceStatus {
+  none
+  pending
+  approved
+  rejected
+
+  @@map("cash_difference_status")
+}
+
+enum CashTransferStatus {
+  in_transit
+  received
+  cancelled
+
+  @@map("cash_transfer_status")
+}
+
+model CashSettings {
+  organizationId      String   @id @map("organization_id") @db.Uuid
+  /// Diferencia de arqueo o cierre (en moneda base) que no requiere aprobación.
+  differenceTolerance Decimal  @default(0) @map("difference_tolerance") @db.Decimal(18, 4)
+  version             Int      @default(1)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy           String?  @map("updated_by") @db.Uuid
+
+  @@map("cash_settings")
+}
+
+/// Arqueo dentro de un turno abierto: compara lo esperado con lo contado sin cerrar.
+model CashAudit {
+  id             String               @id @db.Uuid
+  organizationId String               @map("organization_id") @db.Uuid
+  number         String               @db.VarChar(20)
+  shiftId        String               @map("shift_id") @db.Uuid
+  branchId       String               @map("branch_id") @db.Uuid
+  status         CashDifferenceStatus
+  reason         String?              @db.VarChar(500)
+  note           String?              @db.VarChar(500)
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?              @map("created_by") @db.Uuid
+  decidedAt      DateTime?            @map("decided_at") @db.Timestamptz(6)
+  decidedBy      String?              @map("decided_by") @db.Uuid
+  decisionNote   String?              @map("decision_note") @db.VarChar(500)
+  version        Int                  @default(1)
+
+  lines CashAuditLine[]
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, id])
+  @@index([organizationId, shiftId])
+  @@index([organizationId, status])
+  @@map("cash_audit")
+}
+
+model CashAuditLine {
+  id             String  @id @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  auditId        String  @map("audit_id") @db.Uuid
+  currency       String  @db.Char(3)
+  expected       Decimal @db.Decimal(18, 4)
+  declared       Decimal @db.Decimal(18, 4)
+  difference     Decimal @db.Decimal(18, 4)
+
+  audit CashAudit @relation(fields: [organizationId, auditId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([organizationId, auditId, currency])
+  @@unique([organizationId, id])
+  @@map("cash_audit_line")
+}
+
+/// Corrección excepcional de un cierre confirmado (el cierre original no cambia).
+model CashClosureCorrection {
+  id               String   @id @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  shiftId          String   @map("shift_id") @db.Uuid
+  currency         String   @db.Char(3)
+  previousDeclared Decimal  @map("previous_declared") @db.Decimal(18, 4)
+  declared         Decimal  @db.Decimal(18, 4)
+  reason           String   @db.VarChar(500)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?  @map("created_by") @db.Uuid
+
+  @@unique([organizationId, id])
+  @@index([organizationId, shiftId, createdAt])
+  @@map("cash_closure_correction")
+}
+
+/// Entrega de efectivo de una caja a otra: sale al enviarse y entra al recibirse.
+model CashTransfer {
+  id             String             @id @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  number         String             @db.VarChar(20)
+  status         CashTransferStatus
+  fromRegisterId String             @map("from_register_id") @db.Uuid
+  fromShiftId    String             @map("from_shift_id") @db.Uuid
+  toRegisterId   String             @map("to_register_id") @db.Uuid
+  toShiftId      String?            @map("to_shift_id") @db.Uuid
+  currency       String             @db.Char(3)
+  amount         Decimal            @db.Decimal(18, 4)
+  note           String?            @db.VarChar(300)
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?            @map("created_by") @db.Uuid
+  receivedAt     DateTime?          @map("received_at") @db.Timestamptz(6)
+  receivedBy     String?            @map("received_by") @db.Uuid
+  cancelledAt    DateTime?          @map("cancelled_at") @db.Timestamptz(6)
+  cancelledBy    String?            @map("cancelled_by") @db.Uuid
+  cancelReason   String?            @map("cancel_reason") @db.VarChar(300)
+  version        Int                @default(1)
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, id])
+  @@index([organizationId, status, toRegisterId])
+  @@index([organizationId, fromRegisterId, createdAt])
+  @@map("cash_transfer")
+}
+
+enum PaymentProviderKind {
+  card_processor
+  bank
+  wallet
+  gateway
+  other
+
+  @@map("payment_provider_kind")
+}
+
+model PaymentProvider {
+  id             String              @id @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  name           String              @db.Citext
+  kind           PaymentProviderKind
+  /// Medios que procesa.
+  methods        PaymentMethod[]
+  /// Medios para los que es el proveedor predeterminado.
+  defaultFor     PaymentMethod[]     @map("default_for")
+  /// Adaptador de integración (`manual` = sin integración).
+  integration    String              @default("manual") @db.VarChar(40)
+  /// Credenciales cifradas (AES-256-GCM).
+  credentials    String?
+  /// Cuenta financiera donde suele acreditar (predeterminada al registrar acreditaciones).
+  accountId      String?             @map("account_id") @db.Uuid
+  isActive       Boolean             @default(true) @map("is_active")
+  version        Int                 @default(1)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?             @map("created_by") @db.Uuid
+
+  @@unique([organizationId, name])
+  @@unique([organizationId, id])
+  @@map("payment_provider")
+}
+
+/// Condiciones de un proveedor: comisión, costos, retenciones y plazo, por medio, tarjeta, cuotas y sucursal.
+model PaymentCondition {
+  id                   String         @id @db.Uuid
+  organizationId       String         @map("organization_id") @db.Uuid
+  providerId           String         @map("provider_id") @db.Uuid
+  method               PaymentMethod?
+  cardBrand            String?        @map("card_brand") @db.Citext
+  installmentsFrom     Int?           @map("installments_from")
+  installmentsTo       Int?           @map("installments_to")
+  branchId             String?        @map("branch_id") @db.Uuid
+  feePercent           Decimal        @default(0) @map("fee_percent") @db.Decimal(9, 4)
+  fixedFee             Decimal        @default(0) @map("fixed_fee") @db.Decimal(18, 4)
+  financialCostPercent Decimal        @default(0) @map("financial_cost_percent") @db.Decimal(9, 4)
+  withholdingPercent   Decimal        @default(0) @map("withholding_percent") @db.Decimal(9, 4)
+  settlementDays       Int            @default(0) @map("settlement_days")
+  validFrom            DateTime?      @map("valid_from") @db.Date
+  validUntil           DateTime?      @map("valid_until") @db.Date
+  isActive             Boolean        @default(true) @map("is_active")
+  version              Int            @default(1)
+  createdAt            DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, providerId])
+  @@map("payment_condition")
+}
+
+enum SettlementStatus {
+  open
+  partially_credited
+  credited
+  cancelled
+
+  @@map("settlement_status")
+}
+
+enum SettlementDifferenceStatus {
+  none
+  pending
+  resolved
+
+  @@map("settlement_difference_status")
+}
+
+/// Liquidación de un proveedor: agrupa transacciones y se acredita total o parcialmente.
+model PaymentSettlement {
+  id               String                     @id @db.Uuid
+  organizationId   String                     @map("organization_id") @db.Uuid
+  number           String                     @db.VarChar(20)
+  providerId       String                     @map("provider_id") @db.Uuid
+  reference        String?                    @db.VarChar(100)
+  source           String                     @default("manual") @db.VarChar(20)
+  currency         String                     @db.Char(3)
+  settledOn        DateTime                   @map("settled_on") @db.Date
+  gross            Decimal                    @db.Decimal(18, 4)
+  fees             Decimal                    @default(0) @db.Decimal(18, 4)
+  financialCosts   Decimal                    @default(0) @map("financial_costs") @db.Decimal(18, 4)
+  withholdings     Decimal                    @default(0) @db.Decimal(18, 4)
+  adjustments      Decimal                    @default(0) @db.Decimal(18, 4)
+  /// Neto informado por el proveedor.
+  net              Decimal                    @db.Decimal(18, 4)
+  /// Neto esperado según las transacciones incluidas.
+  expectedNet      Decimal                    @map("expected_net") @db.Decimal(18, 4)
+  creditedAmount   Decimal                    @default(0) @map("credited_amount") @db.Decimal(18, 4)
+  status           SettlementStatus
+  differenceStatus SettlementDifferenceStatus @default(none) @map("difference_status")
+  differenceNote   String?                    @map("difference_note") @db.VarChar(500)
+  note             String?                    @db.VarChar(500)
+  createdAt        DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?                    @map("created_by") @db.Uuid
+  cancelledAt      DateTime?                  @map("cancelled_at") @db.Timestamptz(6)
+  cancelledBy      String?                    @map("cancelled_by") @db.Uuid
+  version          Int                        @default(1)
+
+  lines   PaymentSettlementLine[]
+  credits PaymentSettlementCredit[]
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, id])
+  @@index([organizationId, providerId, settledOn])
+  @@map("payment_settlement")
+}
+
+model PaymentSettlementLine {
+  id             String    @id @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  settlementId   String    @map("settlement_id") @db.Uuid
+  /// Transacción conciliada (null: fila importada sin coincidencia).
+  paymentId      String?   @map("payment_id") @db.Uuid
+  reference      String?   @db.VarChar(100)
+  occurredOn     DateTime? @map("occurred_on") @db.Date
+  gross          Decimal   @db.Decimal(18, 4)
+  fee            Decimal   @default(0) @db.Decimal(18, 4)
+  net            Decimal   @db.Decimal(18, 4)
+  expectedNet    Decimal?  @map("expected_net") @db.Decimal(18, 4)
+  /// ok, amount_difference, unmatched (fila sin transacción) o missing (transacción sin fila).
+  match          String    @db.VarChar(20)
+
+  settlement PaymentSettlement @relation(fields: [organizationId, settlementId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, settlementId])
+  @@index([organizationId, paymentId])
+  @@map("payment_settlement_line")
+}
+
+model PaymentSettlementCredit {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  settlementId   String   @map("settlement_id") @db.Uuid
+  /// Cuenta financiera donde se acreditó (genera el movimiento en Finanzas).
+  accountId      String?  @map("account_id") @db.Uuid
+  creditedOn     DateTime @map("credited_on") @db.Date
+  amount         Decimal  @db.Decimal(18, 4)
+  reference      String?  @db.VarChar(100)
+  note           String?  @db.VarChar(300)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?  @map("created_by") @db.Uuid
+
+  settlement PaymentSettlement @relation(fields: [organizationId, settlementId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([organizationId, id])
+  @@map("payment_settlement_credit")
+}
+
+enum PaymentReversalKind {
+  refund
+  chargeback
+
+  @@map("payment_reversal_kind")
+}
+
+enum PaymentReversalStatus {
+  done
+  open
+  won
+  lost
+
+  @@map("payment_reversal_status")
+}
+
+/// Reembolso de un pago o contracargo del proveedor.
+model PaymentReversal {
+  id              String                @id @db.Uuid
+  organizationId  String                @map("organization_id") @db.Uuid
+  number          String                @db.VarChar(20)
+  paymentId       String                @map("payment_id") @db.Uuid
+  kind            PaymentReversalKind
+  status          PaymentReversalStatus
+  currency        String                @db.Char(3)
+  amount          Decimal               @db.Decimal(18, 4)
+  reason          String                @db.VarChar(300)
+  refundPaymentId String?               @map("refund_payment_id") @db.Uuid
+  createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?               @map("created_by") @db.Uuid
+  decidedAt       DateTime?             @map("decided_at") @db.Timestamptz(6)
+  decidedBy       String?               @map("decided_by") @db.Uuid
+  decisionNote    String?               @map("decision_note") @db.VarChar(300)
+  version         Int                   @default(1)
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, id])
+  @@index([organizationId, paymentId])
+  @@index([organizationId, kind, status])
+  @@map("payment_reversal")
+}
+
+enum ExpenseStatus {
+  recorded
+  cancelled
+
+  @@map("expense_status")
+}
+
+model FinanceExpenseCategory {
+  id             String              @id @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  kind           FinanceCategoryKind @default(expense)
+  name           String              @db.Citext
+  isActive       Boolean             @default(true) @map("is_active")
+  version        Int                 @default(1)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([organizationId, kind, name])
+  @@unique([organizationId, id])
+  @@map("finance_expense_category")
+}
+
+/// Gasto de Finanzas. Nace desde Caja (efectivo) o se registra en Finanzas: pagado desde una cuenta
+/// (`finance_movement`) o a pagar (`finance_obligation`).
+model FinanceExpense {
+  id             String        @id @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  number         String        @db.VarChar(20)
+  status         ExpenseStatus
+  categoryId     String?       @map("category_id") @db.Uuid
+  branchId       String?       @map("branch_id") @db.Uuid
+  supplierId     String?       @map("supplier_id") @db.Uuid
+  description    String        @db.VarChar(300)
+  /// Comprobante del gasto (ticket, factura).
+  receipt        String?       @db.VarChar(100)
+  currency       String        @db.Char(3)
+  amount         Decimal       @db.Decimal(18, 4)
+  issuedOn       DateTime      @map("issued_on") @db.Date
+  /// Operación que lo originó (`cash_movement`).
+  sourceType     String?       @map("source_type") @db.VarChar(40)
+  sourceId       String?       @map("source_id") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?       @map("created_by") @db.Uuid
+  cancelledAt    DateTime?     @map("cancelled_at") @db.Timestamptz(6)
+  cancelledBy    String?       @map("cancelled_by") @db.Uuid
+  cancelReason   String?       @map("cancel_reason") @db.VarChar(300)
+  version        Int           @default(1)
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, id])
+  @@index([organizationId, issuedOn])
+  @@index([organizationId, categoryId])
+  @@map("finance_expense")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Finanzas (02 §9, Etapa 7): cuentas, movimientos, pagos de obligaciones, conciliación bancaria.
+// Los saldos se derivan de los movimientos; un movimiento no se edita ni se borra (se revierte).
+// ─────────────────────────────────────────────────────────────
+
+enum FinanceCategoryKind {
+  expense
+  income
+
+  @@map("finance_category_kind")
+}
+
+enum FinanceAccountKind {
+  bank
+  wallet
+  other
+
+  @@map("finance_account_kind")
+}
+
+enum FinanceMovementKind {
+  opening
+  income
+  expense
+  obligation_payment
+  collection
+  transfer_out
+  transfer_in
+  settlement_credit
+  cash_deposit
+  bank_fee
+  adjustment
+  reversal
+
+  @@map("finance_movement_kind")
+}
+
+enum FinancePaymentMethod {
+  account
+  cash
+  compensation
+
+  @@map("finance_payment_method")
+}
+
+enum FinancePaymentStatus {
+  recorded
+  cancelled
+
+  @@map("finance_payment_status")
+}
+
+enum FinanceStatementLineStatus {
+  unmatched
+  matched
+  ignored
+
+  @@map("finance_statement_line_status")
+}
+
+model FinanceSettings {
+  organizationId String   @id @map("organization_id") @db.Uuid
+  /// Días de anticipación para avisar que una obligación vence.
+  dueSoonDays    Int      @default(7) @map("due_soon_days")
+  version        Int      @default(1)
+  updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?  @map("updated_by") @db.Uuid
+
+  @@map("finance_settings")
+}
+
+/// Cuenta bancaria, billetera u otra cuenta de fondos. Su saldo surge de sus movimientos.
+model FinanceAccount {
+  id             String             @id @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  name           String             @db.Citext
+  kind           FinanceAccountKind
+  bankName       String?            @map("bank_name") @db.VarChar(120)
+  /// CBU, CVU, alias o número de cuenta.
+  identifier     String?            @db.VarChar(60)
+  currency       String             @db.Char(3)
+  branchId       String?            @map("branch_id") @db.Uuid
+  isActive       Boolean            @default(true) @map("is_active")
+  version        Int                @default(1)
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?            @map("created_by") @db.Uuid
+
+  @@unique([organizationId, name])
+  @@unique([organizationId, id])
+  @@map("finance_account")
+}
+
+/// Movimiento de una cuenta: entra (+) o sale (−). Inmutable salvo la conciliación.
+model FinanceMovement {
+  id               String              @id @db.Uuid
+  organizationId   String              @map("organization_id") @db.Uuid
+  number           String              @db.VarChar(20)
+  accountId        String              @map("account_id") @db.Uuid
+  kind             FinanceMovementKind
+  currency         String              @db.Char(3)
+  amount           Decimal             @db.Decimal(18, 4)
+  occurredOn       DateTime            @map("occurred_on") @db.Date
+  description      String              @db.VarChar(300)
+  reference        String?             @db.VarChar(100)
+  categoryId       String?             @map("category_id") @db.Uuid
+  supplierId       String?             @map("supplier_id") @db.Uuid
+  counterpartyName String?             @map("counterparty_name") @db.VarChar(120)
+  /// Operación que lo originó (gasto, pago, acreditación, depósito de caja, línea de extracto).
+  sourceType       String?             @map("source_type") @db.VarChar(40)
+  sourceId         String?             @map("source_id") @db.Uuid
+  /// Agrupa los dos movimientos de una transferencia entre cuentas.
+  groupId          String?             @map("group_id") @db.Uuid
+  reversalOfId     String?             @map("reversal_of_id") @db.Uuid
+  reconciledAt     DateTime?           @map("reconciled_at") @db.Timestamptz(6)
+  reconciledBy     String?             @map("reconciled_by") @db.Uuid
+  statementLineId  String?             @map("statement_line_id") @db.Uuid
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?             @map("created_by") @db.Uuid
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, id])
+  @@unique([organizationId, reversalOfId])
+  @@index([organizationId, accountId, occurredOn])
+  @@index([organizationId, sourceType, sourceId])
+  @@index([organizationId, groupId])
+  @@index([organizationId, statementLineId])
+  @@index([organizationId, supplierId])
+  @@map("finance_movement")
+}
+
+/// Pago o cobro de obligaciones (PG-). Lo no imputado queda como anticipo.
+model FinancePayment {
+  id               String               @id @db.Uuid
+  organizationId   String               @map("organization_id") @db.Uuid
+  number           String               @db.VarChar(20)
+  /// `payable`: pago a un acreedor. `receivable`: cobro de lo que nos deben.
+  direction        ObligationDirection
+  method           FinancePaymentMethod
+  status           FinancePaymentStatus
+  supplierId       String?              @map("supplier_id") @db.Uuid
+  counterpartyName String?              @map("counterparty_name") @db.VarChar(120)
+  accountId        String?              @map("account_id") @db.Uuid
+  movementId       String?              @map("movement_id") @db.Uuid
+  shiftId          String?              @map("shift_id") @db.Uuid
+  cashMovementId   String?              @map("cash_movement_id") @db.Uuid
+  currency         String               @db.Char(3)
+  amount           Decimal              @db.Decimal(18, 4)
+  appliedAmount    Decimal              @default(0) @map("applied_amount") @db.Decimal(18, 4)
+  occurredOn       DateTime             @map("occurred_on") @db.Date
+  reference        String?              @db.VarChar(100)
+  note             String?              @db.VarChar(300)
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?              @map("created_by") @db.Uuid
+  cancelledAt      DateTime?            @map("cancelled_at") @db.Timestamptz(6)
+  cancelledBy      String?              @map("cancelled_by") @db.Uuid
+  cancelReason     String?              @map("cancel_reason") @db.VarChar(300)
+  version          Int                  @default(1)
+
+  allocations FinanceAllocation[]
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, id])
+  @@index([organizationId, supplierId, currency])
+  @@index([organizationId, occurredOn])
+  @@index([organizationId, accountId])
+  @@map("finance_payment")
+}
+
+/// Imputación de un pago (o compensación) a una obligación. Sólo inserción.
+model FinanceAllocation {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  paymentId      String   @map("payment_id") @db.Uuid
+  obligationId   String   @map("obligation_id") @db.Uuid
+  amount         Decimal  @db.Decimal(18, 4)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?  @map("created_by") @db.Uuid
+
+  payment FinancePayment @relation(fields: [organizationId, paymentId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, obligationId])
+  @@index([organizationId, paymentId])
+  @@map("finance_allocation")
+}
+
+/// Extracto bancario importado (EB-) para conciliar los movimientos de una cuenta.
+model FinanceStatement {
+  id             String    @id @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  number         String    @db.VarChar(20)
+  accountId      String    @map("account_id") @db.Uuid
+  reference      String?   @db.VarChar(100)
+  periodFrom     DateTime? @map("period_from") @db.Date
+  periodTo       DateTime? @map("period_to") @db.Date
+  closingBalance Decimal?  @map("closing_balance") @db.Decimal(18, 4)
+  note           String?   @db.VarChar(300)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?   @map("created_by") @db.Uuid
+  version        Int       @default(1)
+
+  lines FinanceStatementLine[]
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, id])
+  @@index([organizationId, accountId])
+  @@map("finance_statement")
+}
+
+model FinanceStatementLine {
+  id             String                     @id @db.Uuid
+  organizationId String                     @map("organization_id") @db.Uuid
+  statementId    String                     @map("statement_id") @db.Uuid
+  position       Int
+  occurredOn     DateTime                   @map("occurred_on") @db.Date
+  description    String                     @db.VarChar(300)
+  reference      String?                    @db.VarChar(100)
+  amount         Decimal                    @db.Decimal(18, 4)
+  status         FinanceStatementLineStatus @default(unmatched)
+  movementId     String?                    @map("movement_id") @db.Uuid
+  decidedAt      DateTime?                  @map("decided_at") @db.Timestamptz(6)
+  decidedBy      String?                    @map("decided_by") @db.Uuid
+
+  statement FinanceStatement @relation(fields: [organizationId, statementId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, movementId])
+  @@index([organizationId, statementId, position])
+  @@map("finance_statement_line")
+}
+
+// =============================================================================
+// Integración con Veltrix (Etapa 9, 03 §8–14)
+// =============================================================================
+
+enum IntegrationClientStatus {
+  active
+  revoked
+
+  @@map("integration_client_status")
+}
+
+/// Cliente de integración: el `client_id` lo emite la plataforma (C09); acá se le asigna una cuenta
+/// técnica con rol de Commerce y los alcances de la API de integración.
+model IntegrationClient {
+  id             String                  @id @db.Uuid
+  organizationId String                  @map("organization_id") @db.Uuid
+  memberId       String                  @map("member_id") @db.Uuid
+  name           String                  @db.VarChar(120)
+  /// Producto de origen: crm, projects, desk, flow u other.
+  product        String                  @db.VarChar(20)
+  clientId       String                  @map("client_id") @db.VarChar(200)
+  scopes         String[]                @default([])
+  status         IntegrationClientStatus @default(active)
+  lastUsedAt     DateTime?               @map("last_used_at") @db.Timestamptz(6)
+  createdBy      String?                 @map("created_by") @db.Uuid
+  createdAt      DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  revokedAt      DateTime?               @map("revoked_at") @db.Timestamptz(6)
+  revokedBy      String?                 @map("revoked_by") @db.Uuid
+  version        Int                     @default(1)
+
+  webhooks WebhookSubscription[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, clientId])
+  @@unique([organizationId, memberId])
+  @@map("integration_client")
+}
+
+enum WebhookStatus {
+  active
+  paused
+  /// Desactivado por fallas consecutivas.
+  disabled
+
+  @@map("webhook_status")
+}
+
+model WebhookSubscription {
+  id                  String        @id @db.Uuid
+  organizationId      String        @map("organization_id") @db.Uuid
+  clientId            String        @map("client_id") @db.Uuid
+  url                 String        @db.VarChar(2000)
+  description         String?       @db.VarChar(200)
+  events              String[]
+  secretCiphertext    String        @map("secret_ciphertext")
+  secretHint          String        @map("secret_hint") @db.VarChar(8)
+  status              WebhookStatus @default(active)
+  consecutiveFailures Int           @default(0) @map("consecutive_failures")
+  lastDeliveryAt      DateTime?     @map("last_delivery_at") @db.Timestamptz(6)
+  disabledAt          DateTime?     @map("disabled_at") @db.Timestamptz(6)
+  createdBy           String?       @map("created_by") @db.Uuid
+  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  version             Int           @default(1)
+
+  client     IntegrationClient @relation(fields: [organizationId, clientId], references: [organizationId, id], onDelete: Restrict, onUpdate: Restrict)
+  deliveries WebhookDelivery[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, status])
+  @@map("webhook_subscription")
+}
+
+enum WebhookDeliveryStatus {
+  pending
+  succeeded
+  failed
+
+  @@map("webhook_delivery_status")
+}
+
+model WebhookDelivery {
+  id             String                @id @db.Uuid
+  organizationId String                @map("organization_id") @db.Uuid
+  subscriptionId String                @map("subscription_id") @db.Uuid
+  eventId        String                @map("event_id") @db.Uuid
+  eventType      String                @map("event_type") @db.VarChar(100)
+  payload        Json
+  status         WebhookDeliveryStatus @default(pending)
+  attempts       Int                   @default(0)
+  responseStatus Int?                  @map("response_status")
+  error          String?               @db.VarChar(500)
+  durationMs     Int?                  @map("duration_ms")
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  deliveredAt    DateTime?             @map("delivered_at") @db.Timestamptz(6)
+  nextAttemptAt  DateTime?             @map("next_attempt_at") @db.Timestamptz(6)
+
+  subscription WebhookSubscription @relation(fields: [organizationId, subscriptionId], references: [organizationId, id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([organizationId, id])
+  @@unique([subscriptionId, eventId])
+  @@index([organizationId, status, nextAttemptAt])
+  @@index([organizationId, subscriptionId, createdAt])
+  @@map("webhook_delivery")
+}
+
+/// Vínculo opcional y autorizado entre un registro de Commerce y uno de otro producto (03 §9).
+/// Identificadores opacos: Commerce no interpreta el id externo.
+model ExternalLink {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  product        String   @db.VarChar(20)
+  /// customer, sale o product.
+  entityType     String   @map("entity_type") @db.VarChar(30)
+  localId        String   @map("local_id") @db.Uuid
+  externalId     String   @map("external_id") @db.VarChar(200)
+  /// Tipo del registro externo (opportunity, proposal, ticket…), informativo.
+  externalType   String?  @map("external_type") @db.VarChar(40)
+  label          String?  @db.VarChar(200)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?  @map("created_by") @db.Uuid
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, product, entityType, externalId])
+  @@index([organizationId, entityType, localId])
+  @@map("external_link")
+}
+
+/// Aviso interno para un miembro (03 §12). El correo es opcional y nunca bloquea la operación.
+model Notification {
+  id             String    @id @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  memberId       String    @map("member_id") @db.Uuid
+  type           String    @db.VarChar(60)
+  params         Json      @default("{}")
+  href           String?   @db.VarChar(300)
+  /// Evita repetir el mismo aviso (p. ej. una obligación vencida).
+  dedupeKey      String    @map("dedupe_key") @db.VarChar(200)
+  readAt         DateTime? @map("read_at") @db.Timestamptz(6)
+  emailedAt      DateTime? @map("emailed_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, memberId, dedupeKey])
+  @@index([organizationId, memberId, readAt, createdAt])
+  @@map("notification")
+}
+
+enum FileStatus {
+  /// URL de subida emitida, todavía sin confirmar.
+  pending
+  /// Subido, esperando el análisis.
+  uploaded
+  clean
+  infected
+
+  @@map("file_status")
+}
+
+/// Archivo adjunto (03 §11): el contenido está en el almacenamiento de objetos; acá, sus metadatos.
+model FileObject {
+  id             String     @id @db.Uuid
+  organizationId String     @map("organization_id") @db.Uuid
+  /// purchase_invoice, expense, sale, customer o product.
+  ownerType      String     @map("owner_type") @db.VarChar(30)
+  ownerId        String     @map("owner_id") @db.Uuid
+  filename       String     @db.VarChar(255)
+  mimeType       String     @map("mime_type") @db.VarChar(120)
+  sizeBytes      Int        @map("size_bytes")
+  storageKey     String     @map("storage_key") @db.VarChar(300)
+  status         FileStatus @default(pending)
+  uploadedBy     String?    @map("uploaded_by") @db.Uuid
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  scannedAt      DateTime?  @map("scanned_at") @db.Timestamptz(6)
+  deletedAt      DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  deletedBy      String?    @map("deleted_by") @db.Uuid
+
+  @@unique([organizationId, id])
+  @@index([organizationId, ownerType, ownerId])
+  @@index([organizationId, status, createdAt])
+  @@map("file_object")
 }

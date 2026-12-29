@@ -1,6 +1,7 @@
 'use client';
 
 import { cn, Select } from '@commerce/ui';
+import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -55,7 +56,10 @@ export function SettingsNav() {
                           : 'text-ink-2 hover:bg-muted hover:text-ink',
                       )}
                     >
-                      {t(e.id)}
+                      <span className="flex-1 truncate">{t(e.id)}</span>
+                      {e.href.startsWith('/settings') ? null : (
+                        <ArrowUpRight size={14} className="text-ink-3" aria-hidden />
+                      )}
                     </Link>
                   </li>
                 );

@@ -5,11 +5,21 @@ import {
 } from '@commerce/contracts';
 import { RequirePermission } from '../../core/auth/access.decorators';
 import { ZodPipe } from '../../core/validation/zod.pipe';
+import { IntegrationsService } from './integrations.service';
 import { SettingsService } from './settings.service';
 
 @Controller('settings')
 export class SettingsController {
-  constructor(private readonly settings: SettingsService) {}
+  constructor(
+    private readonly settings: SettingsService,
+    private readonly integrations: IntegrationsService,
+  ) {}
+
+  @Get('integrations')
+  @RequirePermission('settings.organization.manage')
+  integrationList() {
+    return this.integrations.list();
+  }
 
   @Get('organization')
   @RequirePermission('settings.organization.manage')

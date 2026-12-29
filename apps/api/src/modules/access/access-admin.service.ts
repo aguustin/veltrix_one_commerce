@@ -32,6 +32,7 @@ import { Outbox } from '../../core/outbox/outbox';
 import { AuditService, diff } from '../audit/audit.service';
 import { AccessService, type AccessContext } from './access.service';
 import { covers } from './evaluate';
+import { assertPlanLimit } from '../../core/entitlements/plan-limits';
 
 type RoleName = { es: string; en?: string };
 type Fields = Record<string, unknown>;
@@ -115,6 +116,8 @@ export class AccessAdminService {
     return this.tenantDb.run(async (tx) => {
       const rows = await tx.member.findMany({
         where: {
+          // Las cuentas técnicas de integración se administran en Integraciones.
+          AND: [{ status: { not: 'integration' as const } }],
           ...(query.cursor ? { id: { gt: query.cursor } } : {}),
           ...(query.q
             ? {
@@ -138,7 +141,7 @@ export class AccessAdminService {
           id: m.id,
           displayName: m.displayName,
           email: m.email,
-          status: m.status,
+          status: m.status as AccessMemberDto['status'],
           platformRoles: m.platformRoles,
           role: m.role && roleRef(m.role),
           branches: m.branches.map((b) => ({ id: b.branchId, name: b.branch.name })),
@@ -271,6 +274,8 @@ export class AccessAdminService {
       }
       const next = await this.findRole(tx, input.roleId);
       if (member.roleId === next.id) return;
+      // Un miembro sin rol todavía no ocupa puesto: recibirlo sí (C04).
+      if (!member.roleId) await assertPlanLimit(tx, 'commerce.seats');
       const previous = member.roleId ? await this.findRole(tx, member.roleId) : null;
       if (previous) this.assertRoleAuthority(actor, previous);
       this.assertRoleAuthority(actor, next);
@@ -467,7 +472,10 @@ export class AccessAdminService {
         category: 'security',
         action: 'access.admin_recovered',
       });
-      this.logger.warn({ memberId: target.id, by: actorId }, 'Administrador de Commerce recuperado');
+      this.logger.warn(
+        { memberId: target.id, by: actorId },
+        'Administrador de Commerce recuperado',
+      );
     });
   }
 
@@ -517,7 +525,8 @@ export class AccessAdminService {
 
   private async assertOverridable(tx: Tx, actor: AccessContext, memberId: string): Promise<void> {
     const member = await this.findMember(tx, memberId);
-    if (!member.roleId) throw new AppError(ErrorCode.conflict, 'El usuario no tiene rol de Commerce');
+    if (!member.roleId)
+      throw new AppError(ErrorCode.conflict, 'El usuario no tiene rol de Commerce');
     const role = await this.findRole(tx, member.roleId);
     // El administrador no admite excepciones: quedaría inutilizado.
     if (role.isLocked) throw new AppError(ErrorCode.roleLocked);
@@ -623,5 +632,4 @@ export class AccessAdminService {
       version: r.version,
     };
   }
-
 }

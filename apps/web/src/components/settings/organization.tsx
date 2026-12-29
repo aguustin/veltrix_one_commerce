@@ -200,7 +200,10 @@ function OrganizationForm({ settings }: { settings: OrganizationSettings }) {
               ))}
             </Select>
           </Field>
-          <Field label={t('organization.salesChannels')} error={fieldError(errors.salesChannels as FieldError | undefined)}>
+          <Field
+            label={t('organization.salesChannels')}
+            error={fieldError(errors.salesChannels as FieldError | undefined)}
+          >
             <Controller
               control={control}
               name="salesChannels"

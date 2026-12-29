@@ -41,6 +41,7 @@ import { editableDecimal } from '@/lib/decimal';
 import { useErrors } from '@/lib/use-errors';
 import { useFormErrors } from '@/lib/use-form-errors';
 import { useFormat } from '@/lib/use-format';
+import { Attachments } from '@/components/attachments';
 import { useIvaLabel } from '../catalog/common';
 import {
   CurrencyFields,
@@ -787,6 +788,11 @@ export function InvoiceDrawer({ id, onClose }: { id: string; onClose: () => void
             </ul>
           ) : null}
           <TotalsBlock {...x.totals} currency={x.currency} />
+          <Attachments
+            ownerType="purchase_invoice"
+            ownerId={x.id}
+            canUpload={x.status !== 'voided'}
+          />
         </div>
       )}
       {voiding && x ? (

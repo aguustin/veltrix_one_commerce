@@ -11,6 +11,9 @@ import { REDIS } from '../redis/redis.module';
 import { JobRegistry } from './job-registry';
 import type { QueueName } from './queues';
 
+/** Latido del worker en Redis: /metrics informa su antigüedad. */
+export const WORKER_HEARTBEAT_KEY = 'commerce:worker:heartbeat';
+
 const CONCURRENCY: Partial<Record<QueueName, number>> = {
   'domain-events': 10,
   'platform-events': 5,
@@ -18,6 +21,8 @@ const CONCURRENCY: Partial<Record<QueueName, number>> = {
   scheduled: 4,
   email: 5,
   exchange: 2,
+  webhooks: 10,
+  files: 2,
 };
 
 /** Sólo en el proceso worker: consume las colas con manejadores registrados. */
@@ -25,6 +30,7 @@ const CONCURRENCY: Partial<Record<QueueName, number>> = {
 export class WorkerHost implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger(WorkerHost.name);
   private readonly workers: Worker[] = [];
+  private heartbeat?: NodeJS.Timeout;
 
   constructor(
     private readonly registry: JobRegistry,
@@ -51,9 +57,15 @@ export class WorkerHost implements OnApplicationBootstrap, OnApplicationShutdown
       this.workers.push(worker);
     }
     this.logger.log(`Worker escuchando: ${this.registry.queues().join(', ')}`);
+    const beat = () =>
+      void this.redis.set(WORKER_HEARTBEAT_KEY, String(Date.now()), 'EX', 300).catch(() => {});
+    beat();
+    this.heartbeat = setInterval(beat, 15_000);
+    this.heartbeat.unref();
   }
 
   async onApplicationShutdown(): Promise<void> {
+    clearInterval(this.heartbeat);
     await Promise.all(this.workers.map((w) => w.close()));
   }
 }

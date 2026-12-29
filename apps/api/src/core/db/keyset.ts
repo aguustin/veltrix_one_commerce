@@ -1,4 +1,10 @@
-import { decodeCursor, InvalidCursorError, toPage, type CursorValue, type Page } from '@commerce/shared';
+import {
+  decodeCursor,
+  InvalidCursorError,
+  toPage,
+  type CursorValue,
+  type Page,
+} from '@commerce/shared';
 
 export interface KeysetColumn {
   /** Campo del modelo de Prisma. */

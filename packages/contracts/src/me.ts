@@ -11,6 +11,8 @@ export const PreferencesSchema = z.object({
   locale: SupportedLocale.nullable(),
   /** IANA, p. ej. "America/Argentina/Buenos_Aires". null = usar el del directorio u organización. */
   timezone: z.string().min(1).max(64).nullable(),
+  /** Además del aviso interno, recibir las notificaciones por correo (03 §12). */
+  notifyByEmail: z.boolean(),
   version: z.number().int(),
 });
 
@@ -20,6 +22,7 @@ export const UpdatePreferencesSchema = z
     density: DensityPreference.optional(),
     locale: SupportedLocale.nullable().optional(),
     timezone: z.string().min(1).max(64).nullable().optional(),
+    notifyByEmail: z.boolean().optional(),
   })
   .strict()
   .refine((v) => Object.keys(v).length > 0, { message: 'At least one field is required' });

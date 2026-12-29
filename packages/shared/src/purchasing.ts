@@ -17,14 +17,7 @@ type Dec = InstanceType<typeof D>;
 export const COST_SCALE = 6;
 
 export type PurchaseIvaRate =
-  | 'iva_0'
-  | 'iva_2_5'
-  | 'iva_5'
-  | 'iva_10_5'
-  | 'iva_21'
-  | 'iva_27'
-  | 'exempt'
-  | 'not_taxed';
+  'iva_0' | 'iva_2_5' | 'iva_5' | 'iva_10_5' | 'iva_21' | 'iva_27' | 'exempt' | 'not_taxed';
 
 export const IVA_PERCENT: Record<PurchaseIvaRate, string> = {
   iva_0: '0',
@@ -58,10 +51,7 @@ export function lineAmounts(line: AmountLine, currency: string): LineAmounts {
   const decimals = currencyDecimals(currency);
   const discount = new D(line.discountPercent ?? 0);
   const net = round(
-    new D(line.quantity)
-      .times(line.unitPrice)
-      .times(new D(100).minus(discount))
-      .div(100),
+    new D(line.quantity).times(line.unitPrice).times(new D(100).minus(discount)).div(100),
     decimals,
   );
   const tax = round(net.times(IVA_PERCENT[line.ivaRate ?? 'iva_0']).div(100), decimals);

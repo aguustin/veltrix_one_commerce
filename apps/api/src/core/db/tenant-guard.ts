@@ -1,4 +1,8 @@
-import { ORGANIZATION_ROOT_MODEL, SYSTEM_MODELS, TENANT_MODELS_BY_ORGANIZATION_ID } from '@commerce/db';
+import {
+  ORGANIZATION_ROOT_MODEL,
+  SYSTEM_MODELS,
+  TENANT_MODELS_BY_ORGANIZATION_ID,
+} from '@commerce/db';
 
 /**
  * Barrera 1 del aislamiento multi-tenant (docs/05-arquitectura-tecnica.md): inyecta la organización del

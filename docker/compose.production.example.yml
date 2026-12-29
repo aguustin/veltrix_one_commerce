@@ -1,0 +1,55 @@
+# Ejemplo de despliegue de Commerce con contenedores (docs/09 §3). No incluye PostgreSQL, Redis,
+# almacenamiento S3, correo ni ClamAV: en staging y producción son servicios administrados (05 §12)
+# y se configuran por variables de entorno en `commerce.env` (ver docs/09 §2).
+#
+#   docker compose -f docker/compose.production.example.yml --env-file commerce.env run --rm migrate
+#   docker compose -f docker/compose.production.example.yml --env-file commerce.env up -d api worker web
+#
+# Orden de un despliegue: imágenes nuevas → migrate (si falla, no se sigue) → api y worker → web.
+name: veltrix-commerce
+
+x-env: &env
+  env_file: commerce.env
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: '20m', max-file: '5' }
+
+services:
+  migrate:
+    image: ${REGISTRY:-veltrix}/commerce-migrate:${VERSION:?definir VERSION}
+    env_file: commerce.env
+    restart: 'no'
+    profiles: [migrate]
+
+  api:
+    <<: *env
+    image: ${REGISTRY:-veltrix}/commerce-api:${VERSION:?definir VERSION}
+    ports: ['3101:3101']
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3101/health/ready']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    stop_grace_period: 30s
+
+  worker:
+    <<: *env
+    image: ${REGISTRY:-veltrix}/commerce-api:${VERSION:?definir VERSION}
+    command: ['node', '--enable-source-maps', 'dist/main.worker.js']
+    # Sin HTTP: su salud se sigue por commerce_worker_heartbeat_age_seconds en /metrics de la API.
+    stop_grace_period: 60s
+
+  web:
+    <<: *env
+    image: ${REGISTRY:-veltrix}/commerce-web:${VERSION:?definir VERSION}
+    ports: ['3100:3100']
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3100/healthz']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

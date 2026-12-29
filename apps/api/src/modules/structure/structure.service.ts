@@ -21,6 +21,7 @@ import { AppError } from '../../core/errors/app-error';
 import { Outbox } from '../../core/outbox/outbox';
 import { AccessService } from '../access/access.service';
 import { AuditService, diff } from '../audit/audit.service';
+import { assertPlanLimit } from '../../core/entitlements/plan-limits';
 
 type Fields = Record<string, unknown>;
 type BranchRow = Branch & { _count: { warehouses: number } };
@@ -104,7 +105,9 @@ export class StructureService {
       });
       const items = rows.map(toBranch);
       const fallback = items[0]?.id ?? null;
-      const preferred = items.some((b) => b.id === ctx.defaultBranchId) ? ctx.defaultBranchId : null;
+      const preferred = items.some((b) => b.id === ctx.defaultBranchId)
+        ? ctx.defaultBranchId
+        : null;
       return { items, defaultBranchId: preferred ?? fallback };
     });
   }
@@ -147,6 +150,7 @@ export class StructureService {
     return this.tenantDb.run((tx) =>
       uniqueCode(async () => {
         const actor = this.actor();
+        await assertPlanLimit(tx, 'commerce.branches');
         const id = newId();
         const data = {
           code: input.code,
@@ -156,9 +160,22 @@ export class StructureService {
           timezone: input.timezone ?? null,
         };
         await tx.branch.create({
-          data: { id, organizationId: currentOrganizationId(), ...data, createdBy: actor, updatedBy: actor },
+          data: {
+            id,
+            organizationId: currentOrganizationId(),
+            ...data,
+            createdBy: actor,
+            updatedBy: actor,
+          },
         });
-        await this.record(tx, DomainEventType.branchCreated, 'branch', id, id, diff<Fields>({}, data));
+        await this.record(
+          tx,
+          DomainEventType.branchCreated,
+          'branch',
+          id,
+          id,
+          diff<Fields>({}, data),
+        );
         if (input.createDefaultWarehouse) {
           await this.insertWarehouse(tx, {
             branchId: id,
@@ -192,6 +209,9 @@ export class StructureService {
             ]);
           }
         }
+        if (fields.isActive === true && !branch.isActive) {
+          await assertPlanLimit(tx, 'commerce.branches');
+        }
         const changes = diff<Fields>(branch, fields);
         if (Object.keys(changes).length === 0) return toBranch(branch);
         await tx.branch.update({
@@ -212,7 +232,10 @@ export class StructureService {
         if (!branch.isActive) throw invalid('branchId', 'inactive_branch');
         // El primer depósito de una sucursal es el predeterminado.
         const isFirst = (await tx.warehouse.count({ where: { branchId: branch.id } })) === 0;
-        const id = await this.insertWarehouse(tx, { ...input, isDefault: input.isDefault || isFirst });
+        const id = await this.insertWarehouse(tx, {
+          ...input,
+          isDefault: input.isDefault || isFirst,
+        });
         return toWarehouse(await this.findWarehouse(tx, id));
       }),
     );
@@ -249,7 +272,14 @@ export class StructureService {
           where: { id },
           data: { ...fields, updatedBy: this.actor(), version: { increment: 1 } },
         });
-        await this.record(tx, DomainEventType.warehouseUpdated, 'warehouse', id, wh.branchId, changes);
+        await this.record(
+          tx,
+          DomainEventType.warehouseUpdated,
+          'warehouse',
+          id,
+          wh.branchId,
+          changes,
+        );
         return toWarehouse(await this.findWarehouse(tx, id));
       }),
     );
@@ -274,7 +304,14 @@ export class StructureService {
             updatedBy: actor,
           },
         });
-        await this.record(tx, DomainEventType.locationCreated, 'location', id, wh.branchId, diff<Fields>({}, data));
+        await this.record(
+          tx,
+          DomainEventType.locationCreated,
+          'location',
+          id,
+          wh.branchId,
+          diff<Fields>({}, data),
+        );
         return toLocation(await tx.location.findFirstOrThrow({ where: { id } }));
       });
     });
@@ -294,7 +331,14 @@ export class StructureService {
           where: { id },
           data: { ...fields, updatedBy: this.actor(), version: { increment: 1 } },
         });
-        await this.record(tx, DomainEventType.locationUpdated, 'location', id, loc.warehouse.branchId, changes);
+        await this.record(
+          tx,
+          DomainEventType.locationUpdated,
+          'location',
+          id,
+          loc.warehouse.branchId,
+          changes,
+        );
         return toLocation(await tx.location.findFirstOrThrow({ where: { id } }));
       });
     });
@@ -331,7 +375,14 @@ export class StructureService {
         updatedBy: actor,
       },
     });
-    await this.record(tx, DomainEventType.warehouseCreated, 'warehouse', id, input.branchId, diff<Fields>({}, data));
+    await this.record(
+      tx,
+      DomainEventType.warehouseCreated,
+      'warehouse',
+      id,
+      input.branchId,
+      diff<Fields>({}, data),
+    );
     return id;
   }
 

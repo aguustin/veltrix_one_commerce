@@ -94,3 +94,15 @@ export const PLANS = {
     limits: { 'commerce.seats': 100, 'commerce.branches': 50 },
   },
 };
+
+/**
+ * Clientes de servicio SIMULADOS (C09): otros productos Veltrix que llaman a Commerce con Client
+ * Credentials. La plataforma real emitirá y administrará estas credenciales; acá son fijas para
+ * desarrollar. Cada uno pertenece a una organización (claim conceptual `org_id`).
+ */
+export const SERVICE_CLIENTS = [
+  { clientId: 'crm-acme', secret: 'dev-crm-acme-secret', orgId: 'org_acme', product: 'crm' },
+  { clientId: 'flow-acme', secret: 'dev-flow-acme-secret', orgId: 'org_acme', product: 'flow' },
+  { clientId: 'desk-acme', secret: 'dev-desk-acme-secret', orgId: 'org_acme', product: 'desk' },
+  { clientId: 'crm-globex', secret: 'dev-crm-globex-secret', orgId: 'org_globex', product: 'crm' },
+];

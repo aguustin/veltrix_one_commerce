@@ -44,7 +44,7 @@ export class MeController {
           email: member.email,
           avatarUrl: member.avatarUrl,
           platformRoles: member.platformRoles,
-          status: member.status,
+          status: member.status as 'active' | 'deactivated' | 'no_commerce_access',
         },
         organization: {
           id: org.id,

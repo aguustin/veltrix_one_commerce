@@ -77,7 +77,6 @@ export class AuditLogService {
       ],
     };
   }
-
 }
 
 /** Referencias de miembros para mostrar actores. */

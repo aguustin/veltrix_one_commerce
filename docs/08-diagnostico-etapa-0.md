@@ -118,10 +118,10 @@ Ordinarias según [07 §5](07-prompt-maestro.md); se registran para trazabilidad
 | ~~P02~~ | **Resuelta: facturación electrónica con ARCA** (web service de comprobantes electrónicos, ex AFIP). Llega en E5 como adaptador detrás de un puerto propio. E5 necesita: CUIT y condición frente al IVA de la organización, certificado digital por organización (o proveedor intermediario), punto de venta habilitado para web service, tipos de comprobante A/B/C según condiciones del emisor y del cliente, obtención de CAE y contingencia si ARCA no responde. E2 ya deja la alícuota de IVA de cada producto y si cada lista incluye IVA (`D16`). | Usuario | E5 |
 | ~~P03~~ | **Resuelta:** gana la lista más específica — cliente › grupo › canal › sucursal › general (cliente y grupo llegan con Clientes) —; entre iguales, mayor prioridad; después la más reciente y por último el id. Si la ganadora no tiene precio para el artículo, se usa la siguiente que aplique. Las promociones se calculan sobre el precio resultante. | Usuario | — |
 | ~~P04~~ | **Resuelta:** la equivalencia se versiona (`factor_version` + historial). Las operaciones abiertas conservan la versión con la que se crearon; se informa cuántas usan una versión anterior, sin bloquear. | Usuario | — |
-| P05 | Método de valoración de inventario (02 §14.5). | Usuario | Reportes de valorización (E8) |
-| P06 | Dueño del catálogo para cotizar: CRM propio o lectura del de Commerce (`R03`). | Usuario / equipo CRM | E6 del CRM y E9 de Commerce |
+| ~~P05~~ | **Resuelta: costo promedio ponderado** (ver `D76`). | Usuario | — |
+| ~~P06~~ | **Resuelta: opción mixta** (ver `D85`). Si la organización tiene Commerce, Commerce es dueño del catálogo y los precios: el CRM los lee y cotiza con la API de Commerce, y cada propuesta guarda una foto de sus líneas. Una propuesta aceptada puede crear un **borrador** de venta en Commerce, que no reserva ni cobra ni mueve stock y que una persona confirma. No hay sincronización bidireccional: Commerce publica eventos de cambio de productos y precios. El CRM conserva su catálogo propio sólo para organizaciones sin Commerce. | Usuario | E6 del CRM (debe adoptar la API `/integration`) |
 | P07 | Fuente de tasas de cambio compartida o por producto (`R05`). | Usuario | Reportes multimoneda |
-| P08 | Plazo de retención de la auditoría. Hoy no hay purga automática (el CRM purgaba a los 2 años; se quitó). Propuesta: conservar sin límite hasta definir política, con purga por organización como trabajo programado. | Usuario | Antes del lanzamiento (E10) |
+| ~~P08~~ | **Resuelta: la auditoría se conserva sin límite.** No hay purga automática. Si más adelante se define una política, se agrega como trabajo programado por organización, configurable y que por defecto no borre nada. | Usuario | — |
 
 ## 11. Propuesta para la Etapa 1 — Fundaciones
 
@@ -254,3 +254,317 @@ Verificación:
 - flujos recorridos por API: un administrador; un usuario de depósito que recibe pero no compra; un encargado de sucursal cuya orden supera el umbral y la aprueba otro. Cubren recepción parcial con flete, reversión, comprobante con diferencias, devoluciones y notas de crédito, anulación y saldos.
 
 Siguen abiertas: `P05`–`P08`.
+
+## 20. Decisiones tomadas durante la Etapa 5
+
+| Id | Decisión |
+|---|---|
+| D41 | **Venta, pedido y carrito son el mismo documento.** Un pedido (PE-) o un carrito suspendido del POS es una venta en borrador; al confirmarse toma número VT- y guarda la foto de precios, promociones, descuentos, IVA y condiciones. El estado comercial (borrador, confirmada, anulada), el de cobro (sin cobrar, parcial, cobrada) y el de entrega (pendiente, parcial, entregada) son independientes. Los pedidos no descuentan stock; si la configuración lo indica, lo reservan. |
+| D42 | **Precios en el servidor.** La cotización (`/sales/quote`) resuelve lista, promociones, descuento comercial del cliente, descuentos manuales e IVA con la misma cuenta que la confirmación (`@commerce/shared`). La confirmación recibe el total que vio quien cobra (`expectedTotal`); si los precios cambiaron responde 409 `price_changed` y la interfaz vuelve a cotizar. El descuento del cliente o de su grupo es una condición comercial: no cuenta como descuento manual. Un descuento manual por encima del máximo exige `sales.discount.exceed`; un precio distinto del de lista, `sales.price.override`. Las dos excepciones quedan auditadas. |
+| D43 | **Listas por cliente.** El alcance de lista `customer` (sin sucursal ni canal) se asigna a un cliente o a su grupo y tiene prioridad sobre las listas de sucursal y canal. Requirió la migración `20261225000001` para ampliar el CHECK de alcances. |
+| D44 | **Saldo pendiente sólo con autorización o entrega posterior.** Una venta inmediata se cobra completa (pagos, cuenta corriente o crédito de un cambio). Con retiro o envío puede quedar saldo, que se cobra después. A cuenta corriente exige crédito habilitado, sin deuda vencida si así se configuró y dentro del límite; si no, la excepción `customers.credit.exception`. El cargo vence según el plazo del cliente. |
+| D45 | **Adaptador oficial de ARCA no probado contra ARCA.** El puerto `FiscalAdapter` tiene un adaptador simulado (predeterminado, CAE ficticio) y el oficial (WSAA `loginCms` + WSFEv1 `FECompUltimoAutorizado`, `FECAESolicitar` y `FECompConsultar`) para homologación y producción. La firma CMS (PKCS#7 SignedData, RSA-SHA256) se arma a mano sin dependencias y se verificó con `openssl cms -verify`. Falta probarlo con CUIT, certificado y punto de venta reales. El certificado y la clave se guardan cifrados (AES-256-GCM, `FISCAL_SECRET_KEY`). |
+| D46 | **Comprobante y contingencia.** Letra según emisor y receptor: un responsable inscripto emite A a otro inscripto y B a los demás; monotributo y exento emiten C. Sólo se factura en pesos; la factura A exige CUIT y, por encima del tope configurado, al consumidor final hay que identificarlo. Si ARCA no responde, el comprobante queda pendiente y la venta sigue confirmada. La tarea `fiscal-retry-pending` (cola `scheduled`, cada 60 s) reintenta por punto de venta y tipo, en orden, con espera exponencial de hasta 60 minutos. Antes de reintentar consulta si ARCA ya lo autorizó, para no duplicar numeración. Una nota de crédito espera a que su factura esté autorizada. |
+| D47 | **Caja mínima (`P01`).** Una caja por sucursal se crea sola (`<sucursal>-1`); `cash.treasury.manage` crea más. Cada caja admite un solo turno abierto. El turno abre con efectivo inicial por moneda y cierra con lo contado por moneda: se calcula esperado contra declarado y la diferencia queda registrada. Los medios que no son efectivo se asocian al turno si se cobran con caja, pero no cambian su saldo. Un reintegro en efectivo exige efectivo suficiente. |
+| D48 | **Pagos (`P01`).** Cada medio de un cobro mixto es una transacción. El efectivo admite lo entregado y calcula el vuelto. Las transferencias nacen pendientes y se acreditan cuando alguien con `payments.reconcile` las confirma: recién ahí impactan en la venta o en la cuenta corriente, a través de un registro de manejadores por origen (`onSettlement`). |
+| D49 | **Cuenta corriente.** Cargos, cobros, créditos y ajustes con numeración CC-. Cada pago confirmado genera su propio haber y se imputa a los cargos indicados o a los más antiguos; lo que sobra queda a favor del cliente. Los ajustes exigen `customers.credit.exception` y motivo. |
+| D50 | **Clientes duplicados y fusión.** Al crear o editar, la interfaz consulta posibles duplicados por documento, email, teléfono o nombre parecido, y sólo avisa. La fusión (`customers.merge`, con motivo) pasa ventas, pagos y devoluciones al destino y traslada los saldos con ajustes en las dos cuentas. El origen queda inactivo, sin código y apuntando al destino. |
+| D51 | **Cambios y devoluciones.** Nunca modifican la venta: generan una devolución DE- con ingreso de stock `return_in` (vendible, cuarentena o dañado; respeta lote y series de lo entregado). El importe es proporcional a lo vendido y la última devolución de cada línea toma el resto exacto. Reintegro: dinero (`payments.refund`, hasta lo cobrado), a cuenta corriente, cambio (crédito que se aplica una sola vez a una venta nueva; si sobra, va a la cuenta del cliente) o ninguno. Si la venta tiene factura autorizada se emite una nota de crédito asociada. |
+| D52 | **Permisos de configuración.** La configuración de ventas y la de facturación usan `settings.organization.manage`; no se crearon permisos nuevos. |
+| D53 | **POS.** Pantalla propia con lector (Enter → `catalog/lookup`), buscador, cotización en vivo, cliente (con alta rápida), descuentos según permisos, suspender y recuperar carritos, cobro mixto, cambio, comprobante y ticket imprimible (72 mm). Atajos: F2 buscar, F4 suspender, F8 cobrar. Si no hay caja abierta en la sucursal sólo se puede cobrar con medios que no son efectivo. La preferencia de emitir comprobante se recuerda por navegador. |
+
+## 21. Estado de la Etapa 5
+
+Implementada (2026-12-23). Cubre lo que lista [06 §7](06-plan-implementacion.md) y lo adelantado de la Etapa 6 por `P01`:
+- clientes con ficha, grupos, condiciones comerciales y de crédito, aviso de duplicados y fusión;
+- cuenta corriente con cobros, imputación y ajustes autorizados;
+- pedidos con reserva, entregas y retiros parciales;
+- POS con lector, promociones, descuentos autorizados, suspensión y recuperación;
+- pagos mixtos, verificación de transferencias, caja con turnos y cierre;
+- cambios y devoluciones;
+- historial comercial por cliente;
+- facturación electrónica con ARCA (A, B y C, punto de venta, CAE, notas de crédito y contingencia);
+- pantallas: `/pos`, `/sales` (ventas, pedidos, devoluciones, comprobantes, configuración), `/customers`, `/cash` y `/payments`.
+
+Verificación:
+- tipos, lint y pruebas unitarias en verde en todo el monorepo. No se agregaron pruebas unitarias nuevas: la firma CMS se verificó con OpenSSL.
+- integración con PostgreSQL real: aislamiento multi-tenant que incluye las 19 tablas nuevas.
+- flujo completo recorrido por API con un administrador:
+  - caja: apertura y cierre;
+  - venta inmediata con pago mixto y factura B;
+  - cliente con lista propia, venta a cuenta con excepción por límite y cobro por transferencia verificada;
+  - pedido con reserva y entregas parciales;
+  - devoluciones con reintegro y nota de crédito, y cambio;
+  - carrito suspendido;
+  - descuento manual;
+  - fusión de clientes.
+- un usuario sin permisos recibe 403.
+- las 11 pantallas nuevas responden sin errores de render en el servidor. La interacción en el navegador no se probó de forma automatizada.
+
+Siguen abiertas: `P05`–`P08`. Dependencia externa: CUIT, certificado y punto de venta de ARCA, para probar el adaptador oficial en homologación (`D45`).
+
+## 22. Decisiones tomadas durante la Etapa 6
+
+| Id | Decisión |
+|---|---|
+| D54 | **Tipos de caja.** Una caja es de punto de venta (`pos`) o central (`central`). La central recibe los retiros y las entregas de las demás. No se puede desactivar una caja con entregas en tránsito hacia ella. |
+| D55 | **Movimientos manuales.** Hay cuatro: ingreso, retiro, gasto y depósito bancario. Los tres de salida exigen efectivo suficiente. Todos llevan motivo; el gasto y el depósito admiten comprobante o boleta. Un gasto pagado con efectivo se registra en Finanzas (GS-) junto con su movimiento, en la misma operación (gasto mínimo de `P01`). Si se anula el gasto con el turno abierto, el efectivo vuelve al turno con un movimiento inverso. El registro de manejadores (`ExpensesService.onCancel`) deja que futuros orígenes, como bancos o proveedores, resuelvan su propia anulación. |
+| D56 | **Diferencias y tolerancia.** La tolerancia es una sola por organización y se aplica a cada moneda en valor absoluto (`cash/settings`, `cash.treasury.manage`). Una diferencia de arqueo o de cierre por encima de la tolerancia exige motivo. Se aprueba sola si quien la registra tiene `cash.difference.approve`; si no, queda pendiente en Tesorería. Al aprobar la diferencia de un arqueo con el turno abierto, se registra un ajuste y el esperado pasa a ser lo contado. Si se rechaza, no se ajusta nada y queda registrada para revisar. |
+| D57 | **Retiro al cerrar.** El cierre puede retirar parte de lo contado, nunca más. El retiro se entrega a otra caja o sale de la caja. Esos movimientos llevan el origen `cash_close` y no cuentan en el desglose del turno cerrado. Lo que queda (contado menos retirado) es la sugerencia de apertura del turno siguiente, y si al abrir se declara otra cifra se registra como diferencia de apertura. |
+| D58 | **Entregas entre cajas (TF-).** Son movimientos internos: no son ingreso ni gasto. Salen del turno de origen al enviarse y entran al turno abierto del destino al recibirse. Sólo se anulan en tránsito y con el turno de origen abierto; el efectivo vuelve al origen. |
+| D59 | **Corrección de cierre.** Es excepcional y exige `cash.closure.correct` y un motivo. El cierre original no cambia: cada corrección queda en una tabla de sólo inserción, con lo declarado antes y después. Lo corregido no puede quedar por debajo de lo retirado. |
+| D60 | **Proveedores y condiciones.** Un proveedor (procesadora, banco, billetera, pasarela u otro) procesa ciertos medios, nunca efectivo, y puede ser el predeterminado de algunos de ellos. Cada medio admite un solo predeterminado. Cada condición define comisión porcentual más cargo fijo, costo financiero, retención y plazo de acreditación. Pueden acotarse por medio, tarjeta, rango de cuotas, sucursal y vigencia, y al cobrar se elige la vigente más específica (medio 8, tarjeta 4, cuotas 2, sucursal 1). La transacción guarda la comisión, los costos, el neto esperado y la fecha esperada de acreditación. |
+| D61 | **Integraciones.** Por ahora sólo existe la integración `manual`, con conciliación manual o por importación del resumen. No se inventaron contratos de proveedores reales. Las credenciales se guardan cifradas con AES-256-GCM (`PAYMENTS_SECRET_KEY`), nunca se devuelven y no entran en la auditoría: sólo queda registrado que cambiaron. |
+| D62 | **Reembolsos y contracargos (RV-).** Un reembolso es una transacción negativa por el mismo medio y proveedor, sin comisión y con neto esperado igual a menos el importe. En efectivo sale del turno abierto de la caja elegida. Un contracargo, sólo de medios que no son efectivo, queda abierto hasta que se gana o se pierde. Perdido, revierte el cobro hasta lo que queda. Los dos limitan lo que puede revertirse. El manejador por origen recibe el resultado `reversed`: la venta baja lo cobrado y vuelve a tener saldo, y la cuenta corriente registra un débito por ajuste. |
+| D63 | **Liquidaciones (LQ-).** Una liquidación se arma de dos maneras: manual, eligiendo las transacciones confirmadas sin liquidar del proveedor, o importando su resumen en CSV. Al importar, cada fila se busca por referencia o número y, si no aparece, por importe y fecha; queda como coincidente, con neto distinto (más de un centavo) o sin transacción. Si el neto difiere del esperado o hay filas observadas, la diferencia queda pendiente y se resuelve con una nota. Las acreditaciones pueden ser parciales, se guardan sólo por inserción y no pueden superar el neto. Una liquidación se anula sólo si no tiene acreditaciones; al anularla, sus transacciones vuelven a quedar sin liquidar. |
+
+## 23. Estado de la Etapa 6
+
+Implementada (2026-12-23). Cubre lo que lista [06 §8](06-plan-implementacion.md):
+- caja central y de punto de venta;
+- movimientos de efectivo, con gastos registrados en Finanzas;
+- arqueos con tolerancia y aprobación;
+- retiro al cerrar y sugerencia de apertura;
+- entregas entre cajas, corrección auditada de cierres y tesorería;
+- proveedores y condiciones de pago, con costos y neto por transacción;
+- reembolsos y contracargos;
+- liquidaciones manuales e importadas, con diferencias y acreditaciones;
+- pantallas nuevas: `/cash/treasury`, `/cash/transfers`, `/cash/settings`, `/payments/settlements`, `/payments/reversals`, `/payments/providers` y `/finance/expenses`, con navegación por secciones.
+
+Migración `20261226000000_e6_cash_payments`: 13 tablas nuevas con RLS; las líneas de arqueo, las correcciones y las acreditaciones son de sólo inserción.
+
+Verificación:
+- tipos, lint y pruebas unitarias en verde en todo el monorepo. No se agregaron pruebas unitarias nuevas.
+- integración con PostgreSQL real: aislamiento multi-tenant en verde.
+- flujo completo recorrido por API con un administrador:
+  - movimientos y gasto con su anulación;
+  - arqueo con ajuste y rechazo sin motivo;
+  - entregas recibidas y anuladas;
+  - proveedor con credenciales que no se devuelven y condición que calcula comisión, retención y neto;
+  - reembolso con tarjeta y en efectivo;
+  - contracargo perdido que devuelve saldo a la venta;
+  - liquidación manual con dos acreditaciones e importada con diferencias, resuelta y anulada;
+  - cierre con retiro a la caja central, sugerencia de apertura, corrección y tesorería.
+- un usuario sin permisos recibe 403.
+- las pantallas nuevas responden sin errores de render en el servidor. La interacción en el navegador no se probó de forma automatizada.
+
+Siguen abiertas: `P05`–`P08`, y la dependencia de ARCA (`D45`). Las integraciones reales con proveedores de pago (API o archivos con formato propio) necesitan el contrato de cada proveedor.
+
+## 24. Decisiones tomadas durante la Etapa 7
+
+| Id | Decisión |
+|---|---|
+| D64 | **Cuentas y saldos.** Una cuenta financiera es un banco, una billetera virtual u otra cuenta de fondos, en una sola moneda. Su saldo es siempre la suma de sus movimientos y nunca se edita (02 §9). El saldo inicial se registra como primer movimiento (`opening`). Una cuenta con saldo distinto de cero no se puede desactivar. |
+| D65 | **Movimientos inmutables (MF-).** Un movimiento confirmado no se modifica ni se borra: lo impide un disparador en la base (`finance_movement_guard`), que sólo deja cambiar el estado de conciliación. Las correcciones se hacen con una reversión enlazada al original; un movimiento se revierte una sola vez. Desde Finanzas sólo se revierten los movimientos propios: saldo inicial, ingreso, gasto bancario, ajuste y transferencias. Los que nacen en otro módulo (pago, gasto, acreditación, depósito) se revierten anulando la operación de origen. |
+| D66 | **Transferencias.** Una transferencia entre cuentas son dos movimientos con el mismo `group_id` (`transfer_out` y `transfer_in`), no ingreso y gasto. Entre monedas distintas, quien la registra indica cuánto entra en la cuenta destino: la tasa es manual hasta resolver `P07`. Revertir una transferencia revierte sus dos movimientos. |
+| D67 | **Pagos, cobros y anticipos (PG-).** Un pago o cobro sale de una cuenta o del efectivo de una caja con turno abierto, y se imputa a una o más obligaciones de la misma contraparte y moneda. Lo que no se imputa queda como anticipo y se imputa después. Las imputaciones son de sólo inserción: anular un pago agrega imputaciones negativas, revierte el movimiento o el efectivo y deja las obligaciones pendientes otra vez. La compensación aplica saldos a favor de un proveedor (notas de crédito) contra deudas por el mismo importe, sin mover dinero. |
+| D68 | **Efectivo sin dependencia circular.** Caja depende de Finanzas, así que Finanzas usa el efectivo a través de un puente (`FinanceBridge`) en el que Caja registra su implementación. El pago en efectivo es un movimiento de caja `finance_payment` y figura en el desglose del turno. |
+| D69 | **Orígenes que generan movimientos.** Un depósito bancario de Caja con cuenta elegida genera un `cash_deposit` en esa cuenta. Una acreditación de liquidación de Pagos con cuenta genera un `settlement_credit`. El proveedor puede tener una cuenta de acreditación, que se propone al registrar. Si no se elige cuenta, la operación no se registra en Finanzas, igual que antes. |
+| D70 | **Gastos por forma de pago.** Los gastos pagados con efectivo siguen naciendo en Caja (02 §9). En Finanzas un gasto se paga desde una cuenta (genera un movimiento `expense`) o queda a pagar (genera una obligación con su vencimiento). La anulación se resuelve según el origen: el efectivo vuelve al turno, el movimiento se revierte, o la obligación se cancela si no tiene pagos. Las categorías son de gasto o de ingreso. |
+| D71 | **Obligaciones manuales.** Además de las que nacen en Compras y Gastos, se puede cargar a mano una deuda o un saldo a favor, con un proveedor o con una contraparte libre (alquiler, impuestos, un préstamo). Sólo las manuales se cancelan desde Finanzas; las demás, desde su origen. |
+| D72 | **Conciliación (EB-).** Un extracto se importa en CSV con importe con signo o con débito y crédito. Cada línea se concilia sola con un movimiento sin conciliar del mismo importe y a menos de 7 días, primero por referencia y si no por la fecha más cercana. Las demás se vinculan a mano entre candidatos del mismo importe, se registran como movimiento nuevo desde la línea (queda conciliado), o se ignoran. También se puede marcar un movimiento como conciliado sin extracto. El extracto compara su saldo de cierre con el saldo conciliado de la cuenta. |
+| D73 | **Flujo de fondos.** Lo disponible son los saldos de las cuentas más el efectivo de las cajas: el esperado de los turnos abiertos o lo que quedó en el último cierre, más lo que está en tránsito. La proyección suma, por semana y con lo vencido en el primer período: cobros con tarjeta y otros medios sin liquidar o sin acreditar según su fecha esperada, saldos a favor, cuenta corriente de clientes y obligaciones a pagar. No duplica: cada importe se toma de su módulo de origen. |
+| D74 | **Vencimientos y alertas.** Las alertas se calculan al consultarlas: obligaciones vencidas y por vencer (anticipación configurable, 7 días por defecto), saldos a favor vencidos, liquidaciones atrasadas, cuentas en negativo y líneas de extracto sin conciliar. Un trabajo programado cada hora emite una sola vez los eventos `obligation.due_soon` y `obligation.overdue` por obligación. No envía notificaciones porque todavía no hay un puerto de notificaciones (03 §12), y ninguna automatización paga ni mueve dinero (02 §12). |
+| D75 | **Permisos nuevos.** `finance.pay` (pagos, cobros, transferencias y compensaciones), `finance.accounts.manage` (cuentas) y `finance.reconcile` (extractos y conciliación). `finance.manage` sigue cubriendo gastos, obligaciones manuales, ingresos, ajustes y configuración. |
+
+## 25. Estado de la Etapa 7
+
+Implementada (2026-12-28). Cubre lo que lista [06 §9](06-plan-implementacion.md):
+- gastos desde una cuenta o a pagar;
+- obligaciones manuales con contraparte libre;
+- ingresos extraordinarios;
+- cuentas bancarias y billeteras con movimientos inmutables y transferencias;
+- pagos parciales, anticipos y compensaciones;
+- conciliación bancaria por importación de extractos;
+- flujo de fondos básico;
+- vencimientos y alertas.
+
+Pantallas: `/finance` (resumen), `/finance/obligations`, `/finance/payments`, `/finance/incomes`, `/finance/accounts` y `/finance/reconciliation`, además de cambios en Gastos, en el depósito de Caja y en los proveedores y las acreditaciones de Pagos.
+
+Migración `20261228000000_e7_finance`: 7 tablas nuevas con RLS. Los movimientos están protegidos por un disparador y las imputaciones son de sólo inserción.
+
+Verificación:
+- tipos, lint y pruebas unitarias en verde en todo el monorepo. No se agregaron pruebas unitarias nuevas.
+- integración con PostgreSQL real: aislamiento multi-tenant en verde.
+- flujo completo recorrido por API con un administrador:
+  - cuentas, ingresos, gastos bancarios, transferencias y su reversión;
+  - obligaciones manuales;
+  - gastos desde una cuenta y a pagar;
+  - pago con anticipo, imputación posterior y anulación;
+  - compensación;
+  - pago en efectivo desde una caja y su anulación;
+  - depósito de caja y acreditación de liquidación que generan movimientos;
+  - extracto con conciliación automática, vínculo manual, movimiento desde línea y líneas ignoradas;
+  - flujo de fondos y alertas;
+  - cuenta con saldo que no se puede desactivar.
+- un usuario sin permisos recibe 403.
+- las 24 pantallas de las etapas 5 a 7 responden sin errores de render en el servidor. Las de Finanzas y Caja se abrieron además en un navegador sin errores de cliente. Los diálogos no se recorrieron de forma automatizada.
+
+Siguen abiertas: `P05`–`P08`, y la dependencia de ARCA (`D45`). `P05` (método de valoración de inventario) bloquea los reportes de valorización de la Etapa 8.
+
+## 26. Decisiones tomadas durante la Etapa 8
+
+| ID | Decisión |
+|---|---|
+| D76 | **Valoración (`P05`): costo promedio ponderado móvil**, uno por variante para toda la organización y en moneda base. `stock_cost` guarda la existencia total (todos los estados y depósitos, incluido lo que está en tránsito) y el costo promedio. Cada ingreso con costo recalcula el promedio: `(existencia anterior × promedio + cantidad × costo) / existencia nueva`. Un ingreso sin costo no lo cambia, y con existencia total cero o negativa se conserva el último promedio. Las capas de costo (`D34`) siguen siendo la fuente, y se puede pasar a FIFO sin migrar datos. Para evitar bloqueos cruzados, el motor de stock actualiza `stock_cost` dentro de la misma transacción del movimiento, con bloqueo por fila y en orden de variante. |
+| D77 | **Valorización de cada salida.** Cada movimiento que cambia la existencia de la organización (ventas, devoluciones, ajustes, conteos, consumos y sus reversiones) deja una fila inmutable en `stock_valuation_entry`: cantidad × costo promedio del momento. Las transferencias y reclasificaciones no cambian el total y no se valorizan. Los ingresos de compra quedan valorizados por su capa. La migración reconstruyó `stock_cost` con los saldos actuales y el promedio de las capas existentes, y valorizó los movimientos históricos con ese promedio. Es una estimación, porque antes no se guardaba el promedio del momento. |
+| D78 | **Definición única de cada indicador** (02 §10), documentada en los contratos: <br>• **Venta:** venta confirmada, por fecha local de confirmación y con impuestos (neto = sin impuestos). <br>• **Devolución:** cuenta por la fecha de la devolución. <br>• **Costo de lo vendido:** costo de las entregas de esas mismas ventas. Lo que todavía no se entregó se estima al promedio actual. Sólo se informa en moneda base; lo vendido sin costo conocido se informa aparte y no entra en el margen. <br>• **Compra:** comprobante de proveedor registrado, sin impuestos; las notas de crédito restan. <br>• **Cobro:** transacción de pago confirmada, sin reembolsos. <br>• **Acreditación:** acreditación de liquidaciones (sólo con alcance de toda la organización). <br>• **Gasto:** gasto registrado. <br>• **Otro ingreso:** movimiento de ingreso no revertido. <br>Venta, cobro, acreditación y facturación nunca se mezclan en un mismo indicador. Los importes se muestran en una moneda por vez, elegible entre las que tuvieron operaciones; no se convierten mientras `P07` siga abierta. |
+| D79 | **Alcance por área** con `reports.view`. Cada área exige un alcance mínimo: Tablero, Ventas, Productos y Clientes, propio; Inventario, Compras y Caja, sucursal; Finanzas, organización. El alcance propio limita a las ventas de la persona; el de sucursal, a sus sucursales (más las ventas propias). La deuda de clientes y las acreditaciones sólo se ven con alcance de organización. Las pestañas que no corresponden no se muestran, y la API rechaza igual con `forbidden`. Los enlaces a las operaciones de origen (producto, cliente, proveedor) aparecen sólo con el permiso del módulo. |
+| D80 | **Períodos y comparación.** Se elige un período rápido (hoy, 7 o 30 días, mes, mes anterior, trimestre, año) o un rango propio, y queda en la URL para compartirlo. Se puede comparar con el período anterior de igual duración o con el mismo período del año anterior. Agrupación automática: hasta 31 días por día, hasta 186 por semana (desde el lunes) y después por mes. La serie de comparación se alinea período a período. Inventario es una foto del estado actual y no usa período. |
+| D81 | **Exportaciones generadas en el servidor**, con los mismos datos y alcance que la pantalla y los textos del idioma de la persona. <br>• **CSV:** UTF-8 con BOM, coma como separador, punto decimal y porcentajes × 100. <br>• **XLSX:** una hoja por sección, con formatos numéricos. <br>• **PDF:** A4 apaisado con encabezado del período y pie de página. <br>Requieren `reports.export` y quedan en la auditoría (`report.exported`, categoría `data_exchange`). Dependencias nuevas de la API: `exceljs` y `pdfkit`. |
+| D82 | **Tablero personal configurable.** Cada miembro elige qué widgets ver y en qué orden (`user_preference.dashboard_widgets`; vacío = predeterminado). Sólo se ofrecen los que su alcance permite, y las alertas, según el permiso de cada módulo. El cambio queda en la auditoría. |
+| D83 | **Gráficos propios en SVG**, sin librería. <br>• Una serie usa el acento; la comparación va en gris punteado. Con varias series se usan los tres primeros colores categóricos validados, con leyenda. <br>• Siempre hay tooltip y vista de tabla. <br>• Los repartos se muestran como barras horizontales con el valor en texto. |
+| D84 | **Administración.** <br>• Configuración agrupa: Personal, Comercio (organización, sucursales y depósitos, integraciones), Configuración comercial, Usuarios y permisos, y Control. <br>• **Configuración comercial** enlaza las reglas que viven en cada módulo, que es su dueño: ventas, facturación, listas de precios, promociones, inventario, compras, cajas, medios de pago y finanzas. Cada enlace se muestra según su permiso. <br>• **Integraciones** muestra el estado de la plataforma, ARCA, proveedores de pago, correo, almacenamiento y los productos Veltrix (próximamente) sin exponer secretos: sólo si una credencial está cargada, el entorno y los nombres de servidor. |
+
+## 27. Estado de la Etapa 8
+
+Implementada (2026-12-28). Cubre lo que lista [06 §10](06-plan-implementacion.md):
+- **reportes:** tablero, ventas, productos, inventario, compras, clientes, caja y pagos, y finanzas;
+- filtros y comparación de períodos;
+- exportaciones CSV, XLSX y PDF;
+- tablero configurable;
+- navegación a las operaciones de origen según permisos;
+- **administración:** configuración comercial reunida e integraciones. La configuración general, sucursales, usuarios, permisos y preferencias ya existían desde la Etapa 1.
+
+Pantallas: `/reports` (tablero), `/reports/sales`, `/reports/products`, `/reports/customers`, `/reports/inventory`, `/reports/purchasing`, `/reports/cash`, `/reports/finance` y `/settings/integrations`.
+
+Migraciones:
+- `20261230000000_e8_reports`: `stock_cost` y `stock_valuation_entry`, con RLS; las entradas de valorización son de sólo inserción. Incluye el cálculo inicial de `D77`.
+- `20261230000001_e8_dashboard`: agrega `dashboard_widgets` a `user_preference`.
+
+Verificación:
+- tipos, lint y pruebas unitarias en verde en todo el monorepo (shared 26, web 3, api 113). No se agregaron pruebas unitarias nuevas.
+- integración con PostgreSQL real en verde, incluidas las pruebas de concurrencia del motor de stock, que ahora también actualiza el costo promedio.
+- **`P05` recorrido de punta a punta por API**, por ser un cambio de riesgo en el núcleo:
+  - recepciones de 10 u a 100 y de 10 u a 200: el promedio pasa a 150;
+  - venta entregada de 4 u: queda valorizada en −600 (4 × 150);
+  - nueva recepción de 4 u a 300: el promedio pasa a 180;
+  - el reporte de productos conserva el costo de esa venta (600, margen 3400), y el inventario vale 20 × 180 = 3600.
+- los 8 reportes responden; las exportaciones CSV, XLSX y PDF son válidas y están traducidas; la comparación con el año anterior y las semanas desde el lunes son correctas; un rango inválido devuelve 400; el tablero guarda y restablece los widgets.
+- las pantallas de Reportes e Integraciones responden en el servidor y se abrieron en un navegador sin errores de cliente.
+
+Siguen abiertas: `P06`–`P08`, y la dependencia de ARCA (`D45`). Mientras `P07` siga abierta, los reportes no convierten monedas: muestran una por vez.
+
+## 28. Decisiones tomadas durante la Etapa 9
+
+| ID | Decisión |
+|---|---|
+| D85 | **Catálogo para cotizar (`P06`): opción mixta.** La API de integración (`/api/v1/integration/*`) expone a las apps de Veltrix: <br>• productos activos y su detalle (los borradores no se exponen); <br>• una cotización con el mismo motor de precios y promociones del canal `assisted` y el depósito predeterminado, que no reserva nada; <br>• alta y vínculo de clientes por id externo; resumen del cliente (últimos 12 meses); ventas y su detalle; <br>• creación de **borradores de venta**. <br>El CRM guarda su propia foto de las líneas. Commerce publica `product.*` y `price_list.*` como webhooks; no se sincroniza en los dos sentidos. |
+| D86 | **Borradores desde otra app** (03 §9, 02 §12). Se crea una sola vez por registro externo: el mismo `idempotencyKey` devuelve el mismo borrador, y otro registro sobre la misma propuesta devuelve 409 `already_linked`. El borrador no reserva stock ni cobra, y no aplica las excepciones de permisos del vendedor porque nadie lo confirma todavía. Queda con `origin` (p. ej. `crm`), un vínculo externo y la auditoría `sale.draft_received`. Se avisa a quienes tienen `sales.create`. La confirmación, el cobro y la entrega siguen el flujo normal y exigen sus permisos. |
+| D87 | **Clientes de integración.** Cada app de Veltrix se registra con el `client_id` que le da la plataforma; Commerce no guarda secretos de las apps. <br>• El registro crea un **miembro técnico** (estado `integration`, sin correo real) con el rol elegido y todas las sucursales activas. Se rechazan los roles bloqueados y el de administración. <br>• Lo que puede hacer se limita dos veces: por los alcances (`catalog_read`, `sales_draft_write`, etc.) y por los permisos de su rol. <br>• Las rutas de integración sólo aceptan tokens de servicio, y las de miembros sólo tokens de persona. <br>• Límite de 600 pedidos por minuto por cliente, con encabezados `RateLimit-*`. <br>• Revocar corta el acceso en 30 s como máximo (caché), pausa sus webhooks y da por fallidas sus entregas pendientes. Registrar de nuevo un `client_id` revocado lo reactiva (misma app). <br>• El miembro técnico no aparece en Usuarios y no ocupa un puesto. |
+| D88 | **Webhooks salientes.** <br>• Cada webhook pertenece a un cliente de integración. Sólo recibe eventos que sus alcances y su rol permiten ver; se agrega el id externo si existe un vínculo. <br>• Sobre: `specVersion: '1'`, id del evento, tipo, organización de la plataforma, `source: commerce`, `correlationId` y `data`. <br>• Se firma con HMAC-SHA256 en `veltrix-signature: t=…,v1=…` y se envía `x-correlation-id`. El secreto (`whsec_…`) se muestra una sola vez y se puede rotar. <br>• Hasta `WEBHOOK_MAX_ATTEMPTS` (8) intentos con espera creciente de 1 min a 24 h. Tras 15 fallas seguidas se desactiva y se avisa a quienes administran la organización. <br>• Se puede reenviar una entrega, reenviar desde una fecha (máx. 1000 eventos) y probar con `ping`. <br>• Las URL deben ser HTTPS públicas (`safe-http`, mismo criterio que el CRM). `WEBHOOK_ALLOW_PRIVATE_URLS` existe sólo para desarrollo y está prohibida en producción. <br>• No hay control de plan para webhooks porque la plataforma no informa esa capacidad. |
+| D89 | **Trazabilidad.** Cada pedido tiene un `correlationId` (el encabezado `x-correlation-id` entrante o uno nuevo). Viaja a la caja de salida, a los consumidores y a los webhooks. La consola de eventos (Configuración › Integraciones › Eventos) muestra: <br>• pendientes de publicar; procesos fallidos de la organización; entregas pendientes, fallidas y webhooks desactivados; eventos de plataforma con error; <br>• los últimos eventos, con búsqueda por correlación. <br>Permite reintentar un proceso o un evento de plataforma. Los reintentos usan el mismo id de trabajo, así que no duplican efectos (03 §14). |
+| D90 | **Límites del plan.** Si la plataforma informa límites, se aplican `commerce.seats` (miembros activos con rol) al asignar el primer rol y `commerce.branches` (sucursales activas) al crear o reactivar una sucursal. Cada control usa un bloqueo transaccional y devuelve 409 `plan_limit_reached`. Si no hay límite informado, no se limita. La pestaña Plan y uso muestra el plan, los límites y el consumo. Los nombres de las claves son una propuesta hasta validar el contrato (`C04`). |
+| D91 | **Notificaciones y archivos detrás de puertos propios.** La plataforma no publica todavía servicios compartidos para esto. <br>• **Notificaciones:** se guardan en Commerce (campana en el encabezado, marcar como leídas). Correo opcional por persona (`notifyByEmail`). Se deduplican por evento y miembro, y el destinatario se resuelve con los permisos y sucursales de cada uno. Avisos: vencimientos de obligaciones, stock bajo, operaciones de stock por aprobar, diferencias de caja, borradores recibidos, webhooks desactivados y archivos infectados. <br>• **Archivos adjuntos** en facturas de proveedor, gastos, ventas, clientes y productos. La subida y la descarga usan URL firmadas de corta duración (03 §11), con hasta 20 archivos por registro, tipos y tamaño validados, y análisis antivirus (ClamAV si está configurado). Un archivo infectado se borra y se avisa. El permiso es el del registro dueño. <br>Cuando existan los servicios de la plataforma, se reemplaza el adaptador sin cambiar los módulos. |
+| D92 | **Ids UUID v7 en rutas:** se validan con `ZodPipe(z.string().uuid())`, porque `ParseUUIDPipe` rechaza v7. |
+| D93 | **Projects, Desk y Flow** usan el mismo mecanismo genérico: cliente de integración, alcances, API y webhooks. No se construyó ningún flujo específico, porque no existen contratos de esas apps (03 §15). Su estado en Integraciones pasa a activo cuando tienen un cliente activo. |
+
+**Contratos de plataforma usados y su estado.** Ninguno está validado contra la plataforma real. En desarrollo los simula `tools/dev-platform`.
+
+| ID | Contrato | Uso en Commerce | Estado |
+|---|---|---|---|
+| C01 | OIDC de personas: emisor, `aud`, `sub`, `org_id`, membresía | Inicio de sesión y BFF (desde E1) | Simulado |
+| C02 | Eventos de membresía y organización | Sincronización de miembros | Simulado |
+| C03 | Datos de organización (nombre, estado) | Contexto y bloqueo por organización suspendida | Simulado |
+| C04 | Entitlements: plan, límites (`commerce.seats`, `commerce.branches`), funciones | `D90` | Simulado; nombres de clave a confirmar |
+| C05 | Credenciales de servicio (`client_credentials`) con `org_id` y `product` en el token | `D87` | Simulado; los clientes de prueba están en `seed.js` |
+| C06 | Recepción de eventos de plataforma (firma, reintentos, idempotencia) | `platform_event_receipt` | Simulado |
+| C07 | Archivos compartidos | Puerto propio con S3 (`D91`) | Sin contrato |
+| C08 | Notificaciones compartidas | Puerto propio (`D91`) | Sin contrato |
+| C09 | Formato de eventos entre apps | Sobre propio `specVersion '1'` (`D88`) | Definido por Commerce; las apps consumidoras deben adoptarlo |
+| C10 | Flujos específicos con CRM, Projects, Desk y Flow | CRM: API `/integration` (`D85`, `D86`); el resto, genérico (`D93`) | CRM pendiente de su E6; resto sin contrato |
+
+## 29. Estado de la Etapa 9
+
+Implementada (2026-12-29). Cubre lo que lista [06 §11](06-plan-implementacion.md):
+- identidad de servicios y membresías técnicas;
+- suscripciones y límites del plan;
+- notificaciones y archivos (puertos propios);
+- API de integración y webhooks firmados;
+- integración con CRM según `P06`; Projects, Desk y Flow por el mecanismo genérico;
+- trazabilidad por correlación y consola de recuperación de eventos.
+
+Pantallas:
+- `/settings/integrations` con pestañas Estado, Clientes, Webhooks (con entregas y reenvío), Eventos y Plan y uso;
+- campana de notificaciones en el encabezado;
+- adjuntos en las facturas de proveedor, las ventas y la ficha del cliente;
+- `notifyByEmail` en Preferencias;
+- marca «Desde CRM» en ventas.
+
+Los adjuntos de gastos y productos están disponibles en la API pero todavía no en pantalla.
+
+Migración `20261231000000_e9_integration`: clientes de integración, vínculos externos, webhooks y entregas, notificaciones, archivos, `origin` en ventas y `notify_by_email`, todo con RLS.
+
+Configuración nueva:
+- `INTEGRATIONS_SECRET_KEY`: obligatoria y distinta de la de desarrollo en producción;
+- `WEBHOOK_ALLOW_PRIVATE_URLS`: prohibida en producción;
+- `WEBHOOK_MAX_ATTEMPTS`;
+- colas `webhooks` y `files`.
+
+Verificación:
+- tipos, lint y pruebas unitarias en verde en todo el monorepo (shared 26, web 3, api 113) y la integración con PostgreSQL real (12). No se agregaron pruebas unitarias nuevas.
+- recorrido completo por API con un receptor de webhooks local:
+  - los tokens de servicio y de persona no cruzan rutas (403 en los dos sentidos);
+  - el límite de pedidos responde con sus encabezados;
+  - el catálogo y la cotización responden;
+  - el alta de cliente es idempotente;
+  - el borrador idempotente llega sin reserva y con `origin crm`; un segundo registro sobre la misma propuesta devuelve 409; el borrador genera su aviso y la persona lo confirma y cobra;
+  - la correlación aparece en la consola de eventos;
+  - los webhooks llegan firmados (`ping`, `customer.created` con id externo y correlación, `sale.completed`);
+  - una entrega fallida queda reprogramada y se recupera con reenvío y con reenvío desde una fecha;
+  - un cliente sin alcance recibe 403, y uno revocado recibe 403 al vencer la caché;
+  - el miembro técnico no ocupa puesto; una sucursal por encima del límite devuelve 409;
+  - un archivo se sube por URL firmada, se analiza, se descarga igual y se elimina.
+- todas las pantallas responden y se abrieron en un navegador sin errores de cliente.
+
+Siguen abiertas: `P07` y `P08`, la dependencia de ARCA (`D45`) y la validación de los contratos `C01`–`C10` contra la plataforma real.
+
+## 30. Decisiones tomadas durante la Etapa 10
+
+| ID | Decisión |
+|---|---|
+| D94 | **Métricas propias en formato Prometheus**, sin dependencias nuevas. <br>• `GET /metrics` vive fuera de `/api/v1` y exige `Authorization: Bearer METRICS_TOKEN`; sin token responde 404. <br>• Las series se etiquetan por plantilla de ruta, nunca con ids ni datos de una organización. <br>• Cubren requests y duración, consultas lentas, errores, colas, outbox, webhooks, eventos de plataforma y memoria y event loop. <br>• Los conteos entre organizaciones salen de `app_ops_snapshot()` (`SECURITY DEFINER`, dueño `commerce_system`), que sólo cuenta filas. <br>• El worker no tiene HTTP: deja un latido en Redis cada 15 s y `/metrics` informa su antigüedad. |
+| D95 | **Entorno de despliegue (`DEPLOY_ENV`: local, staging o production).** Con `NODE_ENV=production` hay que indicar staging o production. Staging puede usar la plataforma simulada. Producción rechaza el adaptador `dev`, los secretos de plataforma `dev-` y la falta de `METRICS_TOKEN`. Consecuencia: **producción no arranca hasta que exista el adaptador real** (`C01`–`C10`). |
+| D96 | **Logs.** Se agregan `correlationId` (si difiere del id del request) e `integrationClient`, y se ocultan también `veltrix-signature` y `x-csrf-token`. Las consultas que superan `DATABASE_SLOW_QUERY_MS` (500 ms) se registran sin parámetros, porque pueden contener datos. |
+| D97 | **Verificación de integridad** (06 §12). Nueve verificaciones recalculan los saldos derivados desde su fuente: <br>• stock contra el libro; costo promedio contra los saldos; <br>• total de cada venta contra sus renglones; lo cobrado contra pagos, reembolsos y cambios; <br>• cuenta corriente contra sus imputaciones; obligaciones contra lo pagado; <br>• y tres advertencias operativas. <br>Corre todos los días en el worker y por CLI (`dist/ops/integrity.js`, que sale con código 1 si hay hallazgos críticos), dentro de cada organización y con RLS. **Detecta, no corrige:** la corrección es una operación de negocio auditada. Los hallazgos van al reportador de errores; no se avisa al comercio, porque una inconsistencia interna es un tema de operación. |
+| D98 | **Backups.** El respaldo principal es el PITR del PostgreSQL administrado. Además hay un backup lógico portable (`scripts/backup.mjs`): volcado en formato custom con dueños y permisos, archivos del bucket y un manifiesto con suma SHA-256, última migración y filas por tabla. <br>• La restauración (`scripts/restore.mjs`) siempre crea una base nueva y se verifica contra el manifiesto; con `--integrity`, también contra la verificación de integridad (`D97`). <br>• Requisitos: que los roles del clúster existan antes de restaurar y que el rol de backup tenga `BYPASSRLS`. <br>• Objetivos propuestos: RPO de 5 min y RTO de 1 h, a confirmar con el proveedor. |
+| D99 | **Despliegue.** <br>• Imagen `migrate`: un target del Dockerfile de la api que aplica las migraciones y termina. <br>• Orden: migrate → api y worker → web. <br>• Migraciones sólo hacia adelante: los cambios incompatibles se hacen en dos versiones (expandir y contraer). <br>• Compose de ejemplo sin los servicios administrados y plantilla `docker/commerce.env.example`. <br>• Salud de la web en `/healthz`, que depende de Redis y no de la API, para que una API caída no reinicie la web. <br>Todo se documenta en [09](09-operacion.md). |
+| D100 | **Índices.** Se relevaron las claves foráneas sin un índice que empiece por su columna: había 110, contando las compuestas con `organization_id`. Se indexaron las 26 que el código consulta en tablas de volumen: movimientos, renglones, pagos, imputaciones, lotes y reservas. Las de tablas de configuración chicas quedan sin índice. El resto se decide con `pg_stat_statements` y con el registro de consultas lentas cuando haya datos reales. |
+| D101 | **Primeros pasos** (01 §6). Lista calculada con los datos reales: <br>• obligatorios: datos del comercio, sucursal con depósito, productos activos, lista de precios con precios, stock inicial, caja y primera venta; <br>• opcionales: medios de cobro, facturación electrónica y equipo. <br>Sólo la ve quien tiene `settings.organization.manage`. Reemplaza en Inicio el aviso de onboarding mientras falte algún paso obligatorio, y no bloquea nada. Una organización que ya opera la ve completa sin pasar por ningún asistente. |
+| D102 | **Encabezados de seguridad de la web:** <br>• `Content-Security-Policy` mínima (`base-uri`, `object-src`, `frame-ancestors`), sin `script-src`: Next necesita nonces y queda pendiente; <br>• `Strict-Transport-Security` en producción; <br>• `Permissions-Policy` sin cámara, micrófono ni ubicación. |
+| D103 | **Formato.** El CI exigía `format:check` y fallaba desde etapas anteriores en 66 archivos. Se formateó todo el código con Prettier, sólo cambios de formato; `docs/` está excluido. El README corrige la versión de Node: 20.17 según `.nvmrc`, no 26. |
+| D104 | **Límites de módulos.** El CI encontró 5 dependencias de E9 desde módulos de dominio hacia `platform`. `plan-limits` pasó a `core/entitlements`, porque sólo depende de core. La invalidación de la caché de clientes de integración ahora pasa por `IntegrationClientChanges` (core): integraciones avisa y la autenticación de platform escucha. |
+
+## 31. Estado de la Etapa 10
+
+Implementada (2026-12-29). Cubre lo que lista [06 §12](06-plan-implementacion.md):
+- **Revisión de flujos:** se volvieron a correr los recorridos de punta a punta de todas las etapas (catálogo, inventario, compras, ventas, caja y pagos, finanzas, aprobaciones, costo promedio, reportes e integración). Todos en verde. Las únicas fallas venían de los propios scripts: expectativas de la E2 (422, ahora 400 `validation_failed`), un código de barras fijo repetido y un caso mal escrito; se corrigieron los scripts, no el producto.
+- **Problemas corregidos:** las dependencias prohibidas hacia platform (`D104`) y el CI, que fallaba en el formato desde etapas anteriores (`D103`).
+- **Permisos y aislamiento:**
+  - las rutas sin regla de acceso se rechazan por defecto;
+  - las pruebas de integración verifican RLS forzada en cada tabla con `organization_id`;
+  - con usuarios reales, ventas, productos y clientes de otra organización devuelven 404, también al intentar editarlos.
+- **Operaciones económicas e inventario:** las nueve verificaciones de `D97` corrieron sobre todos los datos de desarrollo. Lo cobrado de cada venta cierra contra pagos, reembolsos y cambios en el 100 % de los casos; también cierran los totales, la cuenta corriente, las obligaciones y el costo promedio. Hay un único saldo de stock inconsistente, del 2026-12-22, anterior al motor de stock definitivo; los flujos actuales no lo reproducen.
+- **Backups y recuperación:** `D98`, con simulacro real (ver [09 §4](09-operacion.md)).
+- **Logs y monitoreo:** `D94` y `D96`.
+- **Consultas:** `D100`, migración `20270101000000_e10_operations` con 26 índices y `app_ops_snapshot()`.
+- **Documentación operativa:** [09](09-operacion.md) y el README actualizado.
+- **Despliegue:** `D95`, `D99` y `D102`. La imagen de la api rechaza en producción todos los valores de desarrollo, y la imagen `migrate` aplica las migraciones (probada contra la base de desarrollo).
+- **Onboarding:** se validó con una organización nueva (Ferretería Sur): estructura inicial creada, recuperación de la administración sin dueño en la plataforma (`D37`), datos del comercio y primeros pasos (`D101`).
+
+Verificación: `pnpm run ci` completo en verde:
+- formato, lint, tipos, pruebas unitarias (shared 26, web 3, api 113) y build;
+- límites de módulos e integración con PostgreSQL real (12);
+- imágenes api, web y dev-platform.
+
+La imagen `migrate` se construyó aparte y se sumó al CI. No se agregaron pruebas unitarias nuevas.
+
+**No está listo para producción real** hasta que se resuelvan:
+- la validación de los contratos de plataforma `C01`–`C10` y el adaptador `veltrix` (producción no arranca sin él, `D95`);
+- la homologación del adaptador oficial de ARCA (`D45`);
+- la elección del proveedor de nube y los servicios administrados (05 §16);
+- `P07`.
+
+`P08` quedó resuelta al aprobar la etapa: la auditoría se conserva sin límite. El resto está en [09 §9](09-operacion.md).
+
+**Etapa 10 aprobada por el usuario (2026-12-29).** Con ella se completa el plan de 10 etapas.

@@ -9,6 +9,9 @@ export default async function SettingsIndex() {
   const can = (...anyOf: PermissionKey[]) =>
     Boolean(access?.ok) &&
     anyOf.some((key) => access?.ok && (access.data.permissions[key] ?? 'none') !== 'none');
-  const first = visibleSettings(can).find((g) => g.id !== 'personal')?.entries[0];
+  const first = visibleSettings(can)
+    .filter((g) => g.id !== 'personal')
+    .flatMap((g) => g.entries)
+    .find((e) => e.href.startsWith('/settings/'));
   redirect(first?.href ?? '/settings/me');
 }

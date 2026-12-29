@@ -25,6 +25,10 @@ const STATUS: Record<ErrorCode, number> = {
   role_in_use: 409,
   invalid_signature: 401,
   platform_unavailable: 503,
+  plan_limit_reached: 409,
+  integration_client_required: 403,
+  scope_required: 403,
+  webhook_url_not_allowed: 400,
 };
 
 /** Error de aplicación con código estable del catálogo (docs/05-arquitectura-tecnica.md). */
@@ -67,6 +71,10 @@ export const titles: Record<ErrorCode, string> = {
   role_in_use: 'The role has assigned members',
   invalid_signature: 'Invalid signature',
   platform_unavailable: 'Platform unavailable',
+  plan_limit_reached: 'Plan limit reached',
+  integration_client_required: 'Integration client not registered in Commerce',
+  scope_required: 'Missing scope',
+  webhook_url_not_allowed: 'Webhook URL not allowed',
 };
 
 export function statusFor(code: ErrorCode): number {

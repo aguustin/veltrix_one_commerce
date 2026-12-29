@@ -6,7 +6,7 @@ import express from 'express';
 import Provider from 'oidc-provider';
 import { EventEmitter } from './events.js';
 import { esc, page } from './html.js';
-import { PLANS } from './seed.js';
+import { PLANS, SERVICE_CLIENTS } from './seed.js';
 import { Store } from './store.js';
 
 const rootEnv = fileURLToPath(new URL('../../../.env', import.meta.url));
@@ -24,7 +24,10 @@ const RESOURCE = 'urn:veltrix:commerce';
 
 const store = new Store();
 const events = new EventEmitter({
-  url: env('COMMERCE_PLATFORM_EVENTS_URL', 'http://localhost:3101/api/v1/integrations/platform/events'),
+  url: env(
+    'COMMERCE_PLATFORM_EVENTS_URL',
+    'http://localhost:3101/api/v1/integrations/platform/events',
+  ),
   secret: env('PLATFORM_EVENTS_SECRET', 'dev-platform-events-secret'),
 });
 
@@ -58,6 +61,15 @@ const provider = new Provider(ISSUER, {
       ),
       backchannel_logout_session_required: true,
     },
+    // C09 simulado: tokens de servicio para otros productos (Client Credentials).
+    ...SERVICE_CLIENTS.map((c) => ({
+      client_id: c.clientId,
+      client_secret: c.secret,
+      grant_types: ['client_credentials'],
+      response_types: [],
+      redirect_uris: [],
+      token_endpoint_auth_method: 'client_secret_basic',
+    })),
   ],
   jwks: { keys: [signingKey] },
   cookies: { keys: ['dev-platform-cookie-key-not-secret'] },
@@ -76,6 +88,7 @@ const provider = new Provider(ISSUER, {
   interactions: { url: (_ctx, interaction) => `/interaction/${interaction.uid}` },
   features: {
     devInteractions: { enabled: false },
+    clientCredentials: { enabled: true },
     revocation: { enabled: true },
     backchannelLogout: { enabled: true },
     rpInitiatedLogout: {
@@ -123,6 +136,11 @@ const provider = new Provider(ISSUER, {
   },
   /** Claims CONCEPTUALES de C01 en el access token: org_id, platform_roles, product_access. */
   extraTokenClaims: async (_ctx, token) => {
+    if (token.kind === 'ClientCredentials') {
+      // Claim conceptual de organización también para los tokens de servicio (C09).
+      const service = SERVICE_CLIENTS.find((c) => c.clientId === token.clientId);
+      return service ? { org_id: service.orgId, product: service.product } : undefined;
+    }
     if (token.kind !== 'AccessToken') return undefined;
     const orgId = grantOrganization.get(token.grantId);
     const user = store.users[token.accountId];

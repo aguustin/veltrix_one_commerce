@@ -6,3 +6,4 @@ export * from './time';
 export * from './pricing';
 export * from './stock';
 export * from './purchasing';
+export * from './sales';

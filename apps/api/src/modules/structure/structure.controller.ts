@@ -46,7 +46,10 @@ export class StructureController {
 
   @Patch('branches/:id')
   @RequirePermission('settings.branches.manage')
-  updateBranch(@Param('id', Id) id: string, @Body(new ZodPipe(UpdateBranchSchema)) body: UpdateBranch) {
+  updateBranch(
+    @Param('id', Id) id: string,
+    @Body(new ZodPipe(UpdateBranchSchema)) body: UpdateBranch,
+  ) {
     return this.structure.updateBranch(id, body);
   }
 

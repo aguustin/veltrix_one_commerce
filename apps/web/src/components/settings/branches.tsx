@@ -89,9 +89,7 @@ export function BranchesPage() {
               ))}
             </ul>
           </Card>
-          {selected ? (
-            <BranchDetail branch={selected} onEdit={() => setEditing(selected)} />
-          ) : null}
+          {selected ? <BranchDetail branch={selected} onEdit={() => setEditing(selected)} /> : null}
         </div>
       )}
       {editing ? (
@@ -327,7 +325,10 @@ function BranchDialog({
           </label>
         ) : (
           <label className="flex items-center gap-2 text-sm">
-            <Checkbox checked={withWarehouse} onCheckedChange={(v) => setWithWarehouse(v === true)} />
+            <Checkbox
+              checked={withWarehouse}
+              onCheckedChange={(v) => setWithWarehouse(v === true)}
+            />
             {t('createDefaultWarehouse')}
           </label>
         )}

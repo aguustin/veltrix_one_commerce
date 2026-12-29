@@ -34,6 +34,14 @@ export const ErrorCode = {
   // Integración con plataforma
   invalidSignature: 'invalid_signature',
   platformUnavailable: 'platform_unavailable',
+  /** Límite del plan alcanzado (C04): `detail` indica cuál. */
+  planLimitReached: 'plan_limit_reached',
+  /** Token de cliente válido pero sin cliente de integración activo en Commerce. */
+  integrationClientRequired: 'integration_client_required',
+  /** El cliente de integración no tiene el alcance que pide la ruta. */
+  scopeRequired: 'scope_required',
+  /** Dirección de webhook no admitida (https, pública). */
+  webhookUrlNotAllowed: 'webhook_url_not_allowed',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

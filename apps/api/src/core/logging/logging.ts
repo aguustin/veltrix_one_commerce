@@ -25,15 +25,24 @@ export function loggerParams(env: Env): Params {
           'req.headers.authorization',
           'req.headers.cookie',
           'req.headers["x-veltrix-signature"]',
+          'req.headers["veltrix-signature"]',
+          'req.headers["x-csrf-token"]',
         ],
         censor: '[redacted]',
       },
       autoLogging: { ignore: (req) => (req.url ?? '').startsWith('/health') },
       customProps: () => {
         const ctx = requestContext.get();
-        return ctx?.organizationId
-          ? { organizationId: ctx.organizationId, memberId: ctx.memberId }
-          : {};
+        if (!ctx) return {};
+        return {
+          ...(ctx.correlationId && ctx.correlationId !== ctx.requestId
+            ? { correlationId: ctx.correlationId }
+            : {}),
+          ...(ctx.organizationId
+            ? { organizationId: ctx.organizationId, memberId: ctx.memberId }
+            : {}),
+          ...(ctx.integrationClient ? { integrationClient: ctx.integrationClient.id } : {}),
+        };
       },
     },
   };

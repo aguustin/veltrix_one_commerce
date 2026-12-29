@@ -17,6 +17,7 @@ const DEFAULTS: Omit<Preferences, 'version'> = {
   density: 'comfortable',
   locale: null,
   timezone: null,
+  notifyByEmail: false,
 };
 
 /** Preferencias personales de Commerce (tema, densidad, idioma, zona horaria). Último en escribir gana. */
@@ -36,6 +37,7 @@ export class PreferencesService {
       density: row.density,
       locale: row.locale === 'es' || row.locale === 'en' ? row.locale : null,
       timezone: row.timezone,
+      notifyByEmail: row.notifyByEmail,
       version: row.version,
     };
   }

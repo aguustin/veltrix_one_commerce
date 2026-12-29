@@ -24,6 +24,8 @@ export interface VerifiedIdentity {
   /** Métodos de autenticación (evidencia de 2FA para D39). */
   amr: string[];
   profile: { name?: string; email?: string; locale?: string; zoneinfo?: string; picture?: string };
+  /** Token de servicio (C09, Client Credentials): otro producto llamando a Commerce. */
+  client?: { clientId: string; scopes: string[] | null };
 }
 
 export interface IdentityProvider {

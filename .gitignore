@@ -14,3 +14,7 @@ test-results/
 playwright-report/
 .DS_Store
 *.log
+
+# Backups locales y variables de despliegue
+backups/
+commerce.env

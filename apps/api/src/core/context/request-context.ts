@@ -15,6 +15,10 @@ export interface RequestContext {
   actorId?: string;
   ip?: string;
   userAgent?: string;
+  /** Correlación entre productos (03 §13): `x-correlation-id` recibido o el id del request. */
+  correlationId?: string;
+  /** Cliente de integración que hace el pedido (E9). Sólo puede usar la API de integración. */
+  integrationClient?: { id: string; product: string; scopes: string[] };
 }
 
 const storage = new AsyncLocalStorage<RequestContext>();
@@ -44,6 +48,7 @@ export function withActor<T>(actorType: ActorType, fn: () => T, actorId?: string
       requestId: parent?.requestId ?? 'system',
       ip: parent?.ip,
       userAgent: parent?.userAgent,
+      correlationId: parent?.correlationId,
       actorType,
       actorId,
     },

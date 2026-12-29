@@ -119,7 +119,57 @@
     "setupTitle": "Administración",
     "onboardingTitle": "Configurá tu comercio",
     "onboardingBody": "Indicá el rubro, la moneda y los canales de venta. Podés hacerlo ahora o más adelante; no bloquea nada.",
-    "onboardingAction": "Configurar"
+    "onboardingAction": "Configurar",
+    "setup": {
+      "title": "Primeros pasos",
+      "description": "{done} de {total} pasos para empezar a vender. Podés hacerlos en el orden que quieras.",
+      "progressLabel": "Avance de los primeros pasos",
+      "optional": "Opcional",
+      "doneLabel": " (hecho)",
+      "pendingLabel": " (pendiente)",
+      "steps": {
+        "organization": {
+          "title": "Completá los datos del comercio",
+          "body": "Rubro, moneda, zona horaria y canales de venta."
+        },
+        "branches": {
+          "title": "Revisá tus sucursales y depósitos",
+          "body": "Cada sucursal vende desde un depósito."
+        },
+        "catalog": {
+          "title": "Cargá tus productos",
+          "body": "Uno por uno o importando una planilla."
+        },
+        "prices": {
+          "title": "Definí tus precios",
+          "body": "Una lista general alcanza para empezar."
+        },
+        "stock": {
+          "title": "Ingresá el stock inicial",
+          "body": "Con un ingreso, una compra o un conteo."
+        },
+        "cash": {
+          "title": "Configurá las cajas",
+          "body": "Al menos una caja por sucursal que cobra en efectivo."
+        },
+        "payments": {
+          "title": "Agregá medios de cobro",
+          "body": "Tarjetas, transferencias y proveedores de pago."
+        },
+        "fiscal": {
+          "title": "Configurá la facturación electrónica",
+          "body": "CUIT, certificado de ARCA y punto de venta."
+        },
+        "team": {
+          "title": "Sumá a tu equipo",
+          "body": "Asigná un rol y las sucursales de cada persona."
+        },
+        "firstSale": {
+          "title": "Hacé tu primera venta",
+          "body": "Desde el punto de venta o como pedido."
+        }
+      }
+    }
   },
   "module": {
     "emptyTitle": "Este módulo aún no está disponible",
@@ -141,7 +191,9 @@
     "languageEn": "English",
     "default": "Predeterminado ({value})",
     "timezone": "Zona horaria",
-    "saved": "Preferencias guardadas"
+    "saved": "Preferencias guardadas",
+    "notifyByEmail": "Recibir avisos por correo",
+    "notifyByEmailHint": "Además del aviso en Commerce, te enviamos un correo a {email}."
   },
   "user": {
     "menu": "Menú de usuario",
@@ -191,7 +243,11 @@
     "last_admin": "Es el único administrador activo de Commerce. Asigna ese rol a otra persona primero.",
     "role_locked": "El rol de administrador no se puede modificar.",
     "role_in_use": "Hay usuarios con este rol. Asígnales otro antes de eliminarlo.",
-    "network": "No hay conexión con el servidor. Revisa tu conexión e inténtalo de nuevo."
+    "network": "No hay conexión con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+    "plan_limit_reached": "Se alcanzó el límite de tu plan. Liberá un lugar o ampliá el plan.",
+    "integration_client_required": "Esta función es sólo para integraciones.",
+    "scope_required": "La integración no tiene el alcance necesario.",
+    "webhook_url_not_allowed": "La dirección del webhook no está permitida."
   },
   "validation": {
     "required": "Completa este campo",
@@ -241,7 +297,7 @@
     "not_enabled": "La moneda no está habilitada.",
     "currency_mismatch": "La moneda no coincide.",
     "invalid_percent": "Escribí un porcentaje válido.",
-    "inactive": "El producto está inactivo.",
+    "inactive": "Está inactivo.",
     "missing_rate": "Falta la tasa de cambio para convertir.",
     "locked": "La versión ya se envió y no se puede modificar.",
     "approval_required": "Esta versión necesita aprobación antes de enviarse.",
@@ -348,7 +404,87 @@
     "order_closed": "La orden está cerrada: no puede esperar una reposición",
     "obligation_paid": "La obligación ya tiene pagos",
     "managed_by_source": "Se gestiona desde el documento que la originó",
-    "invalid_tax_id": "CUIT o DNI inválido"
+    "invalid_tax_id": "CUIT o DNI inválido",
+    "already_authorized": "El comprobante ya está autorizado.",
+    "already_processed": "Esta operación ya se registró.",
+    "base_currency_required": "Incluí la moneda base.",
+    "branch_has_point": "La sucursal ya tiene un punto de venta activo.",
+    "cancelled": "Está anulada.",
+    "currency": "Moneda no válida para esta operación.",
+    "customer_required": "Elegí un cliente.",
+    "delivered": "Ya tiene entregas.",
+    "exceeds": "Supera lo permitido.",
+    "exceeds_paid": "Supera lo cobrado.",
+    "exceeds_pending": "Supera lo pendiente.",
+    "exceeds_returnable": "Supera lo que se puede devolver.",
+    "exchange_remainder": "El crédito del cambio supera la venta: elegí un cliente para dejar el resto a favor.",
+    "exchange_used": "Ese cambio ya se usó.",
+    "fiscal_cuit_required": "La factura A requiere un cliente con CUIT.",
+    "fiscal_currency": "Sólo se facturan ventas en pesos.",
+    "fiscal_disabled": "La facturación electrónica no está habilitada o le falta configuración.",
+    "fiscal_identification_required": "Supera el tope para consumidor final: identificá al comprador.",
+    "fiscal_no_invoice": "La venta no tiene factura para asociar la nota de crédito.",
+    "inactive_customer": "El cliente está inactivo.",
+    "insufficient_cash": "No hay suficiente efectivo en la caja.",
+    "insufficient_payment": "Los pagos no cubren el total.",
+    "merged": "El cliente fue fusionado.",
+    "must_match_amount": "Los reintegros deben sumar el importe de la devolución.",
+    "no_open_shift": "No hay una caja abierta para cobrar en efectivo.",
+    "not_confirmed": "La venta no está confirmada.",
+    "not_customer_list": "Elegí una lista con alcance por cliente.",
+    "not_expected": "No corresponde en esta operación.",
+    "not_for_sales": "El depósito no está habilitado para ventas.",
+    "open_orders": "Tiene pedidos abiertos.",
+    "other_branch": "Pertenece a otra sucursal.",
+    "overpaid": "Los pagos superan el total.",
+    "paid": "Ya tiene pagos.",
+    "price_changed": "Los precios cambiaron: revisá el total.",
+    "same": "Elegí otro.",
+    "shift_open": "Ya hay un turno abierto en esta caja.",
+    "tendered_short": "Lo entregado no alcanza.",
+    "missing_currency": "Contá todas las monedas del turno.",
+    "credit_disabled": "El cliente no tiene crédito: se necesita autorización.",
+    "credit_overdue": "El cliente tiene deuda vencida: se necesita autorización.",
+    "credit_limit": "Supera el límite de crédito: se necesita autorización.",
+    "not_in_shift": "Esa moneda no está en el turno.",
+    "exceeds_declared": "No podés retirar más de lo contado.",
+    "same_register": "Elegí otra caja.",
+    "transfers_in_transit": "Tiene entregas en tránsito por recibir.",
+    "shift_closed": "El turno ya está cerrado.",
+    "not_closed": "El turno todavía está abierto.",
+    "unchanged": "Es el mismo valor que ya tenía.",
+    "below_withdrawn": "No puede ser menor que lo retirado al cerrar.",
+    "exceeds_available": "Supera lo disponible.",
+    "already_settled": "Ya está en otra liquidación.",
+    "has_credits": "Tiene acreditaciones registradas.",
+    "not_recorded": "Ya está anulado.",
+    "already_reversed": "Ya fue revertido.",
+    "reverse_from_source": "Se revierte anulando la operación que lo originó.",
+    "has_balance": "La cuenta tiene saldo. Transferilo o ajustalo antes de desactivarla.",
+    "same_account": "Elegí otra cuenta.",
+    "exceeds_amount": "Supera el importe del pago.",
+    "exceeds_outstanding": "Supera el saldo de la obligación.",
+    "direction_mismatch": "La obligación es de otro sentido (a pagar o a favor).",
+    "counterparty_mismatch": "La obligación es de otra contraparte.",
+    "unbalanced": "Lo que se compensa de cada lado tiene que ser igual.",
+    "cancel_from_source": "Se cancela desde la operación que la originó.",
+    "already_matched": "La línea ya está conciliada.",
+    "already_reconciled": "El movimiento ya está conciliado.",
+    "other_account": "El movimiento es de otra cuenta.",
+    "amount_mismatch": "El importe no coincide con el de la línea.",
+    "in_statement": "Está conciliado con una línea de extracto: desvinculalo desde la conciliación.",
+    "not_matched": "La línea no está conciliada.",
+    "unavailable": "No está disponible en este momento.",
+    "plan_limit_reached": "Se alcanzó el límite del plan.",
+    "too_many_files": "Este registro ya tiene el máximo de adjuntos.",
+    "admin_role_not_allowed": "Las integraciones no pueden tener el rol de administración.",
+    "out_of_scope": "Algunos eventos requieren alcances que la integración no tiene.",
+    "https_required": "La dirección tiene que usar https.",
+    "private_address": "La dirección apunta a una red privada.",
+    "credentials_in_url": "La dirección no puede incluir usuario ni contraseña.",
+    "client_revoked": "La integración está revocada.",
+    "webhook_inactive": "El webhook no está activo.",
+    "job_expired": "El evento ya no se puede reintentar."
   },
   "scopes": {
     "none": "Ninguno",
@@ -461,6 +597,13 @@
         "branches": {
           "manage": "Gestionar sucursales y depósitos"
         }
+      },
+      "finance": {
+        "pay": "Registrar pagos, cobros y transferencias",
+        "accounts": {
+          "manage": "Gestionar cuentas bancarias y billeteras"
+        },
+        "reconcile": "Conciliar extractos bancarios"
       }
     }
   },
@@ -471,7 +614,8 @@
       "personal": "Personal",
       "general": "Comercio",
       "access": "Usuarios y permisos",
-      "control": "Control"
+      "control": "Control",
+      "operation": "Configuración comercial"
     },
     "me": "Preferencias",
     "organization": "Organización",
@@ -550,7 +694,92 @@
       "empty": "Todavía no hay registros de auditoría",
       "emptyFiltered": "Ningún registro coincide con los filtros"
     },
-    "branches": "Sucursales y depósitos"
+    "branches": "Sucursales y depósitos",
+    "integrations": "Integraciones",
+    "salesSettings": "Ventas",
+    "fiscal": "Facturación (ARCA)",
+    "priceLists": "Listas de precios",
+    "promotions": "Promociones",
+    "inventorySettings": "Inventario",
+    "purchasingSettings": "Compras",
+    "cashSettings": "Cajas",
+    "paymentProviders": "Medios y proveedores de pago",
+    "financeSettings": "Finanzas",
+    "financeAccounts": "Cuentas financieras",
+    "integrationsPage": {
+      "title": "Integraciones",
+      "description": "Servicios conectados a Commerce. Las credenciales nunca se muestran: sólo si están cargadas.",
+      "configure": "Configurar",
+      "loaded": "Cargado",
+      "missing": "Falta",
+      "plannedHint": "Disponible cuando se conecte el ecosistema Veltrix.",
+      "status": {
+        "active": "Activa",
+        "simulated": "Simulada",
+        "not_configured": "Sin configurar",
+        "planned": "Próximamente"
+      },
+      "values": {
+        "veltrix": "Veltrix One",
+        "simulated": "Simulado",
+        "homologation": "Homologación",
+        "production": "Producción",
+        "dev": "Desarrollo"
+      },
+      "detail": {
+        "adapter": "Adaptador",
+        "issuer": "Proveedor de identidad",
+        "environment": "Entorno",
+        "cuit": "CUIT",
+        "certificate": "Certificado",
+        "certificateExpiresOn": "Vence el certificado",
+        "providers": "Proveedores activos",
+        "integrations": "Integraciones",
+        "host": "Servidor",
+        "bucket": "Contenedor",
+        "clients": "Clientes registrados",
+        "webhooks": "Webhooks",
+        "lastUsedAt": "Último uso"
+      },
+      "items": {
+        "platform": {
+          "name": "Plataforma Veltrix One",
+          "description": "Identidad, organizaciones, usuarios y habilitaciones."
+        },
+        "arca": {
+          "name": "ARCA (facturación electrónica)",
+          "description": "Autorización de comprobantes fiscales."
+        },
+        "payment_providers": {
+          "name": "Proveedores de pago",
+          "description": "Tarjetas, QR, billeteras y sus liquidaciones."
+        },
+        "mail": {
+          "name": "Correo",
+          "description": "Envío de comprobantes y notificaciones por email."
+        },
+        "storage": {
+          "name": "Almacenamiento de archivos",
+          "description": "Imágenes, adjuntos y exportaciones."
+        },
+        "crm": {
+          "name": "Veltrix One · CRM",
+          "description": "Clientes y oportunidades compartidos."
+        },
+        "projects": {
+          "name": "Veltrix One · Projects",
+          "description": "Tareas y proyectos vinculados."
+        },
+        "desk": {
+          "name": "Veltrix One · Desk",
+          "description": "Atención y reclamos de clientes."
+        },
+        "flow": {
+          "name": "Veltrix One · Flow",
+          "description": "Automatizaciones entre productos."
+        }
+      }
+    }
   },
   "organization": {
     "description": "Valores por defecto para todo Commerce.",
@@ -754,8 +983,101 @@
       "purchase_return_posted": "Registró una devolución a proveedor",
       "purchase_return_settled": "Resolvió una devolución a proveedor",
       "purchasing_settings_updated": "Cambió la configuración de compras",
-      "finance_obligation_created": "Se generó una obligación",
-      "finance_obligation_cancelled": "Se canceló una obligación"
+      "finance_obligation_created": "Registró una obligación",
+      "finance_obligation_cancelled": "Canceló una obligación",
+      "customer_created": "creó un cliente",
+      "customer_updated": "modificó un cliente",
+      "customer_merged": "fusionó clientes",
+      "customer_group_changed": "modificó un grupo de clientes",
+      "customer_account_payment_recorded": "registró un cobro de cuenta corriente",
+      "customer_account_adjusted": "ajustó una cuenta corriente",
+      "cash_register_changed": "modificó una caja",
+      "cash_shift_opened": "abrió un turno de caja",
+      "cash_shift_closed": "cerró un turno de caja",
+      "payment_recorded": "registró un pago",
+      "payment_confirmed": "confirmó un pago",
+      "payment_rejected": "rechazó un pago",
+      "sale_draft_saved": "guardó un pedido o carrito",
+      "sale_confirmed": "confirmó una venta",
+      "sale_cancelled": "anuló una venta",
+      "sale_delivered": "registró una entrega",
+      "sale_paid": "registró un cobro",
+      "sale_returned": "registró una devolución",
+      "sale_exception_used": "usó una excepción en una venta",
+      "sales_settings_updated": "modificó la configuración de ventas",
+      "fiscal_settings_updated": "modificó la facturación electrónica",
+      "fiscal_document_authorized": "obtuvo el CAE de un comprobante",
+      "fiscal_document_rejected": "registró un comprobante rechazado",
+      "cash_register_created": "Creó una caja",
+      "cash_register_updated": "Editó una caja",
+      "cash_movement_income": "Registró un ingreso de efectivo",
+      "cash_movement_withdrawal": "Registró un retiro de efectivo",
+      "cash_movement_expense": "Pagó un gasto con efectivo",
+      "cash_movement_deposit": "Registró un depósito bancario",
+      "cash_transfer_sent": "Entregó efectivo a otra caja",
+      "cash_transfer_received": "Recibió una entrega de efectivo",
+      "cash_transfer_cancelled": "Anuló una entrega de efectivo",
+      "cash_audit_recorded": "Hizo un arqueo",
+      "cash_audit_approved": "Aprobó la diferencia de un arqueo",
+      "cash_audit_rejected": "Rechazó la diferencia de un arqueo",
+      "cash_shift_difference_approved": "Aprobó la diferencia de un cierre",
+      "cash_shift_difference_rejected": "Rechazó la diferencia de un cierre",
+      "cash_shift_closure_corrected": "Corrigió un cierre de caja",
+      "cash_settings_updated": "Editó la configuración de caja",
+      "finance_expense_recorded": "Registró un gasto",
+      "finance_expense_cancelled": "Anuló un gasto",
+      "finance_expense_category_created": "Creó una categoría de gasto",
+      "finance_expense_category_updated": "Editó una categoría de gasto",
+      "payment_provider_created": "Creó un proveedor de pago",
+      "payment_provider_updated": "Editó un proveedor de pago",
+      "payment_condition_created": "Agregó una condición de pago",
+      "payment_condition_updated": "Editó una condición de pago",
+      "payment_refunded": "Reembolsó un pago",
+      "payment_chargeback_opened": "Registró un contracargo",
+      "payment_chargeback_resolved": "Resolvió un contracargo",
+      "payment_settlement_recorded": "Registró una liquidación",
+      "payment_settlement_credited": "Registró una acreditación",
+      "payment_settlement_difference_resolved": "Resolvió la diferencia de una liquidación",
+      "payment_settlement_cancelled": "Anuló una liquidación",
+      "finance_account_created": "Creó una cuenta financiera",
+      "finance_account_updated": "Editó una cuenta financiera",
+      "finance_movement_income": "Registró un ingreso extraordinario",
+      "finance_movement_bank_fee": "Registró un gasto bancario",
+      "finance_movement_adjustment": "Registró un ajuste de cuenta",
+      "finance_movement_reversed": "Revirtió un movimiento",
+      "finance_movement_reconciled": "Marcó un movimiento como conciliado",
+      "finance_movement_unreconciled": "Desmarcó la conciliación de un movimiento",
+      "finance_transfer_recorded": "Transfirió entre cuentas",
+      "finance_payment_recorded": "Registró un pago o cobro",
+      "finance_payment_applied": "Imputó un anticipo",
+      "finance_payment_compensated": "Compensó saldos con un proveedor",
+      "finance_payment_cancelled": "Anuló un pago o cobro",
+      "finance_statement_imported": "Importó un extracto bancario",
+      "finance_statement_line_matched": "Concilió una línea del extracto",
+      "finance_statement_line_unmatched": "Desvinculó una línea del extracto",
+      "finance_statement_line_ignored": "Ignoró una línea del extracto",
+      "finance_statement_line_restored": "Restauró una línea del extracto",
+      "finance_settings_updated": "Cambió la configuración de Finanzas",
+      "member_dashboard_updated": "Personalizó su tablero",
+      "report_exported": "Exportó un reporte",
+      "file_uploaded": "Adjuntó un archivo",
+      "file_deleted": "Quitó un adjunto",
+      "file_infected": "Archivo bloqueado por el antivirus",
+      "integration_client_created": "Registró una integración",
+      "integration_client_updated": "Modificó una integración",
+      "integration_client_revoked": "Revocó una integración",
+      "webhook_created": "Creó un webhook",
+      "webhook_updated": "Modificó un webhook",
+      "webhook_deleted": "Eliminó un webhook",
+      "webhook_secret_rotated": "Renovó el secreto de un webhook",
+      "webhook_disabled": "Webhook desactivado por fallas",
+      "webhook_redelivered": "Reenvió una entrega de webhook",
+      "webhook_replayed": "Reenvió eventos a un webhook",
+      "event_retried": "Reintentó un evento",
+      "platform_event_retried": "Reintentó un evento de la plataforma",
+      "sale_draft_received": "Recibió un pedido desde otra app",
+      "external_link_created": "Vinculó con otra app",
+      "integration_client_reactivated": "Reactivó una integración"
     }
   },
   "context": {
@@ -768,8 +1090,71 @@
   },
   "pos": {
     "exit": "Volver al panel",
-    "emptyTitle": "El punto de venta se habilita en la etapa de ventas",
-    "emptyBody": "Acá vas a vender con lector de códigos, teclado o pantalla táctil."
+    "scan": "Escaneá o escribí un código (F2)",
+    "search": "Buscá un producto",
+    "notFound": "No encontramos el código {code}",
+    "noWarehouse": "Esta sucursal no tiene un depósito habilitado para ventas.",
+    "emptyCart": "El carrito está vacío",
+    "emptyCartBody": "Escaneá un código o buscá un producto para empezar.",
+    "lineDiscount": "{percent} % desc.",
+    "warnings": {
+      "no_price": "Sin precio",
+      "no_stock": "Sin stock suficiente",
+      "inactive": "Inactivo",
+      "not_sellable": "No se vende"
+    },
+    "less": "Restar uno",
+    "more": "Sumar uno",
+    "quantity": "Cantidad",
+    "customer": "Cliente",
+    "finalConsumer": "Consumidor final",
+    "newCustomer": "Nuevo cliente",
+    "customerDiscount": "{percent} % de descuento",
+    "creditAvailable": "Crédito disponible {amount}",
+    "creditNoLimit": "Crédito sin límite",
+    "overdue": "Vencido {amount}",
+    "recovered": "Recuperaste “{label}”",
+    "cart": "Carrito",
+    "discountException": "El descuento supera el máximo ({max} %): necesita autorización.",
+    "priceException": "Hay precios modificados: necesitan autorización.",
+    "quoteError": "No pudimos calcular el total. Revisá el carrito.",
+    "noTotals": "Agregá productos para ver el total.",
+    "charge": "Cobrar",
+    "suspend": "Suspender",
+    "recover": "Recuperar",
+    "discount": "Descuento",
+    "clear": "Vaciar",
+    "shiftOpen": "Caja abierta",
+    "noShift": "No hay una caja abierta en esta sucursal.",
+    "openShift": "Abrir caja",
+    "priceChanged": "Los precios cambiaron. Revisá el total y volvé a cobrar.",
+    "suspended": "Carrito suspendido",
+    "discountPercent": "Descuento %",
+    "priceOverride": "Precio unitario",
+    "priceOverrideHint": "Vacío: el de la lista.",
+    "globalDiscount": "Descuento general",
+    "maxDiscount": "Máximo sin autorización: {max} %",
+    "heldTitle": "Carritos suspendidos",
+    "heldEmpty": "No hay carritos suspendidos",
+    "discard": "Descartar",
+    "discardReason": "Descartado en el punto de venta",
+    "done": "Venta {number} confirmada",
+    "print": "Imprimir ticket",
+    "nextSale": "Nueva venta",
+    "total": "Total",
+    "balanceDue": "Saldo pendiente",
+    "toAccount": "A cuenta corriente",
+    "pendingTransfer": "Hay transferencias informadas: se acreditan cuando se verifiquen.",
+    "fiscalPending": "Comprobante pendiente de autorización (se reintenta solo).",
+    "caeDue": "vence {date}",
+    "notValid": "Comprobante de prueba: sin validez fiscal",
+    "notFiscal": "Documento no válido como factura",
+    "thanks": "¡Gracias por tu compra!",
+    "deliveryPending": {
+      "immediate": "",
+      "pickup": "Queda pendiente el retiro.",
+      "delivery": "Queda pendiente el envío."
+    }
   },
   "branches": {
     "title": "Sucursales y depósitos",
@@ -865,7 +1250,8 @@
     "scopes": {
       "general": "General",
       "branch": "Por sucursal",
-      "channel": "Por canal"
+      "channel": "Por canal",
+      "customer": "Por cliente"
     },
     "priceSource": {
       "presentation": "Precio propio",
@@ -1346,7 +1732,8 @@
       "transfer_in": "Entrada por transferencia",
       "return_in": "Devolución de cliente",
       "reversal": "Reversión",
-      "return_out": "Devolución a proveedor"
+      "return_out": "Devolución a proveedor",
+      "sale": "Venta"
     },
     "kindHints": {
       "receipt": "Entrada de mercadería: carga inicial, hallazgos o correcciones.",
@@ -1951,19 +2338,38 @@
   "finance": {
     "obligations": {
       "title": "Obligaciones",
-      "description": "Lo que les debés a tus proveedores y lo que tienen a favor tuyo. Las originan los comprobantes de Compras; los pagos llegan en una próxima etapa.",
+      "description": "Lo que les debés a proveedores y terceros, y lo que tienen a favor tuyo. Nacen de Compras, de Gastos o se cargan a mano.",
       "empty": "No hay obligaciones",
-      "emptyBody": "Aparecen al registrar comprobantes de proveedores."
+      "emptyBody": "Aparecen al registrar comprobantes de proveedores.",
+      "new": "Nueva obligación",
+      "newHint": "Una deuda o un saldo a favor que no viene de un comprobante de compra (alquiler, impuestos, un préstamo).",
+      "created": "Obligación {number} registrada",
+      "search": "Buscar por número, descripción o contraparte",
+      "cancel": "Cancelar",
+      "cancelled": "Obligación {number} cancelada",
+      "cancelTitle": "Cancelar la obligación {number}",
+      "cancelledReason": "Cancelada: {reason}",
+      "allocations": "Pagos imputados",
+      "noAllocations": "Todavía no tiene pagos imputados.",
+      "pay": "Pagar",
+      "collect": "Cobrar"
     },
     "fields": {
       "number": "Número",
-      "counterparty": "Proveedor",
+      "counterparty": "Contraparte",
       "issuedOn": "Emisión",
       "dueOn": "Vencimiento",
       "amount": "Importe",
       "outstanding": "Saldo",
       "status": "Estado",
-      "direction": "Sentido"
+      "direction": "Sentido",
+      "counterpartyName": "Otra contraparte",
+      "supplier": "Proveedor",
+      "currency": "Moneda",
+      "description": "Descripción",
+      "paid": "Pagado",
+      "source": "Origen",
+      "reason": "Motivo"
     },
     "status": {
       "open": "Pendiente",
@@ -1986,8 +2392,1977 @@
     "summary": {
       "payable": "A pagar · {currency}",
       "overdue": "{amount} vencido",
-      "dueSoon": "{amount} vence en 7 días",
+      "dueSoon": "{amount} vence pronto",
       "receivable": "A favor: {amount}"
+    },
+    "tabs": {
+      "label": "Secciones de finanzas",
+      "obligations": "Obligaciones",
+      "expenses": "Gastos",
+      "overview": "Resumen",
+      "payments": "Pagos y cobros",
+      "incomes": "Ingresos",
+      "accounts": "Cuentas",
+      "reconciliation": "Conciliación"
+    },
+    "expenses": {
+      "title": "Gastos",
+      "description": "Gastos del negocio: los pagados con efectivo nacen en Caja; el resto se registra acá, pagados desde una cuenta o a pagar más adelante.",
+      "empty": "No hay gastos",
+      "emptyBody": "Aparecen al pagar un gasto con el efectivo de una caja.",
+      "noCategory": "Sin categoría",
+      "fromShift": "Turno {number}",
+      "cancel": "Anular",
+      "cancelled": "Gasto {number} anulado",
+      "cancelTitle": "Anular el gasto {number} ({amount})",
+      "cancelCashHint": "El efectivo vuelve al turno de caja donde se pagó. Sólo se puede si el turno sigue abierto.",
+      "cancelHint": "El gasto queda anulado.",
+      "categories": "Categorías",
+      "categoriesHint": "Agrupan los gastos para analizarlos. Las inactivas no se ofrecen al registrar.",
+      "addCategory": "Agregar",
+      "allStatuses": "Todos",
+      "allCategories": "Todas las categorías",
+      "status": {
+        "recorded": "Registrado",
+        "cancelled": "Anulado"
+      },
+      "fields": {
+        "number": "Número",
+        "description": "Descripción",
+        "source": "Origen",
+        "amount": "Importe",
+        "status": "Estado",
+        "category": "Categoría",
+        "from": "Desde",
+        "to": "Hasta",
+        "reason": "Motivo",
+        "newCategory": "Nueva categoría",
+        "payment": "Forma de pago",
+        "receipt": "Comprobante",
+        "currency": "Moneda",
+        "issuedOn": "Fecha",
+        "account": "Cuenta",
+        "dueOn": "Vencimiento"
+      },
+      "new": "Nuevo gasto",
+      "newHint": "Registrá un gasto pagado desde una cuenta o que vas a pagar más adelante. Los pagados con efectivo se cargan desde Caja.",
+      "created": "Gasto {number} registrado",
+      "allPayments": "Todas las formas de pago",
+      "payment": {
+        "cash": "Efectivo",
+        "account": "Desde una cuenta",
+        "later": "A pagar"
+      },
+      "paymentHints": {
+        "account": "Sale ahora de la cuenta elegida.",
+        "later": "Queda como obligación a pagar con su vencimiento."
+      },
+      "cancelHints": {
+        "cash": "El efectivo vuelve al turno de caja donde se pagó. Sólo se puede si el turno sigue abierto.",
+        "account": "Se revierte el movimiento de la cuenta.",
+        "later": "Se cancela la obligación. No se puede si ya tiene pagos imputados."
+      },
+      "dueHint": "Si lo dejás vacío, vence hoy."
+    },
+    "saved": "Cambios guardados",
+    "reasonMin": "Al menos {min} caracteres.",
+    "counterpartyHint": "Para alquileres, impuestos o servicios sin proveedor cargado.",
+    "sources": {
+      "purchase_invoice": "Comprobante de compra",
+      "finance_expense": "Gasto",
+      "manual": "Carga manual",
+      "other": "Otro"
+    },
+    "categories": {
+      "title": {
+        "expense": "Categorías de gasto",
+        "income": "Categorías de ingreso"
+      },
+      "hint": "Agrupan los registros para analizarlos. Las inactivas no se ofrecen al cargar.",
+      "new": "Nueva categoría",
+      "add": "Agregar"
+    },
+    "overview": {
+      "title": "Resumen financiero",
+      "description": "Dinero disponible, lo que entra y lo que sale en las próximas semanas, y lo que necesita atención.",
+      "settings": "Configuración",
+      "alerts": "Alertas",
+      "noAlerts": "Nada que atender por ahora.",
+      "alertTypes": {
+        "payable_overdue": "Obligaciones vencidas",
+        "payable_due_soon": "Vencen en los próximos {days} días",
+        "receivable_overdue": "Saldos a favor vencidos",
+        "settlement_late": "Liquidaciones atrasadas",
+        "account_negative": "Cuentas en negativo",
+        "statement_unmatched": "Líneas de extracto sin conciliar"
+      },
+      "flowTitle": "Flujo de fondos",
+      "horizon": "Horizonte",
+      "days": "{days} días",
+      "currencyTitle": "En {currency}",
+      "available": {
+        "accounts": "En cuentas",
+        "cash": "En cajas",
+        "total": "Disponible"
+      },
+      "cols": {
+        "period": "Período",
+        "settlements": "Por acreditar",
+        "receivables": "A cobrar",
+        "customers": "Clientes",
+        "payables": "A pagar",
+        "net": "Neto",
+        "projected": "Disponible proyectado"
+      },
+      "overdue": "Vencido",
+      "range": "{from} al {to}",
+      "flowHint": "Proyección según vencimientos y plazos de acreditación registrados. Lo vencido se suma al primer período.",
+      "empty": "Todavía no hay datos",
+      "emptyBody": "Creá una cuenta o registrá movimientos para ver el flujo de fondos.",
+      "dueSoonDays": "Avisar vencimientos con anticipación de (días)",
+      "dueSoonHint": "Entre 0 y 90. Se usa en el resumen y en los avisos de vencimiento."
+    },
+    "payments": {
+      "title": "Pagos y cobros",
+      "description": "Pagos a proveedores y terceros, y cobros de saldos a favor. Se imputan a una o más obligaciones; lo que sobra queda como anticipo.",
+      "newPayment": "Registrar pago",
+      "newCollection": "Registrar cobro",
+      "compensate": "Compensar",
+      "advance": "Anticipo {amount}",
+      "allDirections": "Pagos y cobros",
+      "allStatuses": "Todos los estados",
+      "onlyAdvances": "Sólo con anticipo",
+      "empty": "No hay pagos",
+      "emptyBody": "Registrá un pago o un cobro, o pagá una obligación desde su detalle.",
+      "payTitle": "Registrar pago",
+      "collectTitle": "Registrar cobro",
+      "payHint": "Elegí de dónde sale el dinero y a qué obligaciones se imputa.",
+      "pay": "Pagar",
+      "collect": "Cobrar",
+      "saved": "Pago {number} registrado",
+      "cashHint": "Sale del efectivo de la caja: tiene que tener un turno abierto.",
+      "allocationsTitle": "Imputar a",
+      "allocationSummary": "Imputado {allocated} · queda como anticipo {advance}",
+      "cancel": "Anular",
+      "cancelled": "Pago {number} anulado",
+      "cancelTitle": "Anular el pago {number}",
+      "cancelHint": "Se revierte el movimiento de la cuenta y las obligaciones vuelven a quedar pendientes.",
+      "cancelCashHint": "El efectivo vuelve a la caja (el turno tiene que seguir abierto) y las obligaciones vuelven a quedar pendientes.",
+      "cancelledReason": "Anulado: {reason}",
+      "noAllocations": "Sin imputaciones.",
+      "apply": "Imputar anticipo",
+      "applied": "Anticipo imputado",
+      "applyTitle": "Imputar el anticipo de {number}",
+      "applyHint": "Quedan {amount} sin imputar.",
+      "compensateTitle": "Compensar saldos",
+      "compensateHint": "Aplicá notas de crédito o saldos a favor de un proveedor contra lo que le debés, sin mover dinero.",
+      "debts": "Lo que le debés",
+      "credits": "Lo que tiene a favor tuyo",
+      "compensateSummary": "Deudas {debts} · A favor {credits}",
+      "pickParty": "Elegí la contraparte y la moneda para ver sus obligaciones pendientes.",
+      "noOpen": "No tiene obligaciones pendientes en esa moneda.",
+      "outstandingLine": "Saldo {amount} · vence {due}",
+      "direction": {
+        "payable": "Pago",
+        "receivable": "Cobro"
+      },
+      "methods": {
+        "account": "Cuenta",
+        "cash": "Efectivo",
+        "compensation": "Compensación"
+      },
+      "status": {
+        "recorded": "Registrado",
+        "cancelled": "Anulado"
+      },
+      "fields": {
+        "number": "Número",
+        "direction": "Tipo",
+        "method": "Medio",
+        "counterparty": "Contraparte",
+        "account": "Cuenta",
+        "register": "Caja",
+        "currency": "Moneda",
+        "amount": "Importe",
+        "applied": "Imputado",
+        "unapplied": "Anticipo",
+        "occurredOn": "Fecha",
+        "reference": "Referencia",
+        "note": "Nota",
+        "status": "Estado"
+      }
+    },
+    "incomes": {
+      "title": "Ingresos extraordinarios",
+      "description": "Dinero que entra a una cuenta sin venta ni cobro de por medio: intereses, reintegros, aportes.",
+      "new": "Nuevo ingreso",
+      "categories": "Categorías"
+    },
+    "accounts": {
+      "title": "Cuentas",
+      "description": "Cuentas bancarias, billeteras virtuales y otras cuentas de fondos. El saldo surge de sus movimientos.",
+      "new": "Nueva cuenta",
+      "newHint": "El saldo inicial queda registrado como el primer movimiento de la cuenta.",
+      "edit": "Editar cuenta",
+      "editTitle": "Editar {name}",
+      "transfer": "Transferir",
+      "transferTitle": "Transferir entre cuentas",
+      "transferHint": "Genera dos movimientos relacionados: no cuenta como ingreso ni como gasto.",
+      "transferred": "Transferencia registrada",
+      "movement": "Registrar movimiento",
+      "movementsOf": "Movimientos de {name}",
+      "pick": "Elegí una cuenta",
+      "inactive": "Inactiva",
+      "empty": "Todavía no hay cuentas",
+      "emptyBody": "Creá tu cuenta bancaria o billetera para registrar pagos, acreditaciones y conciliar extractos.",
+      "reconciledLine": "Conciliado {amount} · {count, plural, =0 {todo conciliado} one {# movimiento sin conciliar} other {# movimientos sin conciliar}}",
+      "identifierHint": "CBU, CVU, alias o número de cuenta.",
+      "openingHint": "Puede ser negativo (descubierto).",
+      "activeHint": "Una cuenta con saldo no se puede desactivar.",
+      "exchangeHint": "Lo que entra en la cuenta destino, según el tipo de cambio de la operación.",
+      "kinds": {
+        "bank": "Banco",
+        "wallet": "Billetera virtual",
+        "other": "Otra"
+      },
+      "fields": {
+        "name": "Nombre",
+        "kind": "Tipo",
+        "bankName": "Banco o entidad",
+        "identifier": "Identificación",
+        "currency": "Moneda",
+        "opening": "Saldo inicial",
+        "openingOn": "Al día",
+        "active": "Activa",
+        "from": "Desde la cuenta",
+        "to": "Hacia la cuenta",
+        "amount": "Importe",
+        "amountIn": "Importe en {currency}",
+        "date": "Fecha",
+        "reference": "Referencia"
+      }
+    },
+    "movements": {
+      "title": "Movimientos",
+      "empty": "No hay movimientos",
+      "emptyBody": "Aparecen al registrar pagos, cobros, acreditaciones, depósitos o movimientos manuales.",
+      "allKinds": "Todos los tipos",
+      "allReconciled": "Conciliados y pendientes",
+      "pending": "Sin conciliar",
+      "reconciled": "Conciliado",
+      "reconcile": "Marcar como conciliado",
+      "unreconcile": "Desmarcar conciliación",
+      "reverse": "Revertir",
+      "reversed": "Movimiento revertido",
+      "reverseTitle": "Revertir el movimiento {number}",
+      "reverseHint": "Se registra un movimiento inverso. El original no se modifica.",
+      "reverseTransferHint": "Se revierten los dos movimientos de la transferencia.",
+      "reverseFromSource": "Para revertirlo, anulá la operación que lo originó.",
+      "reversedBy": "Revertido por {number}",
+      "saved": "Movimiento registrado",
+      "newTitle": "Registrar movimiento",
+      "fromLineTitle": "Registrar movimiento desde el extracto",
+      "fromStatement": "La cuenta del extracto",
+      "noCategory": "Sin categoría",
+      "in": "Entra",
+      "out": "Sale",
+      "kinds": {
+        "opening": "Saldo inicial",
+        "income": "Ingreso",
+        "expense": "Gasto",
+        "obligation_payment": "Pago",
+        "collection": "Cobro",
+        "transfer_out": "Transferencia enviada",
+        "transfer_in": "Transferencia recibida",
+        "settlement_credit": "Acreditación",
+        "cash_deposit": "Depósito de efectivo",
+        "bank_fee": "Gasto bancario",
+        "adjustment": "Ajuste",
+        "reversal": "Reversión"
+      },
+      "kindHints": {
+        "income": "Dinero que entra sin venta ni cobro de por medio: intereses, reintegros, aportes.",
+        "bank_fee": "Comisiones, mantenimiento o impuestos bancarios que debita la entidad.",
+        "adjustment": "Corrige una diferencia del saldo. Indicá el motivo en la descripción."
+      },
+      "sources": {
+        "finance_expense": "Gasto",
+        "finance_payment": "Pago o cobro",
+        "payment_settlement_credit": "Acreditación de liquidación",
+        "cash_movement": "Depósito desde caja",
+        "finance_statement_line": "Línea de extracto",
+        "other": "Otro"
+      },
+      "fields": {
+        "date": "Fecha",
+        "description": "Descripción",
+        "kind": "Tipo",
+        "amount": "Importe",
+        "reconciled": "Conciliación",
+        "account": "Cuenta",
+        "category": "Categoría",
+        "counterparty": "Contraparte",
+        "reference": "Referencia",
+        "direction": "Sentido",
+        "from": "Desde",
+        "to": "Hasta",
+        "source": "Origen",
+        "pair": "Contrapartida",
+        "reversalOf": "Revierte a",
+        "reversedBy": "Revertido por",
+        "statement": "Extracto",
+        "createdBy": "Registró"
+      }
+    },
+    "reconciliation": {
+      "title": "Conciliación bancaria",
+      "description": "Importá el extracto de la cuenta y cruzalo con los movimientos registrados.",
+      "import": "Importar extracto",
+      "importTitle": "Importar extracto bancario",
+      "importHint": "CSV con fecha, descripción, referencia e importe con signo, o con débito y crédito en columnas separadas. Las líneas se concilian solas cuando coincide el importe y la fecha está a menos de 7 días.",
+      "importSave": "{count, plural, =0 {Importar} one {Importar # línea} other {Importar # líneas}}",
+      "imported": "Extracto {number} importado",
+      "importedBody": "{matched} conciliadas solas · {unmatched} para revisar",
+      "parsed": "{count, plural, one {# línea leída} other {# líneas leídas}}{errors, plural, =0 {} one { · # con errores, se omite} other { · # con errores, se omiten}}",
+      "fileHint": "También podés pegar el contenido abajo.",
+      "closingHint": "Opcional. Se compara con el saldo conciliado de la cuenta.",
+      "allAccounts": "Todas las cuentas",
+      "empty": "No hay extractos",
+      "emptyBody": "Importá el extracto de una cuenta para conciliarlo.",
+      "range": "{from} al {to}",
+      "balanced": "Coincide con lo conciliado",
+      "difference": "Diferencia {amount}",
+      "noLines": "No hay líneas con ese estado.",
+      "match": "Vincular",
+      "matchTitle": "Vincular con un movimiento",
+      "matchHint": "Movimientos sin conciliar por {amount}, cercanos al {date}.",
+      "noCandidates": "No hay movimientos sin conciliar con ese importe. Podés registrar uno desde la línea.",
+      "matched": "Línea conciliada",
+      "link": "Vincular",
+      "unmatch": "Desvincular",
+      "ignore": "Ignorar",
+      "restore": "Restaurar",
+      "createMovement": "Registrar movimiento",
+      "saved": "Cambios guardados",
+      "status": {
+        "unmatched": "Sin conciliar",
+        "matched": "Conciliada",
+        "ignored": "Ignorada"
+      },
+      "counts": {
+        "total": "Todas ({count})",
+        "matched": "{count} conciliadas",
+        "unmatched": "{count} sin conciliar",
+        "ignored": "{count} ignoradas"
+      },
+      "fields": {
+        "number": "Número",
+        "account": "Cuenta",
+        "period": "Período",
+        "progress": "Conciliación",
+        "closing": "Saldo de cierre",
+        "reference": "Referencia",
+        "file": "Archivo",
+        "csv": "Contenido del CSV"
+      }
+    }
+  },
+  "sales": {
+    "title": "Ventas",
+    "tabs": {
+      "label": "Secciones de ventas",
+      "sales": "Ventas",
+      "orders": "Pedidos",
+      "returns": "Cambios y devoluciones",
+      "fiscal": "Comprobantes",
+      "settings": "Configuración"
+    },
+    "sales": {
+      "title": "Ventas",
+      "description": "Ventas confirmadas y anuladas, con su estado de cobro, entrega y comprobante.",
+      "empty": "Todavía no hay ventas",
+      "emptyBody": "Las ventas del punto de venta y los pedidos confirmados aparecen acá."
+    },
+    "orders": {
+      "title": "Pedidos",
+      "description": "Pedidos sin confirmar. No descuentan stock; pueden reservarlo.",
+      "empty": "No hay pedidos abiertos",
+      "emptyBody": "Cargá un pedido para un cliente y confirmalo cuando lo cobres o lo entregues.",
+      "new": "Nuevo pedido",
+      "newHint": "Los precios se recalculan al confirmar.",
+      "create": "Crear pedido",
+      "created": "Pedido {number} creado",
+      "editTitle": "Editar pedido {number}",
+      "reserved": "El stock de este pedido está reservado."
+    },
+    "returns": {
+      "title": "Cambios y devoluciones",
+      "description": "Devoluciones de clientes y créditos de cambio. Nunca modifican la venta original.",
+      "empty": "No hay devoluciones",
+      "emptyBody": "Las devoluciones se registran desde el detalle de una venta.",
+      "sale": "Venta",
+      "refundMode": "Reintegro",
+      "all": "Todas",
+      "openExchange": "Cambios sin usar",
+      "usedIn": "Usado en {number}",
+      "unused": "Crédito sin usar",
+      "newTitle": "Devolución de {number}",
+      "newHint": "Elegí qué vuelve y cómo se reintegra. El stock vuelve con el estado que indiques.",
+      "confirm": "Registrar devolución · {amount}",
+      "created": "Devolución {number} registrada por {amount}",
+      "exchangeHint": "Aplicá el crédito al cobrar la nueva venta del cliente.",
+      "returnable": "Se pueden devolver {qty}",
+      "stockStatus": "Vuelve como",
+      "stockStatuses": {
+        "sellable": "Vendible",
+        "quarantine": "En cuarentena",
+        "damaged": "Dañado"
+      },
+      "creditNote": "La venta tiene factura autorizada: se emite una nota de crédito asociada.",
+      "modeHints": {
+        "payment": "Se devuelve el dinero por los medios que elijas (hasta lo cobrado).",
+        "account": "El importe queda a favor del cliente en su cuenta corriente.",
+        "exchange": "Queda un crédito para usar en una nueva venta (cambio).",
+        "none": "Se registra la devolución sin reintegro."
+      }
+    },
+    "settings": {
+      "title": "Configuración de ventas",
+      "description": "Descuentos, pedidos y facturación electrónica.",
+      "salesTitle": "Ventas y pedidos",
+      "maxDiscount": "Descuento máximo sin autorización (%)",
+      "maxDiscountHint": "Por encima de este valor se necesita el permiso para excederlo.",
+      "orderValidity": "Vigencia de los pedidos (días)",
+      "orderValidityHint": "Vacío: sin vencimiento.",
+      "reserveOrders": "Reservar stock al guardar pedidos"
+    },
+    "checkout": {
+      "title": "Cobrar {total}",
+      "deliveryMode": "Entrega",
+      "modes": {
+        "immediate": "En el momento",
+        "pickup": "Retira después",
+        "delivery": "Envío"
+      },
+      "address": "Dirección de envío",
+      "deliveryOn": "Fecha de entrega",
+      "pendingHint": "Con retiro o envío podés dejar saldo pendiente: se cobra al entregar.",
+      "noShift": "No hay una caja abierta en esta sucursal: sólo podés cobrar con medios que no sean efectivo.",
+      "toAccount": "A cuenta corriente",
+      "creditAvailable": "Crédito disponible: {amount}",
+      "creditNoLimit": "Crédito sin límite",
+      "creditDisabled": "El cliente no tiene crédito: requiere autorización",
+      "blocked": {
+        "disabled": "El cliente no tiene crédito habilitado: se necesita autorización.",
+        "overdue": "El cliente tiene deuda vencida: se necesita autorización.",
+        "limit": "Supera el límite de crédito: se necesita autorización."
+      },
+      "exchange": "Crédito de cambio",
+      "exchangeHint": "Aplicá una devolución con crédito sin usar.",
+      "noExchange": "Sin cambio",
+      "invoice": "Emitir comprobante electrónico (ARCA)",
+      "note": "Nota",
+      "total": "Total",
+      "paid": "Pagos",
+      "remaining": "Falta cubrir",
+      "overpaid": "Excedente",
+      "confirm": "Confirmar venta",
+      "confirmPending": "Confirmar con {amount} pendiente"
+    },
+    "fields": {
+      "number": "Número",
+      "customer": "Cliente",
+      "warehouse": "Depósito",
+      "status": "Estado",
+      "paymentStatus": "Cobro",
+      "deliveryStatus": "Entrega",
+      "quantity": "Cantidad",
+      "discount": "Desc. %",
+      "globalDiscount": "Descuento general %",
+      "note": "Nota",
+      "reason": "Motivo",
+      "amount": "Importe"
+    },
+    "status": {
+      "draft": "Borrador",
+      "order": "Pedido",
+      "confirmed": "Confirmada",
+      "cancelled": "Anulada"
+    },
+    "paymentStatus": {
+      "unpaid": "Sin cobrar",
+      "partial": "Cobro parcial",
+      "paid": "Cobrada"
+    },
+    "deliveryStatus": {
+      "pending": "Entrega pendiente",
+      "partial": "Entrega parcial",
+      "delivered": "Entregada"
+    },
+    "refundModes": {
+      "payment": "Reintegro de dinero",
+      "account": "A cuenta corriente",
+      "exchange": "Cambio",
+      "none": "Sin reintegro"
+    },
+    "returnReasons": {
+      "changed_mind": "Se arrepintió",
+      "defective": "Falla",
+      "wrong_item": "Artículo equivocado",
+      "other": "Otro"
+    },
+    "totals": {
+      "gross": "Subtotal",
+      "discount": "Descuentos",
+      "net": "Neto",
+      "tax": "IVA",
+      "total": "Total"
+    },
+    "warnings": {
+      "no_price": "Sin precio",
+      "no_stock": "Sin stock suficiente",
+      "inactive": "Inactivo",
+      "not_sellable": "No se vende"
+    },
+    "actions": {
+      "cancel": "Anular",
+      "edit": "Editar",
+      "return": "Devolver",
+      "deliver": "Entregar",
+      "pay": "Cobrar",
+      "checkout": "Confirmar y cobrar"
+    },
+    "search": "Buscar por número",
+    "allCustomers": "Todos los clientes",
+    "allPaymentStatuses": "Todos los cobros",
+    "allDeliveryStatuses": "Todas las entregas",
+    "allWarehouses": "Todos los depósitos",
+    "from": "Desde",
+    "to": "Hasta",
+    "finalConsumer": "Consumidor final",
+    "pickCustomer": "Buscá un cliente",
+    "createCustomer": "Crear el cliente “{name}”",
+    "addItem": "Agregá un producto",
+    "empty": "Sin ventas",
+    "held": "Carrito suspendido",
+    "available": "Disponible: {qty}",
+    "lot": "Lote {code}",
+    "priceOverridden": "Precio modificado",
+    "delivered": "Entregado",
+    "returned": "Devuelto",
+    "paid": "Cobrado",
+    "pendingVerification": "A verificar",
+    "toAccount": "A cuenta corriente",
+    "returnedAmount": "Devuelto",
+    "balanceDue": "Saldo pendiente",
+    "cae": "CAE {cae} · vence {date}",
+    "fiscalEnv": {
+      "simulated": "Simulado",
+      "homologation": "Homologación",
+      "production": "Producción"
+    },
+    "fiscalRetry": "Reintentar",
+    "fiscalRetried": "Se reintentó el comprobante",
+    "payments": "Pagos",
+    "deliveries": "Entregas",
+    "returnsTitle": "Devoluciones",
+    "units": "{count, plural, one {# unidad} other {# unidades}}",
+    "cancelledReason": "Anulada: {reason}",
+    "exchangeOf": "Cambio de la devolución {number}",
+    "payTitle": "Cobrar {number} · {amount}",
+    "paidDone": "Cobro registrado",
+    "deliverTitle": "Entregar {number}",
+    "deliverHint": "Indicá lo que se entrega ahora. Lo que quede sigue reservado.",
+    "deliveredDone": "Entrega registrada",
+    "pendingQty": "Pendiente: {qty}",
+    "serials": "Números de serie",
+    "serialsHint": "Separados por coma o espacio.",
+    "cancelTitle": "Anular {number}",
+    "cancelDraftBody": "El borrador se descarta y se libera la reserva.",
+    "cancelConfirmedBody": "Sólo se anula si no tiene entregas, pagos ni comprobante. Se revierte lo enviado a cuenta corriente.",
+    "cancelledDone": "Anulada",
+    "origins": {
+      "crm": "Desde CRM",
+      "projects": "Desde Projects",
+      "desk": "Desde Desk",
+      "flow": "Desde Flow",
+      "other": "Desde otra app"
+    }
+  },
+  "customers": {
+    "title": "Clientes",
+    "description": "Fichas comerciales, condiciones de crédito y cuenta corriente.",
+    "tabs": {
+      "label": "Secciones de clientes",
+      "list": "Clientes",
+      "groups": "Grupos",
+      "account": "Cuenta corriente",
+      "sales": "Compras",
+      "data": "Datos",
+      "files": "Adjuntos"
+    },
+    "new": "Nuevo cliente",
+    "create": "Crear cliente",
+    "created": "Cliente {name} creado",
+    "editTitle": "Editar {name}",
+    "search": "Buscar por nombre, documento, email o teléfono",
+    "empty": "No hay clientes",
+    "emptyBody": "Creá clientes desde acá o desde el punto de venta.",
+    "allGroups": "Todos los grupos",
+    "withDebt": "Con deuda",
+    "statusFilter": {
+      "active": "Activos",
+      "inactive": "Inactivos",
+      "all": "Todos"
+    },
+    "fields": {
+      "name": "Nombre",
+      "legalName": "Razón social",
+      "tradeName": "Nombre de fantasía",
+      "code": "Código",
+      "kind": "Tipo",
+      "docType": "Documento",
+      "docNumber": "Número",
+      "taxCondition": "Condición frente al IVA",
+      "email": "Email",
+      "phone": "Teléfono",
+      "address": "Dirección",
+      "city": "Localidad",
+      "notes": "Notas",
+      "group": "Grupo",
+      "status": "Estado",
+      "balance": "Saldo",
+      "priceList": "Lista de precios",
+      "discountPercent": "Descuento comercial %",
+      "creditEnabled": "Habilitar venta a crédito",
+      "creditLimit": "Límite de crédito",
+      "creditTermDays": "Plazo (días)",
+      "blockOnOverdue": "Bloquear con deuda vencida",
+      "createdAt": "Alta"
+    },
+    "kinds": {
+      "person": "Persona",
+      "company": "Empresa"
+    },
+    "docTypes": {
+      "cuit": "CUIT",
+      "cuil": "CUIL",
+      "dni": "DNI",
+      "passport": "Pasaporte",
+      "other": "Otro"
+    },
+    "taxCondition": {
+      "registered": "Responsable inscripto",
+      "monotax": "Monotributista",
+      "exempt": "Exento",
+      "final_consumer": "Consumidor final",
+      "not_responsible": "No responsable",
+      "uncategorized": "Sujeto no categorizado"
+    },
+    "noDoc": "Sin documento",
+    "noGroup": "Sin grupo",
+    "noPriceList": "La de la sucursal",
+    "conditions": "Condiciones comerciales y de crédito",
+    "priceListHint": "Sólo listas con alcance “Por cliente”.",
+    "discountHint": "Se aplica siempre, además de las promociones.",
+    "creditLimitHint": "Vacío: sin límite.",
+    "duplicates": {
+      "title": "Puede que este cliente ya exista.",
+      "body": "Revisá antes de crear uno nuevo:",
+      "reasons": {
+        "doc": "mismo documento",
+        "email": "mismo email",
+        "phone": "mismo teléfono",
+        "name": "nombre parecido"
+      }
+    },
+    "inactive": "Inactivo",
+    "merged": "Fusionado",
+    "mergedInto": "Este cliente se fusionó en",
+    "inactiveBody": "Cliente inactivo: no se le puede vender.",
+    "activate": "Activar",
+    "deactivate": "Desactivar",
+    "deactivateBody": "No vas a poder venderle hasta reactivarlo. Su historial se conserva.",
+    "noBalance": "Sin saldo",
+    "inFavor": "{amount} a favor",
+    "overdueAmount": "({amount} vencido)",
+    "days": "{count, plural, one {# día} other {# días}}",
+    "yes": "Sí",
+    "no": "No",
+    "summary": {
+      "balance": "Saldo",
+      "credit": "Crédito",
+      "available": "Disponible {amount}",
+      "noLimit": "Sin límite",
+      "noCredit": "Sin crédito",
+      "sales": "Compras",
+      "salesCount": "{count, plural, one {# compra} other {# compras}}",
+      "lastSale": "Última: {date}",
+      "orders": "Pedidos abiertos"
+    },
+    "account": {
+      "title": "Cuenta corriente",
+      "openOnly": "Sólo pendientes",
+      "collect": "Registrar cobro",
+      "adjust": "Ajuste",
+      "empty": "Sin movimientos",
+      "date": "Fecha",
+      "description": "Concepto",
+      "debit": "Debe",
+      "credit": "Haber",
+      "openAmount": "Pendiente",
+      "runningBalance": "Saldo",
+      "kinds": {
+        "charge": "Venta a crédito",
+        "payment": "Cobro",
+        "credit": "Crédito",
+        "adjustment": "Ajuste"
+      },
+      "dueOn": "vence {date}",
+      "overdue": "vencido",
+      "collectTitle": "Cobro de {name}",
+      "collectHint": "Se imputa a los cargos más antiguos. Lo que sobre queda a favor del cliente.",
+      "currency": "Moneda",
+      "registerHint": "Requerida para cobrar en efectivo.",
+      "debt": "Deuda: {amount}",
+      "note": "Nota",
+      "collectConfirm": "Cobrar {amount}",
+      "collected": "Cobro registrado por {amount}",
+      "pendingVerification": "Las transferencias se acreditan cuando se verifiquen.",
+      "unallocated": "Quedan {amount} a favor del cliente.",
+      "adjustTitle": "Ajuste de cuenta corriente",
+      "adjustHint": "Requiere autorización y queda auditado.",
+      "side": "Tipo",
+      "sides": {
+        "credit": "Baja la deuda",
+        "debit": "Aumenta la deuda"
+      },
+      "amount": "Importe",
+      "reason": "Motivo",
+      "adjusted": "Ajuste registrado"
+    },
+    "merge": {
+      "action": "Fusionar",
+      "title": "Fusionar {name}",
+      "body": "Las ventas, pagos y saldos pasan al cliente destino. Este queda inactivo y se conserva el historial.",
+      "target": "Cliente destino",
+      "reason": "Motivo",
+      "confirm": "Fusionar",
+      "done": "Cliente fusionado en {name}"
+    },
+    "groups": {
+      "title": "Grupos de clientes",
+      "description": "Condiciones compartidas: lista de precios y descuento.",
+      "new": "Nuevo grupo",
+      "name": "Nombre",
+      "priceList": "Lista de precios",
+      "noPriceList": "Sin lista",
+      "discount": "Descuento %",
+      "customers": "Clientes",
+      "empty": "No hay grupos"
+    }
+  },
+  "cash": {
+    "title": "Caja",
+    "description": "Cajas y turnos: efectivo inicial, movimientos, arqueos y cierre con lo contado.",
+    "shifts": "Turnos",
+    "empty": "No hay turnos",
+    "emptyBody": "Abrí la caja para empezar a cobrar en efectivo.",
+    "open": "Abrir caja",
+    "close": "Cerrar caja",
+    "viewShift": "Ver turno",
+    "closedBody": "Caja cerrada.",
+    "openSince": "Turno {number} de {name} desde {date}",
+    "openTitle": "Abrir {name}",
+    "openHint": "Contá el efectivo con el que empezás.",
+    "opened": "Turno {number} abierto",
+    "addCurrency": "Agregar moneda",
+    "closeTitle": "Cerrar turno {number}",
+    "closeHint": "Contá el efectivo de cada moneda. Se compara con lo esperado.",
+    "closed": "Turno {number} cerrado",
+    "closedWithDifference": "Hay diferencias entre lo esperado y lo contado.",
+    "expectedValue": "Esperado: {amount}",
+    "cashIn": "Efectivo en {currency}",
+    "otherMethods": "Otros medios del turno",
+    "otherMethodsHint": "Informativo: no cambian el saldo de la caja.",
+    "movements": "Movimientos",
+    "openedBy": "Abrió {name} el {date}",
+    "closedBy": "cerró {name} el {date}",
+    "allStatuses": "Todos",
+    "noRegister": "Sin caja",
+    "status": {
+      "open": "Abierta",
+      "closed": "Cerrada"
+    },
+    "kinds": {
+      "opening": "Apertura",
+      "sale": "Venta",
+      "refund": "Reintegro",
+      "account_payment": "Cobro de cuenta corriente",
+      "income": "Ingreso",
+      "withdrawal": "Retiro",
+      "expense": "Gasto",
+      "deposit": "Depósito",
+      "transfer_out": "Entrega a otra caja",
+      "transfer_in": "Entrega recibida",
+      "adjustment": "Ajuste de arqueo",
+      "finance_payment": "Pago de obligación"
+    },
+    "balance": {
+      "opening": "Inicial",
+      "sales": "Ventas",
+      "accountPayments": "Cobros de cuenta corriente",
+      "refunds": "Reintegros",
+      "expected": "Esperado",
+      "declared": "Contado",
+      "difference": "Diferencia",
+      "incomes": "Ingresos",
+      "withdrawals": "Retiros",
+      "expenses": "Gastos",
+      "deposits": "Depósitos",
+      "transfersIn": "Entregas recibidas",
+      "transfersOut": "Entregas a otras cajas",
+      "adjustments": "Ajustes de arqueo",
+      "withdrawn": "Retirado al cerrar",
+      "remaining": "Quedó en la caja",
+      "corrected": "Declarado corregido",
+      "financePayments": "Pagos de obligaciones"
+    },
+    "fields": {
+      "register": "Caja",
+      "shift": "Turno",
+      "openedAt": "Apertura",
+      "closedAt": "Cierre",
+      "expected": "Esperado",
+      "difference": "Diferencia",
+      "status": "Estado",
+      "currency": "Moneda",
+      "openingCash": "Efectivo inicial",
+      "counted": "Contado en {currency}",
+      "note": "Nota",
+      "differenceStatus": "Diferencia",
+      "kind": "Tipo",
+      "amount": "Importe",
+      "reason": "Motivo",
+      "reference": "Referencia",
+      "receipt": "Comprobante",
+      "expenseCategory": "Categoría del gasto",
+      "toRegister": "Caja destino",
+      "differenceReason": "Motivo de la diferencia",
+      "withdraw": "Retirar en {currency}",
+      "withdrawTo": "Destino del retiro",
+      "declared": "Contado",
+      "depositAccount": "Cuenta donde se deposita"
+    },
+    "registers": {
+      "new": "Nueva caja",
+      "edit": "Editar",
+      "inactive": "Inactiva",
+      "branch": "Sucursal",
+      "code": "Código",
+      "name": "Nombre",
+      "kind": "Tipo de caja",
+      "kindHint": "La caja central recibe los retiros de las cajas de punto de venta."
+    },
+    "tabs": {
+      "label": "Secciones de caja",
+      "registers": "Cajas y turnos",
+      "treasury": "Tesorería",
+      "transfers": "Entregas",
+      "settings": "Configuración"
+    },
+    "registerKinds": {
+      "pos": "Caja de punto de venta",
+      "central": "Caja central"
+    },
+    "allDifferences": "Todas las diferencias",
+    "differenceStatus": {
+      "none": "Sin diferencia",
+      "pending": "Diferencia por aprobar",
+      "approved": "Diferencia aprobada",
+      "rejected": "Diferencia rechazada"
+    },
+    "differenceDecided": {
+      "approved": "Diferencia aprobada por {name} el {date}",
+      "rejected": "Diferencia rechazada por {name} el {date}"
+    },
+    "differencePending": "La diferencia supera la tolerancia y espera aprobación. Motivo: {reason}",
+    "openSuggested": "En el cierre del turno {number} quedaron {amounts}.",
+    "openDiffers": "Lo que declarás no coincide con lo que quedó en el cierre anterior: queda registrado como diferencia de apertura.",
+    "openingDifferences": "Diferencia de apertura (declarado / quedó en el cierre anterior): {list}",
+    "actions": {
+      "move": "Movimiento",
+      "transfer": "Entregar",
+      "audit": "Arqueo",
+      "correct": "Corregir cierre"
+    },
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "approved": "Diferencia aprobada",
+    "rejected": "Diferencia rechazada",
+    "approveTitle": "Aprobar la diferencia de {number}",
+    "rejectTitle": "Rechazar la diferencia de {number}",
+    "approveBody": "Si el turno sigue abierto, el esperado se ajusta a lo contado.",
+    "rejectBody": "La diferencia queda registrada como rechazada para que se revise.",
+    "audits": "Arqueos",
+    "auditLine": "Contado {declared} · esperado {expected} · diferencia {difference}",
+    "auditTitle": "Arqueo del turno {number}",
+    "auditHint": "Contá el efectivo sin cerrar el turno. Si hay diferencia y no supera la tolerancia, se ajusta sola.",
+    "auditSaved": "Arqueo {number} registrado",
+    "auditPending": "La diferencia supera la tolerancia: queda pendiente de aprobación.",
+    "transfers": "Entregas",
+    "transferTitle": "Entregar efectivo a otra caja",
+    "transferHint": "Es un movimiento interno: sale de esta caja ahora y entra a la otra cuando la reciben.",
+    "transferSent": "Entrega {number} enviada",
+    "transferReceived": "Entrega {number} recibida",
+    "transferCancelled": "Entrega {number} anulada",
+    "transferRoute": "{from} → {to}",
+    "transferStatus": {
+      "in_transit": "En tránsito",
+      "received": "Recibida",
+      "cancelled": "Anulada"
+    },
+    "receive": "Recibir",
+    "transferCancel": "Anular entrega",
+    "transferCancelTitle": "Anular la entrega {number}",
+    "transferCancelHint": "El efectivo vuelve al turno de origen.",
+    "corrections": "Correcciones del cierre",
+    "correctionLine": "Declarado {previous} → {declared}",
+    "correctTitle": "Corregir el cierre del turno {number}",
+    "correctHint": "Es un procedimiento excepcional: el cierre original no cambia y la corrección queda auditada con tu nombre y el motivo.",
+    "corrected": "Cierre corregido",
+    "declaredValue": "Declarado hoy: {amount}",
+    "movementTitle": "Movimiento de efectivo",
+    "movementSaved": "Movimiento registrado",
+    "available": "Disponible: {amount}",
+    "expenseHint": "El gasto queda registrado en Finanzas junto con este movimiento.",
+    "noCategory": "Sin categoría",
+    "kindHints": {
+      "income": "Efectivo que entra a la caja y no viene de una venta (por ejemplo, cambio que trae el responsable).",
+      "withdrawal": "Efectivo que sale de la caja sin ser un gasto (por ejemplo, retiro del dueño).",
+      "expense": "Un gasto pagado con el efectivo de la caja.",
+      "deposit": "Efectivo que se deposita en el banco. Indicá el número de boleta y la cuenta donde entra."
+    },
+    "closedPending": "La diferencia supera la tolerancia y queda pendiente de aprobación.",
+    "differenceReasonHint": "Obligatorio si la diferencia supera la tolerancia.",
+    "withdrawTitle": "Retiro al cerrar",
+    "withdrawHint": "Lo que retirás no queda para el próximo turno. Podés entregarlo a otra caja (por ejemplo, la central).",
+    "withdrawOut": "Retiro fuera de la caja",
+    "loadMore": "Cargar más",
+    "treasury": {
+      "title": "Tesorería",
+      "description": "Efectivo de todas las cajas, entregas en tránsito y diferencias por aprobar.",
+      "total": "Total en {currency}",
+      "inTransitAmount": "Más {amount} en tránsito",
+      "pending": "Diferencias por aprobar",
+      "pendingKinds": {
+        "audit": "Arqueo",
+        "shift": "Cierre"
+      },
+      "registers": "Cajas",
+      "lastClosed": "Cerró el {date}",
+      "noBalance": "Sin movimientos",
+      "inTransit": "Entregas en tránsito",
+      "noTransit": "No hay entregas en tránsito."
+    },
+    "transfersPage": {
+      "title": "Entregas entre cajas",
+      "description": "Efectivo que pasó de una caja a otra. No es ingreso ni gasto.",
+      "empty": "No hay entregas",
+      "emptyBody": "Aparecen al entregar efectivo a otra caja o al retirar al cerrar."
+    },
+    "settings": {
+      "title": "Configuración de caja",
+      "description": "Reglas para el control del efectivo.",
+      "differences": "Diferencias de arqueo y cierre",
+      "differencesHint": "Las diferencias que superan la tolerancia exigen un motivo y la aprobación de un responsable.",
+      "tolerance": "Tolerancia por moneda",
+      "toleranceHint": "Diferencia máxima (en más o en menos) que se acepta sin aprobación.",
+      "registersHint": "Las cajas se crean y editan desde Cajas y turnos."
+    },
+    "depositAccountHint": "Si la elegís, el depósito queda registrado como ingreso en esa cuenta de Finanzas.",
+    "noDepositAccount": "Sin registrar en Finanzas"
+  },
+  "payments": {
+    "title": "Pagos",
+    "description": "Cobros y reintegros: verificación, costos de los proveedores, reembolsos y contracargos.",
+    "empty": "No hay pagos",
+    "emptyBody": "No hay pagos con estos filtros.",
+    "fields": {
+      "number": "Número",
+      "source": "Origen",
+      "method": "Medio",
+      "amount": "Importe",
+      "status": "Estado",
+      "direction": "Tipo",
+      "tendered": "Entregó",
+      "reference": "Referencia",
+      "note": "Nota",
+      "provider": "Proveedor",
+      "cardBrand": "Tarjeta",
+      "installments": "Cuotas",
+      "settlement": "Liquidación",
+      "customer": "Cliente",
+      "refundOf": "Reintegro de",
+      "fee": "Comisión",
+      "financialCost": "Costo financiero",
+      "withholding": "Retención",
+      "netExpected": "Neto esperado",
+      "settlementExpectedOn": "Acreditación esperada",
+      "reason": "Motivo",
+      "register": "Caja"
+    },
+    "methods": {
+      "cash": "Efectivo",
+      "debit_card": "Tarjeta de débito",
+      "credit_card": "Tarjeta de crédito",
+      "transfer": "Transferencia",
+      "qr": "QR",
+      "wallet": "Billetera virtual",
+      "other": "Otro"
+    },
+    "status": {
+      "pending": "A verificar",
+      "confirmed": "Confirmado",
+      "rejected": "Rechazado"
+    },
+    "directions": {
+      "inbound": "Cobro",
+      "refund": "Reintegro"
+    },
+    "sources": {
+      "sale": "Venta",
+      "sale_return": "Devolución",
+      "customer_account": "Cuenta corriente"
+    },
+    "allStatuses": "Todos los estados",
+    "allMethods": "Todos los medios",
+    "allDirections": "Cobros y reintegros",
+    "confirm": "Confirmar",
+    "reject": "Rechazar",
+    "confirmed": "Pago confirmado",
+    "rejected": "Pago rechazado",
+    "confirmTitle": "Confirmar {number} · {amount}",
+    "rejectTitle": "Rechazar {number} · {amount}",
+    "confirmBody": "Verificaste que el dinero se acreditó. El cobro se imputa a su origen.",
+    "rejectBody": "El pago no se acreditó. El saldo vuelve a quedar pendiente.",
+    "addMethod": "Agregar medio",
+    "change": "Vuelto: {amount}",
+    "changeLabel": "Vuelto",
+    "tabs": {
+      "label": "Secciones de pagos",
+      "transactions": "Transacciones",
+      "settlements": "Liquidaciones",
+      "reversals": "Reembolsos y contracargos",
+      "providers": "Proveedores"
+    },
+    "defaultProvider": "Predeterminado ({name})",
+    "noProvider": "Sin proveedor",
+    "netShort": "Neto {amount}",
+    "settledBadge": "Liquidado",
+    "reversedBadge": "Revertido",
+    "allProviders": "Todos los proveedores",
+    "allSettlement": "Liquidados y sin liquidar",
+    "settlementFilter": {
+      "pending": "Sin liquidar",
+      "settled": "Liquidados"
+    },
+    "refund": "Reembolsar",
+    "chargeback": "Contracargo",
+    "refunded": "Reembolso registrado",
+    "chargebackOpened": "Contracargo registrado",
+    "refundTitle": "Reembolsar el pago {number}",
+    "refundHint": "Se registra un reintegro por el mismo medio. La operación de origen vuelve a tener saldo.",
+    "chargebackTitle": "Contracargo del pago {number}",
+    "chargebackHint": "Queda abierto hasta que el proveedor informe si se gana o se pierde.",
+    "available": "Disponible: {amount}",
+    "installmentsN": "{n, plural, one {# cuota} other {# cuotas}}",
+    "reversedAmount": "Revertido: {amount}",
+    "reversals": {
+      "title": "Reembolsos y contracargos",
+      "description": "Devoluciones de dinero por el mismo medio y disputas informadas por los proveedores.",
+      "kind": "Tipo",
+      "kinds": {
+        "refund": "Reembolso",
+        "chargeback": "Contracargo"
+      },
+      "allKinds": "Todos los tipos",
+      "payment": "Pago",
+      "status": {
+        "done": "Hecho",
+        "open": "Abierto",
+        "won": "Ganado",
+        "lost": "Perdido"
+      },
+      "empty": "No hay reembolsos ni contracargos",
+      "emptyBody": "Se registran desde el detalle de un pago.",
+      "resolve": "Resolver",
+      "resolved": "Contracargo resuelto",
+      "resolveTitle": "Resolver el contracargo {number} ({amount})",
+      "resolveHint": "Indicá qué informó el proveedor.",
+      "outcome": "Resultado",
+      "outcomeHints": {
+        "won": "El cobro se mantiene.",
+        "lost": "El cobro se revierte y la operación de origen vuelve a tener saldo."
+      },
+      "note": "Nota"
+    },
+    "providers": {
+      "title": "Proveedores de pago",
+      "description": "Procesadoras, bancos y billeteras con sus condiciones: comisión, costos, retenciones y plazo de acreditación.",
+      "new": "Nuevo proveedor",
+      "edit": "Editar",
+      "empty": "No hay proveedores",
+      "emptyBody": "Cargá tus procesadoras de tarjetas, bancos o billeteras para calcular el neto de cada cobro.",
+      "kinds": {
+        "card_processor": "Procesadora de tarjetas",
+        "bank": "Banco",
+        "wallet": "Billetera virtual",
+        "gateway": "Pasarela de pago",
+        "other": "Otro"
+      },
+      "inactive": "Inactivo",
+      "hasCredentials": "Con credenciales",
+      "defaultFor": "Predeterminado para {list}",
+      "integration": "Integración: {name}",
+      "integrations": {
+        "manual": "Manual (sin conexión)"
+      },
+      "addCondition": "Agregar condición",
+      "editCondition": "Editar condición",
+      "conditions": "Condiciones",
+      "noConditions": "Sin condiciones: los cobros quedan sin comisión calculada.",
+      "anyMethod": "Cualquier medio",
+      "anyBranch": "Todas las sucursales",
+      "installmentsRange": "{from} a {to} cuotas",
+      "validity": "Vigente {from} – {to}",
+      "defaultForHint": "Al cobrar con ese medio, se usa este proveedor si no se elige otro.",
+      "integrationHint": "Por ahora la conciliación es manual o por importación del resumen del proveedor.",
+      "credentialsHint": "Se guardan cifradas y nunca se vuelven a mostrar.",
+      "credentialsKept": "Hay credenciales guardadas. Escribí nuevas sólo para reemplazarlas.",
+      "clearCredentials": "Borrar las credenciales guardadas",
+      "conditionHint": "Se aplica la condición vigente más específica de {name}.",
+      "cardBrandHint": "Vacío: cualquier tarjeta.",
+      "daysHint": "Días hasta la acreditación.",
+      "fields": {
+        "scope": "Aplica a",
+        "fee": "Comisión",
+        "financialCost": "Costo financiero",
+        "withholding": "Retención",
+        "days": "Plazo (días)",
+        "name": "Nombre",
+        "kind": "Tipo",
+        "methods": "Medios que procesa",
+        "defaultFor": "Proveedor predeterminado para",
+        "integration": "Integración",
+        "credentials": "Credenciales",
+        "method": "Medio",
+        "cardBrand": "Tarjeta",
+        "installmentsFrom": "Desde cuota",
+        "installmentsTo": "Hasta cuota",
+        "branch": "Sucursal",
+        "feePercent": "Comisión (%)",
+        "fixedFee": "Cargo fijo",
+        "financialCostPercent": "Costo financiero (%)",
+        "withholdingPercent": "Retención (%)",
+        "validFrom": "Vigente desde",
+        "validUntil": "Vigente hasta",
+        "account": "Cuenta de acreditación"
+      },
+      "accountHint": "Donde el proveedor deposita las liquidaciones. Se propone al registrar cada acreditación.",
+      "noAccount": "Sin cuenta"
+    },
+    "settlements": {
+      "title": "Liquidaciones",
+      "description": "Lo que liquida cada proveedor, su conciliación con las transacciones y las acreditaciones en tu cuenta.",
+      "manual": "Conciliar",
+      "import": "Importar resumen",
+      "allProviders": "Todos los proveedores",
+      "allStatuses": "Todos los estados",
+      "allDifferences": "Con y sin diferencias",
+      "empty": "No hay liquidaciones",
+      "emptyBody": "Conciliá las transacciones de un proveedor o importá su resumen.",
+      "status": {
+        "open": "Sin acreditar",
+        "partially_credited": "Acreditada en parte",
+        "credited": "Acreditada",
+        "cancelled": "Anulada"
+      },
+      "differenceStatus": {
+        "none": "Sin diferencias",
+        "pending": "Diferencia pendiente",
+        "resolved": "Diferencia resuelta"
+      },
+      "sources": {
+        "manual": "Conciliación manual",
+        "import": "Importada"
+      },
+      "match": {
+        "ok": "Coincide",
+        "amount_difference": "Neto distinto",
+        "unmatched": "Sin transacción",
+        "missing": "Falta en el resumen"
+      },
+      "differenceShort": "Diferencia {amount}",
+      "adjustmentsHint": "Con signo: negativo si descuenta (contracargos, cargos).",
+      "manualTitle": "Conciliar una liquidación",
+      "manualHint": "Elegí las transacciones confirmadas que incluye la liquidación del proveedor y cargá sus deducciones.",
+      "pickProvider": "Elegí el proveedor para ver sus transacciones sin liquidar.",
+      "pendingPayments": "Transacciones sin liquidar",
+      "noPending": "No hay transacciones confirmadas sin liquidar de este proveedor en esa moneda.",
+      "feesHint": "Se propone la suma de las comisiones calculadas.",
+      "save": "Registrar liquidación",
+      "created": "Liquidación {number} registrada",
+      "importTitle": "Importar el resumen del proveedor",
+      "importHint": "Pegá o subí el CSV con encabezados: referencia, fecha, bruto, comisión y neto. Cada fila se busca por referencia y, si no, por importe y fecha.",
+      "fileHint": "CSV separado por coma o punto y coma.",
+      "parsed": "{count, plural, one {# fila lista} other {# filas listas}}{errors, plural, =0 {} one { · # fila con error} other { · # filas con error}}",
+      "importSave": "{count, plural, one {Importar # fila} other {Importar # filas}}",
+      "importIssues": "{count, plural, one {# fila quedó con diferencia o sin coincidencia} other {# filas quedaron con diferencia o sin coincidencia}}",
+      "differencePending": "Hay diferencias por resolver: {amount} entre el neto informado y el esperado, y {issues, plural, =0 {ninguna fila observada} one {# fila observada} other {# filas observadas}}.",
+      "resolvedNote": "Resolución: {note}",
+      "credits": "Acreditaciones",
+      "lines": "{count, plural, one {# transacción} other {# transacciones}}",
+      "credit": "Registrar acreditación",
+      "resolve": "Resolver diferencia",
+      "cancel": "Anular",
+      "creditTitle": "Acreditación de {number}",
+      "creditHint": "Registrá lo que entró a tu cuenta. Puede ser parcial.",
+      "resolveTitle": "Resolver la diferencia de {number}",
+      "resolveHint": "Explicá cómo se resolvió (ajuste del proveedor, error de carga, reclamo).",
+      "cancelTitle": "Anular la liquidación {number}",
+      "cancelHint": "Las transacciones vuelven a quedar sin liquidar.",
+      "done": {
+        "credit": "Acreditación registrada",
+        "resolve": "Diferencia resuelta",
+        "cancel": "Liquidación anulada"
+      },
+      "fields": {
+        "number": "Número",
+        "provider": "Proveedor",
+        "net": "Neto",
+        "credited": "Acreditado",
+        "status": "Estado",
+        "difference": "Diferencia",
+        "currency": "Moneda",
+        "settledOn": "Fecha de liquidación",
+        "reference": "Referencia",
+        "note": "Nota",
+        "financialCosts": "Costos financieros",
+        "withholdings": "Retenciones",
+        "adjustments": "Ajustes",
+        "fees": "Comisiones",
+        "gross": "Bruto",
+        "expectedNet": "Neto esperado",
+        "pendingCredit": "Por acreditar",
+        "match": "Conciliación",
+        "file": "Archivo",
+        "csv": "Contenido del CSV",
+        "creditedOn": "Fecha de acreditación",
+        "amount": "Importe",
+        "resolution": "Resolución",
+        "reason": "Motivo",
+        "account": "Cuenta donde entró"
+      },
+      "accountHint": "La acreditación queda registrada como ingreso en esa cuenta de Finanzas.",
+      "noAccount": "Sin registrar en Finanzas"
+    }
+  },
+  "fiscal": {
+    "title": "Comprobantes electrónicos",
+    "description": "Facturas y notas de crédito autorizadas por ARCA, con su CAE. Las pendientes se reintentan solas.",
+    "empty": "No hay comprobantes",
+    "emptyBody": "Se emiten al confirmar una venta con “Emitir comprobante”.",
+    "status": {
+      "pending": "Pendiente",
+      "authorized": "Autorizado",
+      "rejected": "Rechazado"
+    },
+    "kinds": {
+      "invoice": "Factura",
+      "credit_note": "Nota de crédito"
+    },
+    "environments": {
+      "simulated": "Simulado",
+      "homologation": "Homologación",
+      "production": "Producción"
+    },
+    "fields": {
+      "document": "Comprobante",
+      "receiver": "Receptor",
+      "total": "Total",
+      "status": "Estado",
+      "kind": "Tipo",
+      "issuedOn": "Fecha",
+      "source": "Origen",
+      "associated": "Asociado a",
+      "caeDueOn": "Vencimiento del CAE",
+      "attempts": "Intentos",
+      "netTaxed": "Neto gravado",
+      "netUntaxed": "No gravado",
+      "exempt": "Exento"
+    },
+    "allStatuses": "Todos los estados",
+    "allKinds": "Todos los tipos",
+    "finalConsumer": "Consumidor final",
+    "retry": "Reintentar ahora",
+    "authorized": "Comprobante autorizado",
+    "stillPending": "Sigue pendiente: se vuelve a intentar más tarde.",
+    "notValid": "Emitido en un entorno de prueba: no tiene validez fiscal.",
+    "typeCode": "Tipo {code}",
+    "nextAttempt": "próximo intento {date}",
+    "iva": "IVA {rate} %",
+    "settings": {
+      "title": "Facturación electrónica (ARCA)",
+      "description": "Datos del emisor, certificado y puntos de venta. Empezá en Simulado u Homologación antes de pasar a Producción.",
+      "ready": "Listo para emitir en {environment}.",
+      "missing": "Para emitir falta:",
+      "missingItems": {
+        "cuit": "CUIT",
+        "legal_name": "razón social",
+        "tax_condition": "condición frente al IVA",
+        "certificate": "certificado",
+        "certificate_expired": "certificado vigente",
+        "point_of_sale": "punto de venta activo"
+      },
+      "test": "Probar conexión",
+      "testOk": "Conexión correcta.",
+      "testFailed": "No se pudo conectar.",
+      "lastNumber": "PV {pos} tipo {type}: último {number}",
+      "enabled": "Emitir comprobantes electrónicos",
+      "environment": "Entorno",
+      "environmentHint": "Simulado no se conecta a ARCA. Homologación usa el ambiente de prueba.",
+      "cuit": "CUIT del emisor",
+      "legalName": "Razón social",
+      "taxCondition": "Condición frente al IVA",
+      "grossIncome": "Ingresos brutos",
+      "activityStart": "Inicio de actividades",
+      "address": "Domicilio comercial",
+      "anonymousLimit": "Tope para consumidor final sin identificar",
+      "anonymousLimitHint": "Por encima de este importe se pide documento del comprador.",
+      "certificate": "Certificado digital",
+      "certificateInfo": "Cargado: {subject} · vence {date}",
+      "noCertificate": "No hay un certificado cargado.",
+      "certificateHint": "Generalo en ARCA para el servicio de factura electrónica. La clave privada se guarda cifrada.",
+      "certificatePem": "Certificado (PEM)",
+      "privateKey": "Clave privada (PEM)",
+      "upload": "Guardar certificado",
+      "pointsOfSale": "Puntos de venta",
+      "pointsOfSaleHint": "Uno activo por sucursal, dado de alta en ARCA como “Web Services”.",
+      "branch": "Sucursal",
+      "posNumber": "Número",
+      "addPos": "Agregar"
+    }
+  },
+  "reports": {
+    "tabs": {
+      "label": "Secciones de Reportes",
+      "dashboard": "Tablero",
+      "sales": "Ventas",
+      "products": "Productos",
+      "customers": "Clientes",
+      "inventory": "Inventario",
+      "purchasing": "Compras",
+      "cash": "Caja y pagos",
+      "finance": "Finanzas"
+    },
+    "areas": {
+      "dashboard": "Tablero",
+      "sales": "Ventas",
+      "products": "Productos",
+      "customers": "Clientes",
+      "inventory": "Inventario",
+      "purchasing": "Compras",
+      "cash": "Caja y pagos",
+      "finance": "Finanzas"
+    },
+    "descriptions": {
+      "dashboard": "Lo principal del período de un vistazo. Elegí qué indicadores ver y en qué orden.",
+      "sales": "Ventas confirmadas por fecha de confirmación, con impuestos. Las devoluciones cuentan en su fecha.",
+      "products": "Lo vendido por producto, sin impuestos y neto de devoluciones, con su costo y margen.",
+      "customers": "Actividad, recurrencia y deuda de tus clientes.",
+      "inventory": "Existencia actual valorizada al costo promedio ponderado, faltantes e inmovilizado.",
+      "purchasing": "Comprobantes de proveedores registrados en el período y evolución de los costos.",
+      "cash": "Movimientos de caja, cierres, cobros por medio y acreditaciones.",
+      "finance": "Gastos, ingresos extraordinarios, pagos de obligaciones y saldos pendientes."
+    },
+    "filters": {
+      "period": "Período",
+      "from": "Desde",
+      "to": "Hasta",
+      "compare": "Comparar con",
+      "branch": "Sucursal",
+      "allBranches": "Todas las sucursales",
+      "currency": "Moneda",
+      "groupBy": "Agrupar por",
+      "export": "Exportar",
+      "periods": {
+        "today": "Hoy",
+        "7d": "Últimos 7 días",
+        "30d": "Últimos 30 días",
+        "month": "Este mes",
+        "last_month": "Mes anterior",
+        "quarter": "Este trimestre",
+        "year": "Este año",
+        "custom": "Personalizado"
+      },
+      "compares": {
+        "previous": "Período anterior",
+        "year": "Mismo período del año anterior",
+        "none": "Sin comparar"
+      },
+      "groups": {
+        "auto": "Automático",
+        "day": "Día",
+        "week": "Semana",
+        "month": "Mes"
+      },
+      "formats": {
+        "csv": "CSV",
+        "xlsx": "Excel (XLSX)",
+        "pdf": "PDF"
+      },
+      "sort": "Ordenar por",
+      "sorts": {
+        "amount": "Importe vendido",
+        "units": "Unidades",
+        "margin": "Margen"
+      },
+      "warehouse": "Depósito",
+      "allWarehouses": "Todos los depósitos",
+      "idleDays": "Sin venta desde"
+    },
+    "meta": {
+      "range": "Del {from} al {to}",
+      "compare": "comparado con {from} – {to}",
+      "own": "sólo tus ventas",
+      "snapshot": "Existencia al {date}"
+    },
+    "kpi": {
+      "previous": "antes {value}"
+    },
+    "chart": {
+      "view": "Vista",
+      "chart": "Gráfico",
+      "table": "Tabla",
+      "empty": "No hay datos en el período.",
+      "period": "Período",
+      "weekOf": "Sem. {date}"
+    },
+    "series": {
+      "current": "Período elegido",
+      "compare": "Comparación"
+    },
+    "kpis": {
+      "sales": {
+        "total": "Ventas",
+        "net": "Ventas sin impuestos",
+        "count": "Tickets",
+        "averageTicket": "Ticket promedio",
+        "units": "Unidades vendidas",
+        "discounts": "Descuentos",
+        "returns": "Devoluciones",
+        "netOfReturns": "Ventas menos devoluciones"
+      },
+      "products": {
+        "units": "Unidades",
+        "net": "Vendido sin impuestos",
+        "cost": "Costo de lo vendido",
+        "margin": "Margen bruto",
+        "marginPercent": "Margen"
+      },
+      "customers": {
+        "active": "Clientes activos",
+        "new": "Clientes nuevos",
+        "recurring": "Clientes recurrentes",
+        "frequency": "Compras por cliente",
+        "averageValue": "Valor por cliente",
+        "anonymousShare": "Ventas sin cliente"
+      },
+      "inventory": {
+        "value": "Valor del inventario",
+        "units": "Unidades en existencia",
+        "items": "Artículos",
+        "idleValue": "Valor inmovilizado",
+        "shortages": "Faltantes",
+        "withoutCost": "Sin costo"
+      },
+      "purchasing": {
+        "net": "Compras sin impuestos",
+        "total": "Compras con impuestos",
+        "invoices": "Comprobantes",
+        "receipts": "Recepciones"
+      },
+      "cash": {
+        "total": "Cobros",
+        "fees": "Comisiones",
+        "netExpected": "Neto a acreditar",
+        "refunds": "Reembolsos",
+        "shifts": "Cajas cerradas",
+        "withDifference": "Cierres con diferencia",
+        "difference": "Diferencia neta de cierres",
+        "pendingApproval": "Diferencias por aprobar",
+        "credited": "Acreditado por proveedores",
+        "pendingCredit": "Pendiente de acreditar"
+      },
+      "finance": {
+        "expenses": "Gastos",
+        "incomes": "Otros ingresos",
+        "paid": "Pagos de obligaciones",
+        "payable": "A pagar",
+        "payableOverdue": "A pagar vencido",
+        "receivable": "A cobrar",
+        "receivableOverdue": "A cobrar vencido"
+      }
+    },
+    "hints": {
+      "sales": {
+        "total": "Ventas confirmadas en el período, con impuestos. No son cobros ni facturación.",
+        "net": "Ventas confirmadas sin impuestos.",
+        "returns": "Devoluciones registradas en el período, sin importar cuándo fue la venta.",
+        "netOfReturns": "Ventas con impuestos menos devoluciones del período."
+      },
+      "products": {
+        "cost": "Costo de las entregas de esas ventas al costo promedio ponderado del momento.",
+        "withoutCost": "{amount} vendidos sin costo conocido no entran en el costo ni en el margen.",
+        "costMethod": "Costo al promedio ponderado (P05), en moneda base."
+      },
+      "customers": {
+        "active": "Clientes identificados con al menos una venta en el período.",
+        "new": "Su primera venta fue en el período.",
+        "recurring": "Compraron dos o más veces en el período.",
+        "frequency": "Ventas por cliente activo.",
+        "averageValue": "Total vendido por cliente activo.",
+        "anonymousShare": "Parte de lo vendido sin cliente identificado."
+      },
+      "inventory": {
+        "value": "Existencia actual × costo promedio ponderado, en moneda base.",
+        "idle": "Con existencia y sin ventas ni ingresos en los últimos {days} días.",
+        "withoutCost": "{count, plural, one {# artículo no tiene} other {# artículos no tienen}} costo cargado y no suman al valor."
+      },
+      "purchasing": {
+        "net": "Comprobantes de proveedor registrados; las notas de crédito restan.",
+        "costChanges": "Costo unitario en moneda base del primer y último ingreso del período."
+      },
+      "cash": {
+        "total": "Cobros confirmados en el período (no incluye reembolsos). No es lo mismo que ventas ni acreditaciones.",
+        "netExpected": "Cobros menos comisiones: lo que deberían acreditar los proveedores.",
+        "movements": "Movimientos de las cajas en el período, por tipo."
+      },
+      "finance": {
+        "incomes": "Ingresos que no son ventas.",
+        "obligations": "Saldos pendientes hoy, sin importar el período elegido."
+      }
+    },
+    "sections": {
+      "summary": "Resumen",
+      "series": "Evolución",
+      "byBranch": "Por sucursal",
+      "byChannel": "Por canal",
+      "bySeller": "Por vendedor",
+      "products": "Productos",
+      "byCategory": "Por categoría",
+      "byWarehouse": "Por depósito",
+      "valuation": "Mayor valor en existencia",
+      "shortages": "Faltantes",
+      "idle": "Inmovilizado",
+      "bySupplier": "Por proveedor",
+      "costChanges": "Cambios de costo",
+      "topCustomers": "Principales clientes",
+      "debt": "Deuda de cuenta corriente",
+      "byMethod": "Cobros por medio",
+      "cashMovements": "Movimientos de caja",
+      "shifts": "Cierres de caja y acreditaciones",
+      "expensesByCategory": "Gastos por categoría",
+      "incomesByCategory": "Otros ingresos por categoría",
+      "obligations": "Obligaciones pendientes"
+    },
+    "columns": {
+      "indicator": "Indicador",
+      "value": "Valor",
+      "previous": "Comparación",
+      "change": "Variación",
+      "period": "Período",
+      "total": "Total",
+      "count": "Cantidad",
+      "returns": "Devoluciones",
+      "compare": "Comparación",
+      "branch": "Sucursal",
+      "channel": "Canal",
+      "seller": "Vendedor",
+      "averageTicket": "Ticket promedio",
+      "product": "Producto",
+      "sku": "SKU",
+      "category": "Categoría",
+      "units": "Unidades",
+      "returnedUnits": "Unidades devueltas",
+      "net": "Neto",
+      "cost": "Costo",
+      "margin": "Margen",
+      "marginPercent": "Margen %",
+      "onHand": "Existencia",
+      "coverageDays": "Cobertura (días)",
+      "available": "Disponible",
+      "averageCost": "Costo promedio",
+      "warehouse": "Depósito",
+      "minQuantity": "Mínimo",
+      "targetQuantity": "Objetivo",
+      "lastSaleOn": "Última venta",
+      "supplier": "Proveedor",
+      "receipts": "Ingresos",
+      "firstCost": "Primer costo",
+      "lastCost": "Último costo",
+      "customer": "Cliente",
+      "lastOn": "Última compra",
+      "balance": "Saldo",
+      "overdue": "Vencido",
+      "oldestDueOn": "Vencimiento más antiguo",
+      "method": "Medio de pago",
+      "amount": "Importe",
+      "fees": "Comisiones",
+      "kind": "Tipo",
+      "countValue": "{count, plural, one {# operación} other {# operaciones}}",
+      "returnedValue": "{value} devueltas",
+      "days": "{days, plural, one {# día} other {# días}}",
+      "noCategory": "Sin categoría",
+      "unitsValue": "{value} unidades",
+      "never": "Nunca",
+      "methodDetail": "{count, plural, one {# cobro} other {# cobros}} · comisiones {fees} · neto {net}"
+    },
+    "debtSummary": "Saldo deudor {total} · vencido {overdue}",
+    "export": {
+      "title": "Reporte",
+      "period": "Período",
+      "compare": "Comparado con",
+      "currency": "Moneda",
+      "branch": "Sucursal",
+      "allBranches": "Todas las sucursales",
+      "generated": "Generado"
+    },
+    "dashboard": {
+      "customize": "Personalizar tablero",
+      "customizeHint": "Elegí qué indicadores ver y ordenalos. Es sólo para vos.",
+      "reset": "Restablecer",
+      "saved": "Tablero guardado",
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
+      "seeAll": "Ver todos",
+      "noAlerts": "No hay alertas pendientes.",
+      "widgets": {
+        "sales": "Ventas",
+        "tickets": "Tickets",
+        "average_ticket": "Ticket promedio",
+        "units": "Unidades vendidas",
+        "collections": "Cobros",
+        "margin": "Margen bruto",
+        "stock_value": "Valor del inventario",
+        "sales_trend": "Evolución de ventas",
+        "top_products": "Productos más vendidos",
+        "payment_methods": "Cobros por medio de pago",
+        "alerts": "Alertas"
+      },
+      "alerts": {
+        "low_stock": "Productos por debajo del mínimo",
+        "payable_overdue": "Obligaciones a pagar vencidas",
+        "receivable_overdue": "Cuentas a cobrar vencidas",
+        "cash_differences": "Diferencias de caja por aprobar",
+        "pending_payments": "Cobros pendientes de confirmar",
+        "statement_unmatched": "Movimientos bancarios sin conciliar"
+      }
+    }
+  },
+  "notifications": {
+    "bell": "Notificaciones",
+    "bellUnread": "Notificaciones: {count} sin leer",
+    "title": "Notificaciones",
+    "onlyUnread": "Sólo sin leer",
+    "markAll": "Marcar todas como leídas",
+    "empty": "No tenés avisos",
+    "emptyHint": "Acá vas a ver vencimientos, stock bajo, aprobaciones y pedidos que lleguen de otras apps.",
+    "unread": "Sin leer",
+    "loadMore": "Ver más",
+    "origins": {
+      "crm": "Veltrix CRM",
+      "projects": "Veltrix Projects",
+      "desk": "Veltrix Desk",
+      "flow": "Veltrix Flow",
+      "other": "Otro producto"
+    },
+    "kinds": {
+      "receipt": "Ingreso",
+      "issue": "Egreso",
+      "sale": "Entrega de venta",
+      "adjustment": "Ajuste",
+      "count": "Conteo",
+      "reclassify": "Reclasificación",
+      "transfer_out": "Salida por transferencia",
+      "transfer_in": "Entrada por transferencia",
+      "return_in": "Devolución"
+    },
+    "email": {
+      "open": "Abrir en Commerce",
+      "footer": "Recibís este correo porque activaste los avisos por correo en tus preferencias de Veltrix One Commerce."
+    },
+    "types": {
+      "obligation_due_soon": {
+        "title": "Vence {number}",
+        "body": "{direction, select, payable {Pago} other {Cobro}} de {amount}, vence el {dueOn}."
+      },
+      "obligation_overdue": {
+        "title": "Venció {number}",
+        "body": "{direction, select, payable {Pago} other {Cobro}} de {amount}, venció el {dueOn}."
+      },
+      "low_stock": {
+        "title": "Stock bajo: {product}",
+        "body": "En {warehouse} quedan {available} (mínimo {minimum})."
+      },
+      "cash_difference_pending": {
+        "title": "Diferencia de caja para revisar",
+        "body": "El turno {number} cerró con una diferencia que necesita aprobación."
+      },
+      "stock_approval_pending": {
+        "title": "Movimiento de stock para aprobar",
+        "body": "Hay un movimiento ({kind}) esperando tu aprobación."
+      },
+      "sale_draft_received": {
+        "title": "Pedido recibido {origin}: {number}",
+        "body": "{label} · {total}. Revisalo y confirmalo en Ventas."
+      },
+      "webhook_disabled": {
+        "title": "Se desactivó un webhook",
+        "body": "Las entregas a {host} fallaron {failures} veces seguidas."
+      },
+      "file_infected": {
+        "title": "Archivo bloqueado",
+        "body": "El antivirus detectó un problema en «{filename}» y se eliminó."
+      }
+    }
+  },
+  "files": {
+    "title": "Adjuntos",
+    "empty": "Sin adjuntos.",
+    "drop": "Arrastrá archivos o hacé clic para elegirlos",
+    "hint": "PDF, imágenes, CSV, Excel o XML. Hasta 15 MB.",
+    "uploading": "Subiendo…",
+    "uploaded": "Se subió «{name}». Se está analizando.",
+    "removed": "Se quitó el adjunto.",
+    "typeNotAllowed": "«{name}»: el tipo de archivo no está admitido.",
+    "tooBig": "«{name}» supera los 15 MB.",
+    "download": "Descargar {name}",
+    "remove": "Quitar {name}",
+    "status": {
+      "pending": "Subiendo",
+      "uploaded": "En análisis",
+      "clean": "Listo",
+      "infected": "Bloqueado"
+    }
+  },
+  "integrationsAdmin": {
+    "tabs": {
+      "status": "Estado",
+      "clients": "Clientes",
+      "webhooks": "Webhooks",
+      "events": "Eventos",
+      "plan": "Plan y uso"
+    },
+    "status": "Estado",
+    "actions": "Acciones",
+    "edit": "Editar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "loadMore": "Ver más",
+    "products": {
+      "crm": "Veltrix CRM",
+      "projects": "Veltrix Projects",
+      "desk": "Veltrix Desk",
+      "flow": "Veltrix Flow",
+      "other": "Otro producto"
+    },
+    "scopes": {
+      "catalog_read": {
+        "label": "Leer catálogo",
+        "hint": "Productos, variantes y presentaciones."
+      },
+      "prices_read": {
+        "label": "Cotizar",
+        "hint": "Precios, promociones e IVA con el motor de Commerce."
+      },
+      "customers_read": {
+        "label": "Leer clientes",
+        "hint": "Ficha y resumen de compras, sin transacciones."
+      },
+      "customers_write": {
+        "label": "Crear y vincular clientes",
+        "hint": "Alta de clientes desde la otra app."
+      },
+      "sales_read": {
+        "label": "Leer ventas",
+        "hint": "Estado de ventas y pedidos vinculados."
+      },
+      "sales_drafts": {
+        "label": "Preparar pedidos",
+        "hint": "Borradores que confirma una persona. No reservan ni cobran."
+      },
+      "inventory_read": {
+        "label": "Eventos de stock",
+        "hint": "Avisos de stock bajo."
+      },
+      "purchasing_read": {
+        "label": "Eventos de compras",
+        "hint": "Avisos de recepciones."
+      }
+    },
+    "eventNames": {
+      "sale_completed": "Venta confirmada",
+      "sale_cancelled": "Venta o pedido anulado",
+      "sale_delivered": "Entrega registrada",
+      "sale_returned": "Devolución registrada",
+      "sale_refunded": "Reintegro de un cobro",
+      "customer_created": "Cliente creado",
+      "customer_updated": "Cliente modificado",
+      "customer_merged": "Clientes fusionados",
+      "inventory_low_stock": "Stock por debajo del mínimo",
+      "purchase_received": "Recepción de compra",
+      "catalog_product_changed": "Producto creado o modificado",
+      "catalog_prices_changed": "Precios modificados"
+    },
+    "clients": {
+      "title": "Clientes de integración",
+      "new": "Registrar integración",
+      "edit": "Editar integración",
+      "bannerTitle": "Cómo funciona.",
+      "banner": "Cada app de Veltrix se conecta con el identificador que le da la plataforma. Commerce no guarda contraseñas: decide qué puede hacer con los alcances y qué datos ve con el rol que le asignes.",
+      "dialogHint": "La integración trabaja como una cuenta técnica con el rol que elijas. Asigná sólo lo necesario.",
+      "name": "Nombre",
+      "product": "App",
+      "clientId": "Identificador del cliente (client_id)",
+      "clientIdHint": "Lo emite la plataforma Veltrix. No se puede cambiar después.",
+      "role": "Rol",
+      "roleHint": "Filtra los datos que ve. Para pedidos, necesita poder vender.",
+      "pickRole": "Elegí un rol",
+      "scopes": "Alcances",
+      "scopeCount": "{count, plural, one {# alcance} other {# alcances}}",
+      "lastUsed": "Último uso",
+      "never": "Nunca",
+      "statuses": {
+        "active": "Activa",
+        "revoked": "Revocada"
+      },
+      "revoke": "Revocar",
+      "revoked": "Integración revocada",
+      "revokeTitle": "¿Revocar «{name}»?",
+      "revokeDescription": "Deja de poder llamar a Commerce en menos de un minuto y sus webhooks se pausan. Para volver a conectarla, registrala de nuevo con el mismo identificador.",
+      "empty": "Todavía no hay integraciones",
+      "emptyHint": "Registrá el CRM u otra app de Veltrix para compartir catálogo, precios y pedidos."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "new": "Nuevo webhook",
+      "edit": "Editar webhook",
+      "bannerTitle": "Eventos firmados.",
+      "banner": "Commerce envía cada evento con una firma HMAC (encabezado veltrix-signature) y lo reintenta hasta 8 veces durante un día y medio. Tras 15 fallas seguidas, el webhook se desactiva.",
+      "url": "Dirección",
+      "urlHint": "Tiene que ser https y pública.",
+      "description": "Descripción",
+      "client": "Integración",
+      "events": "Eventos",
+      "eventCount": "{count, plural, one {# evento} other {# eventos}}",
+      "lastDelivery": "Última entrega",
+      "failures": "{count, plural, one {# falla} other {# fallas}}",
+      "statuses": {
+        "active": "Activo",
+        "paused": "Pausado",
+        "disabled": "Desactivado"
+      },
+      "ping": "Enviar prueba",
+      "rotate": "Renovar secreto",
+      "pause": "Pausar",
+      "activate": "Activar",
+      "remove": "Eliminar",
+      "done": {
+        "ping": "Se envió la prueba",
+        "rotate": "Secreto renovado",
+        "remove": "Webhook eliminado",
+        "toggle": "Webhook actualizado",
+        "redeliver": "Se reenviará la entrega"
+      },
+      "removeTitle": "¿Eliminar el webhook?",
+      "removeDescription": "Se borra con su historial de entregas. La app deja de recibir estos eventos.",
+      "secretTitle": "Secreto de firma",
+      "secretHint": "Copialo ahora: no se vuelve a mostrar. Con él, la app verifica que los eventos vienen de Commerce.",
+      "secretDone": "Ya lo copié",
+      "empty": "Sin webhooks",
+      "emptyHint": "Creá uno para avisarle a otra app cuando algo cambia.",
+      "needsClient": "Primero registrá una integración.",
+      "deliveries": "Entregas",
+      "allDeliveries": "Todas las entregas",
+      "noDeliveries": "Todavía no hay entregas",
+      "deliveryStatuses": {
+        "pending": "Pendiente",
+        "succeeded": "Entregada",
+        "failed": "Fallida"
+      },
+      "attempts": "{count, plural, one {# intento} other {# intentos}}",
+      "nextAttempt": "próximo intento {at}",
+      "redeliver": "Reenviar",
+      "replay": "Reenviar desde una fecha",
+      "replayHint": "Para recuperar eventos después de una caída. Se envían con su mismo id: la app los reconoce si ya los tenía.",
+      "replayFrom": "Desde",
+      "replayAction": "Reenviar eventos",
+      "replayed": "{count, plural, =0 {No había eventos para reenviar} one {Se reenviará # evento} other {Se reenviarán # eventos}}",
+      "replayMore": "Hay más: repetí desde {until}."
+    },
+    "events": {
+      "outbox": "Eventos por publicar",
+      "oldest": "el más antiguo, {at}",
+      "upToDate": "Al día",
+      "failedJobs": "Procesos fallidos",
+      "failedJobsHint": "Tareas internas que agotaron sus reintentos. Reintentar no duplica efectos.",
+      "webhooksPending": "Entregas pendientes",
+      "webhooksFailed": "{count, plural, one {# fallida en 30 días} other {# fallidas en 30 días}}",
+      "webhooksDisabled": "Webhooks desactivados",
+      "platform": "Eventos de la plataforma con error",
+      "platformHint": "Cambios de organización o miembros que no se pudieron aplicar.",
+      "retry": "Reintentar",
+      "retried": "Se reintentará",
+      "recent": "Últimos eventos",
+      "recentHint": "Buscá por correlación para seguir una operación entre apps.",
+      "correlation": "Correlación",
+      "correlationPlaceholder": "Id de correlación",
+      "search": "Buscar",
+      "clear": "Limpiar",
+      "noRecent": "No hay eventos en los últimos 30 días.",
+      "when": "Cuándo",
+      "type": "Evento",
+      "actor": "Origen",
+      "dispatched": "Publicado",
+      "pending": "Pendiente",
+      "actors": {
+        "user": "Usuario",
+        "system": "Sistema",
+        "platform": "Plataforma",
+        "api": "Integración",
+        "automation": "Automatización"
+      }
+    },
+    "plan": {
+      "name": "Plan {plan}",
+      "none": "Sin plan informado",
+      "synced": "Actualizado desde la plataforma {at}",
+      "notSynced": "Todavía no se sincronizó con la plataforma",
+      "plans": {
+        "starter": "Inicial",
+        "growth": "Crecimiento",
+        "scale": "Escala"
+      },
+      "limits": {
+        "commerce_seats": "Usuarios con rol",
+        "commerce_branches": "Sucursales activas"
+      },
+      "usage": "{used} de {limit}",
+      "unlimited": "{used} · sin límite",
+      "reached": "Llegaste al límite: para sumar más, ampliá el plan.",
+      "hint": "Los límites los define tu plan en la plataforma Veltrix. Las integraciones no ocupan usuarios."
     }
   }
 }

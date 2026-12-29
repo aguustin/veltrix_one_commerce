@@ -57,4 +57,35 @@ export const UpdateOrganizationSettingsSchema = z
   .strict();
 
 export type OrganizationSettings = z.infer<typeof OrganizationSettingsSchema>;
+
+// ── Primeros pasos (onboarding, 01 §6) ─────────────────────────
+/** Pasos para empezar a operar. Se calculan con los datos reales; nunca bloquean nada. */
+export const SetupStepId = z.enum([
+  'organization',
+  'branches',
+  'catalog',
+  'prices',
+  'stock',
+  'cash',
+  'payments',
+  'fiscal',
+  'team',
+  'firstSale',
+]);
+export type SetupStepId = z.infer<typeof SetupStepId>;
+
+export const SetupProgressSchema = z.object({
+  steps: z.array(
+    z.object({
+      id: SetupStepId,
+      done: z.boolean(),
+      /** Los opcionales no cuentan para dar por terminados los primeros pasos. */
+      required: z.boolean(),
+      href: z.string(),
+    }),
+  ),
+  /** Todos los obligatorios hechos. */
+  completed: z.boolean(),
+});
+export type SetupProgress = z.infer<typeof SetupProgressSchema>;
 export type UpdateOrganizationSettings = z.infer<typeof UpdateOrganizationSettingsSchema>;

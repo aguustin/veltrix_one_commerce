@@ -1,16 +1,32 @@
 import { Module } from '@nestjs/common';
+import { AccessModule } from '../access/access.module';
 import { AuditModule } from '../audit/audit.module';
+import { AccountsService } from './accounts.service';
+import { CashFlowService } from './cash-flow.service';
+import { ExpensesService } from './expenses.service';
+import { FinanceBridge } from './finance-common';
+import { FinancePaymentsService } from './finance-payments.service';
 import { FinanceController } from './finance.controller';
 import { ObligationsService } from './obligations.service';
+import { ReconciliationService } from './reconciliation.service';
 
 /**
- * Finanzas (02 §9). Etapa 4: obligación mínima (P01). `ObligationsService` es el contrato con el
- * que los otros módulos originan y anulan obligaciones sin tocar sus filas.
+ * Finanzas (02 §9). `ObligationsService`, `ExpensesService` y `AccountsService` son los contratos
+ * con los que los otros módulos originan y anulan obligaciones, gastos y movimientos sin tocar sus
+ * filas. `FinanceBridge` recibe de Caja lo que Finanzas necesita del efectivo.
  */
 @Module({
-  imports: [AuditModule],
+  imports: [AuditModule, AccessModule],
   controllers: [FinanceController],
-  providers: [ObligationsService],
-  exports: [ObligationsService],
+  providers: [
+    ObligationsService,
+    ExpensesService,
+    AccountsService,
+    FinancePaymentsService,
+    ReconciliationService,
+    CashFlowService,
+    FinanceBridge,
+  ],
+  exports: [ObligationsService, ExpensesService, AccountsService, FinanceBridge],
 })
 export class FinanceModule {}

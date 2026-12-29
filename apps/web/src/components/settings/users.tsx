@@ -79,7 +79,9 @@ export function UsersPage() {
             <span className="text-ink-3">{t('common.none')}</span>
           ) : (
             m.branches
-              .map((x) => (x.id === m.defaultBranchId ? t('users.defaultBranch', { branch: x.name }) : x.name))
+              .map((x) =>
+                x.id === m.defaultBranchId ? t('users.defaultBranch', { branch: x.name }) : x.name,
+              )
               .join(', ')
           ),
       },
@@ -137,11 +139,7 @@ export function UsersPage() {
             >
               {t('users.assignRole')}
             </MenuItem>
-            <MenuItem
-              icon={Store}
-              disabled={m.status !== 'active'}
-              onSelect={() => setPlacing(m)}
-            >
+            <MenuItem icon={Store} disabled={m.status !== 'active'} onSelect={() => setPlacing(m)}>
               {t('users.assignBranches')}
             </MenuItem>
             {canSeePermissions ? (
@@ -214,7 +212,13 @@ export function UsersPage() {
  * Sucursales en las que trabaja el miembro y su predeterminada (alcance "sucursal", D09). Quien no
  * administra sucursales solo puede tocar las que tiene asignadas: la API lo valida.
  */
-function AssignBranchesDialog({ member, onClose }: { member: AccessMemberDto; onClose: () => void }) {
+function AssignBranchesDialog({
+  member,
+  onClose,
+}: {
+  member: AccessMemberDto;
+  onClose: () => void;
+}) {
   const t = useTranslations();
   const queryClient = useQueryClient();
   const { showError } = useErrors();

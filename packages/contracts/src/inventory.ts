@@ -38,6 +38,8 @@ export const StockOperationKind = z.enum([
   'reversal',
   /** Devolución a proveedor (Compras). */
   'return_out',
+  /** Entrega de una venta (Ventas). */
+  'sale',
 ]);
 export const StockOperationStatus = z.enum(['pending_approval', 'posted', 'rejected', 'reversed']);
 export const StockReservationStatus = z.enum(['active', 'released', 'consumed', 'expired']);

@@ -1,7 +1,7 @@
 'use client';
 
 import type { Preferences } from '@commerce/contracts';
-import { Card, Combobox, Field, PageHeader, Segmented, Select } from '@commerce/ui';
+import { Card, Combobox, Field, PageHeader, Segmented, Select, Switch } from '@commerce/ui';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { usePreferences, useSession } from '@/components/session';
@@ -77,6 +77,18 @@ export function PreferencesPage() {
               placeholder={t('default', { value: me.effective.timezone.replaceAll('_', ' ') })}
             />
           </Field>
+          <label className="flex max-w-120 items-start justify-between gap-4 text-sm">
+            <span>
+              <span className="block font-medium">{t('notifyByEmail')}</span>
+              <span className="text-ink-3 block text-xs">
+                {t('notifyByEmailHint', { email: me.member.email })}
+              </span>
+            </span>
+            <Switch
+              checked={values.notifyByEmail}
+              onCheckedChange={(notifyByEmail) => change({ notifyByEmail })}
+            />
+          </label>
         </div>
       </Card>
     </>

@@ -72,6 +72,17 @@ interface Resolved {
   tracksSerials: boolean;
 }
 
+/**
+ * Operaciones que no se valorizan con el promedio: el ingreso trae su propio costo (capa) y los
+ * movimientos internos no cambian el valor de la existencia.
+ */
+const NOT_VALUED = new Set<StockOperationKind>([
+  'receipt',
+  'transfer_out',
+  'transfer_in',
+  'reclassify',
+]);
+
 /** Operaciones cuyas salidas no pueden consumir lo reservado (02 §3). */
 const GUARD_AVAILABLE = new Set<StockOperationKind>([
   'issue',
@@ -79,6 +90,7 @@ const GUARD_AVAILABLE = new Set<StockOperationKind>([
   'reclassify',
   'reversal',
   'return_out',
+  'sale',
 ]);
 
 /**
@@ -485,6 +497,121 @@ export class StockEngine {
     await tx.stockCostLayer.createMany({
       data: layers.map((l) => ({ id: newId(), organizationId, occurredAt, ...l })),
     });
+    await this.reaverage(tx, layers);
+  }
+
+  /**
+   * Costo promedio ponderado (P05). Las capas llegan con su movimiento ya confirmado, así que la
+   * existencia anterior es la actual menos lo que entra: promedio = (anterior × promedio + entrada
+   * × costo) / actual. Una capa negativa (reversión de un ingreso) retira su aporte. Sin costo en
+   * moneda base la capa no cambia el promedio. Si la existencia queda en cero o menos, se conserva.
+   */
+  private async reaverage(
+    tx: Tx,
+    layers: { variantId: string; quantity: string; unitCostBase: string | null }[],
+  ) {
+    const org = currentOrganizationId();
+    const byVariant = new Map<string, { quantity: Dec; value: Dec }>();
+    for (const l of layers) {
+      if (l.unitCostBase === null) continue;
+      const q = new D(l.quantity);
+      const acc = byVariant.get(l.variantId) ?? { quantity: new D(0), value: new D(0) };
+      byVariant.set(l.variantId, {
+        quantity: acc.quantity.plus(q),
+        value: acc.value.plus(q.times(l.unitCostBase)),
+      });
+    }
+    for (const variantId of [...byVariant.keys()].sort()) {
+      const { quantity: q, value } = byVariant.get(variantId)!;
+      if (q.isZero()) continue;
+      await tx.$executeRaw`
+        INSERT INTO stock_cost (id, organization_id, variant_id, quantity, updated_at)
+        VALUES (${newId()}::uuid, ${org}::uuid, ${variantId}::uuid, 0, now())
+        ON CONFLICT (organization_id, variant_id) DO NOTHING`;
+      const [row] = await tx.$queryRaw<{ quantity: string; average_cost: string | null }[]>`
+        SELECT quantity::text AS quantity, average_cost::text AS average_cost FROM stock_cost
+        WHERE organization_id = ${org}::uuid AND variant_id = ${variantId}::uuid FOR UPDATE`;
+      const total = new D(row!.quantity);
+      if (total.lte(0)) continue;
+      const before = D.max(total.minus(q), 0);
+      const average =
+        row!.average_cost === null || before.isZero()
+          ? q.gt(0)
+            ? value.div(q)
+            : null
+          : before.times(row!.average_cost).plus(value).div(total);
+      if (average === null || average.lt(0)) continue;
+      await tx.$executeRaw`
+        UPDATE stock_cost SET average_cost = ${average.toDecimalPlaces(6).toFixed()}::numeric,
+          updated_at = now()
+        WHERE organization_id = ${org}::uuid AND variant_id = ${variantId}::uuid`;
+    }
+  }
+
+  /**
+   * Suma lo confirmado a la existencia valorizada de cada artículo y, salvo en ingresos y
+   * movimientos internos, registra el costo del movimiento con el promedio vigente. Un artículo por
+   * vez y siempre en el mismo orden, para no cruzar bloqueos con otras operaciones.
+   */
+  private async value(
+    tx: Tx,
+    op: {
+      id: string;
+      kind: StockOperationKind;
+      branchId: string;
+      reversalOfId: string | null;
+      sourceType: string | null;
+      sourceId: string | null;
+      movements: { id: string; warehouseId: string; variantId: string; quantity: Dec }[];
+    },
+    occurredAt: Date,
+  ) {
+    const org = currentOrganizationId();
+    let valued = !NOT_VALUED.has(op.kind);
+    if (valued && op.kind === 'reversal' && op.reversalOfId) {
+      const original = await tx.stockOperation.findUnique({
+        where: { id: op.reversalOfId },
+        select: { kind: true },
+      });
+      valued = !original || !NOT_VALUED.has(original.kind);
+    }
+    const byVariant = new Map<string, Dec>();
+    for (const m of op.movements)
+      byVariant.set(m.variantId, (byVariant.get(m.variantId) ?? new D(0)).plus(m.quantity));
+    const average = new Map<string, string | null>();
+    for (const variantId of [...byVariant.keys()].sort()) {
+      const [row] = await tx.$queryRaw<{ average_cost: string | null }[]>`
+        INSERT INTO stock_cost (id, organization_id, variant_id, quantity, updated_at)
+        VALUES (${newId()}::uuid, ${org}::uuid, ${variantId}::uuid,
+          ${byVariant.get(variantId)!.toFixed()}::numeric, now())
+        ON CONFLICT (organization_id, variant_id)
+        DO UPDATE SET quantity = stock_cost.quantity + EXCLUDED.quantity, updated_at = now()
+        RETURNING average_cost::text AS average_cost`;
+      average.set(variantId, row?.average_cost ?? null);
+    }
+    if (!valued) return;
+    const entries = op.movements
+      .filter((m) => !m.quantity.isZero())
+      .map((m) => {
+        const cost = average.get(m.variantId) ?? null;
+        return {
+          id: newId(),
+          organizationId: org,
+          movementId: m.id,
+          operationId: op.id,
+          kind: op.kind,
+          branchId: op.branchId,
+          warehouseId: m.warehouseId,
+          variantId: m.variantId,
+          quantity: m.quantity,
+          unitCost: cost,
+          amount: cost === null ? null : m.quantity.times(cost).toDecimalPlaces(4),
+          sourceType: op.sourceType,
+          sourceId: op.sourceId,
+          occurredAt,
+        };
+      });
+    if (entries.length) await tx.stockValuationEntry.createMany({ data: entries });
   }
 
   /**
@@ -544,6 +671,7 @@ export class StockEngine {
       }
     }
     const now = this.clock.now();
+    await this.value(tx, op, now);
     await tx.stockOperation.update({
       where: { id: op.id },
       data: { status: 'posted', postedAt: now, postedBy: actor, version: { increment: 1 } },

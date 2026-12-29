@@ -8,6 +8,7 @@ import { DenialHub } from './errors/denials';
 import { ErrorReporter, LogErrorReporter } from './errors/error-reporter';
 import { ProblemDetailsFilter } from './errors/problem.filter';
 import { MailModule } from './mail/mail';
+import { Metrics, metrics } from './observability/metrics';
 import { ConsumerRegistry } from './outbox/consumer-registry';
 import { EventConsumerRunner } from './outbox/event-consumer-runner';
 import { Outbox } from './outbox/outbox';
@@ -15,6 +16,7 @@ import { JobRegistry } from './queue/job-registry';
 import { QueueService } from './queue/queue.service';
 import { Scheduler } from './queue/scheduler';
 import { RedisModule } from './redis/redis.module';
+import { IntegrationClientChanges } from './security/integration-client-changes';
 import { SecurityEvents } from './security/security-events';
 
 /** Infraestructura transversal compartida por los entrypoints HTTP y worker. */
@@ -23,10 +25,12 @@ import { SecurityEvents } from './security/security-events';
   imports: [ConfigModule, DbModule, RedisModule, MailModule],
   providers: [
     clockProvider,
+    { provide: Metrics, useValue: metrics },
     { provide: ErrorReporter, useClass: LogErrorReporter },
     { provide: APP_FILTER, useClass: ProblemDetailsFilter },
     DenialHub,
     SecurityEvents,
+    IntegrationClientChanges,
     Outbox,
     ConsumerRegistry,
     EventConsumerRunner,
@@ -36,8 +40,10 @@ import { SecurityEvents } from './security/security-events';
   ],
   exports: [
     clockProvider,
+    Metrics,
     DenialHub,
     SecurityEvents,
+    IntegrationClientChanges,
     ErrorReporter,
     Outbox,
     ConsumerRegistry,

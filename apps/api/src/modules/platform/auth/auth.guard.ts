@@ -5,6 +5,7 @@ import type { FastifyRequest } from 'fastify';
 import { IS_PUBLIC } from '../../../core/auth/public.decorator';
 import { requestContext } from '../../../core/context/request-context';
 import { AppError } from '../../../core/errors/app-error';
+import { IntegrationClientAuth } from '../integration/client-auth';
 import { MemberSyncService } from '../members/member-sync.service';
 import { IDENTITY_PROVIDER, type IdentityProvider, type VerifiedIdentity } from '../ports';
 import { TenantResolver } from '../tenancy/tenant-resolver';
@@ -22,6 +23,7 @@ export class AuthGuard implements CanActivate {
     @Inject(IDENTITY_PROVIDER) private readonly identityProvider: IdentityProvider,
     private readonly tenants: TenantResolver,
     private readonly members: MemberSyncService,
+    private readonly clients: IntegrationClientAuth,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -37,6 +39,18 @@ export class AuthGuard implements CanActivate {
 
     const identity = await this.identityProvider.verifyAccessToken(token);
     if (!identity.platformOrgId) throw new AppError(ErrorCode.organizationRequired);
+    if (identity.client) {
+      // Otro producto (C09): actúa con la cuenta técnica de su cliente de integración.
+      const org = await this.tenants.resolveActive(identity.platformOrgId);
+      await this.clients.authenticate(
+        org.id,
+        identity.platformOrgId,
+        identity.client.clientId,
+        context.switchToHttp().getResponse(),
+      );
+      req.identity = identity;
+      return true;
+    }
     if (identity.productAccess === false) throw new AppError(ErrorCode.commerceAccessRequired);
 
     const org = await this.tenants.resolveActive(identity.platformOrgId);

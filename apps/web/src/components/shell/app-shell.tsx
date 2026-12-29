@@ -13,6 +13,7 @@ import { BranchSwitcher } from './branch-switcher';
 import { Palette } from './palette';
 import { ShortcutsDialog } from './shortcuts-dialog';
 import { Sidebar } from './sidebar';
+import { NotificationsBell } from './notifications';
 import { UserMenu } from './user-menu';
 import { useShortcuts } from './use-shortcuts';
 
@@ -92,6 +93,7 @@ export function AppShell({
         >
           {'?'}
         </Button>
+        <NotificationsBell />
         <UserMenu />
       </header>
 

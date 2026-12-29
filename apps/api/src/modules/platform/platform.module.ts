@@ -11,6 +11,7 @@ import { MemberSyncService } from './members/member-sync.service';
 import { OrganizationSyncService } from './tenancy/organization-sync.service';
 import { TenantResolver } from './tenancy/tenant-resolver';
 import { AuthGuard } from './auth/auth.guard';
+import { IntegrationClientAuth } from './integration/client-auth';
 import { SecurityEventReporter } from './security/security-event-reporter';
 
 /** Integración con la plataforma Veltrix. Único módulo que conoce adaptadores concretos. */
@@ -26,7 +27,14 @@ import { SecurityEventReporter } from './security/security-event-reporter';
     MemberMaintenance,
     AuthGuard,
     SecurityEventReporter,
+    IntegrationClientAuth,
   ],
-  exports: [AuthGuard, OrganizationSyncService, MemberSyncService, PlatformEventReceiver],
+  exports: [
+    IntegrationClientAuth,
+    AuthGuard,
+    OrganizationSyncService,
+    MemberSyncService,
+    PlatformEventReceiver,
+  ],
 })
 export class PlatformModule {}

@@ -34,6 +34,20 @@ if (!flags.has('--skip-images')) {
       ['build', '-f', `docker/${app}.Dockerfile`, '-t', `veltrix-commerce-${app}:ci`, '.'],
     ]);
   }
+  steps.push([
+    'Imagen migrate',
+    'docker',
+    [
+      'build',
+      '-f',
+      'docker/api.Dockerfile',
+      '--target',
+      'migrate',
+      '-t',
+      'veltrix-commerce-migrate:ci',
+      '.',
+    ],
+  ]);
 }
 
 const started = Date.now();

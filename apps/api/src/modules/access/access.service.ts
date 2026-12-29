@@ -104,7 +104,8 @@ export class AccessService {
         branches: { where: { branch: { isActive: true } }, select: { branchId: true } },
       },
     });
-    if (!member || member.status !== 'active') throw new AppError(ErrorCode.commerceAccessRequired);
+    if (!member || (member.status !== 'active' && member.status !== 'integration'))
+      throw new AppError(ErrorCode.commerceAccessRequired);
     const org = await tx.organizationRef.findFirstOrThrow({ select: { entitlements: true } });
     const features = new Set((org.entitlements as { features?: string[] } | null)?.features ?? []);
     const input = {

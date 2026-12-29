@@ -5,7 +5,11 @@ import { allocateCharges, documentTotals, lineAmounts, unitCost } from './purcha
 
 describe('allocateCharges', () => {
   it('reparte en proporción al neto y la suma es exacta', () => {
-    expect(allocateCharges(['100', '200', '700'], '100', 'ARS')).toEqual(['10.00', '20.00', '70.00']);
+    expect(allocateCharges(['100', '200', '700'], '100', 'ARS')).toEqual([
+      '10.00',
+      '20.00',
+      '70.00',
+    ]);
     expect(allocateCharges(['1', '1', '1'], '100', 'ARS')).toEqual(['33.34', '33.33', '33.33']);
     expect(allocateCharges(['0', '0'], '10', 'ARS')).toEqual(['5.00', '5.00']);
   });
@@ -30,7 +34,10 @@ describe('allocateCharges', () => {
 describe('importes', () => {
   it('calcula neto, IVA y totales por alícuota', () => {
     expect(
-      lineAmounts({ quantity: '3', unitPrice: '10.555', discountPercent: '10', ivaRate: 'iva_21' }, 'ARS'),
+      lineAmounts(
+        { quantity: '3', unitPrice: '10.555', discountPercent: '10', ivaRate: 'iva_21' },
+        'ARS',
+      ),
     ).toEqual({ net: '28.50', tax: '5.99', total: '34.49' });
     const t = documentTotals(
       [

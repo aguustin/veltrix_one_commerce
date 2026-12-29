@@ -146,7 +146,25 @@ export const visibleModules = ({ can, hasFeature }: AccessView): AppModule[] =>
     (m) => (!m.permission || can(m.permission)) && (!m.feature || hasFeature(m.feature)),
   );
 
-export type SettingsPage = 'me' | 'organization' | 'branches' | 'users' | 'roles' | 'overrides' | 'audit';
+export type SettingsPage =
+  | 'me'
+  | 'organization'
+  | 'branches'
+  | 'integrations'
+  | 'users'
+  | 'roles'
+  | 'overrides'
+  | 'audit'
+  | 'salesSettings'
+  | 'fiscal'
+  | 'priceLists'
+  | 'promotions'
+  | 'inventorySettings'
+  | 'purchasingSettings'
+  | 'cashSettings'
+  | 'paymentProviders'
+  | 'financeSettings'
+  | 'financeAccounts';
 
 export interface SettingsEntry {
   id: SettingsPage;
@@ -166,6 +184,39 @@ export const SETTINGS_GROUPS: { id: string; entries: SettingsEntry[] }[] = [
         anyOf: ['settings.organization.manage'],
       },
       { id: 'branches', href: '/settings/branches', anyOf: ['settings.branches.manage'] },
+      {
+        id: 'integrations',
+        href: '/settings/integrations',
+        anyOf: ['settings.organization.manage'],
+      },
+    ],
+  },
+  // Configuraciones comerciales y reglas operativas: viven en cada módulo (su dueño), acá se reúnen.
+  {
+    id: 'operation',
+    entries: [
+      { id: 'salesSettings', href: '/sales/settings', anyOf: ['settings.organization.manage'] },
+      { id: 'fiscal', href: '/sales/fiscal', anyOf: ['settings.organization.manage'] },
+      { id: 'priceLists', href: '/catalog/price-lists', anyOf: ['catalog.prices.manage'] },
+      { id: 'promotions', href: '/catalog/promotions', anyOf: ['catalog.promotions.manage'] },
+      {
+        id: 'inventorySettings',
+        href: '/inventory/settings',
+        anyOf: ['settings.organization.manage'],
+      },
+      {
+        id: 'purchasingSettings',
+        href: '/purchasing/settings',
+        anyOf: ['settings.organization.manage'],
+      },
+      { id: 'cashSettings', href: '/cash/settings', anyOf: ['cash.treasury.manage'] },
+      {
+        id: 'paymentProviders',
+        href: '/payments/providers',
+        anyOf: ['payments.providers.manage'],
+      },
+      { id: 'financeSettings', href: '/finance', anyOf: ['finance.manage'] },
+      { id: 'financeAccounts', href: '/finance/accounts', anyOf: ['finance.accounts.manage'] },
     ],
   },
   {

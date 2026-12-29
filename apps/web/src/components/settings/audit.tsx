@@ -156,10 +156,7 @@ export function AuditPageView() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <PageHeader
-        title={t('title')}
-        description={t('description')}
-      />
+      <PageHeader title={t('title')} description={t('description')} />
       <div className="mb-3">
         <Segmented
           label={t('viewLabel')}

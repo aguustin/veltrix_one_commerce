@@ -103,6 +103,9 @@ const CATALOG = {
   // Finanzas (02 §9)
   'finance.view': flag('finance'),
   'finance.manage': flag('finance', 'finance.view'),
+  'finance.pay': flag('finance', 'finance.view'),
+  'finance.accounts.manage': flag('finance', 'finance.view'),
+  'finance.reconcile': flag('finance', 'finance.view'),
 
   // Reportes (02 §10)
   'reports.view': scoped('reports'),
@@ -149,9 +152,10 @@ export interface RoleTemplate {
 const ACCESS_ADMIN: readonly PermissionKey[] = ['roles.manage', 'members.manage'];
 
 const ALL_OPERATIONS = Object.fromEntries(
-  PERMISSION_KEYS.filter((k) => !PERMISSIONS[k].exception && !ACCESS_ADMIN.includes(k)).map(
-    (k) => [k, 'org'],
-  ),
+  PERMISSION_KEYS.filter((k) => !PERMISSIONS[k].exception && !ACCESS_ADMIN.includes(k)).map((k) => [
+    k,
+    'org',
+  ]),
 ) as PermissionGrants;
 
 export const ROLE_TEMPLATES: RoleTemplate[] = [

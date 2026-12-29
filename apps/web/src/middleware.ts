@@ -19,6 +19,6 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Todo excepto: raíz pública, BFF, API, estáticos.
-  matcher: ['/((?!$|auth/|api/|_next/|favicon.ico|icon.svg).+)'],
+  // Todo excepto: raíz pública, BFF, API, salud, estáticos.
+  matcher: ['/((?!$|auth/|api/|_next/|healthz|favicon.ico|icon.svg).+)'],
 };

@@ -49,6 +49,11 @@ export class SystemDb {
     return rows[0]?.n ?? 0;
   }
 
+  /** Conteos operativos entre organizaciones para /metrics (sin datos de negocio). */
+  async opsSnapshot(): Promise<{ metric: string; value: number }[]> {
+    return this.prisma.client.$queryRaw`SELECT metric, value FROM app_ops_snapshot()`;
+  }
+
   async ping(): Promise<void> {
     await this.prisma.client.$queryRaw`SELECT 1`;
   }

@@ -12,6 +12,10 @@ export const QueueName = {
   email: 'email',
   /** Importaciones y exportaciones: pueden durar minutos. */
   exchange: 'exchange',
+  /** Entregas de webhooks a otros productos (E9): separadas para que un destino lento no demore nada. */
+  webhooks: 'webhooks',
+  /** Análisis antivirus de archivos subidos. */
+  files: 'files',
 } as const;
 
 export type QueueName = (typeof QueueName)[keyof typeof QueueName];

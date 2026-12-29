@@ -124,6 +124,7 @@ function ScopeText({ list: l }: { list: PriceListDto }) {
   const t = useTranslations();
   if (l.scope === 'branch') return <>{l.branch?.name}</>;
   if (l.scope === 'channel' && l.channel) return <>{t(`organization.channels.${l.channel}`)}</>;
+  if (l.scope === 'customer') return <>{t('catalog.scopes.customer')}</>;
   return <>{t('catalog.scopes.general')}</>;
 }
 

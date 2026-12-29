@@ -148,9 +148,7 @@ describe('excepciones por usuario', () => {
   it('una excepción vencida no tiene efecto, ni siquiera en el instante exacto', () => {
     expect(run(base, { overrides: [o('grant', 'org', now)] })['sales.view'].scope).toBe('branch');
     const later = new Date(now.getTime() + 1);
-    expect(run(base, { overrides: [o('grant', 'org', later)] })['sales.view'].scope).toBe(
-      'org',
-    );
+    expect(run(base, { overrides: [o('grant', 'org', later)] })['sales.view'].scope).toBe('org');
   });
 
   it('no alcanzan a quien no tiene rol ni degradan al administrador', () => {
@@ -175,9 +173,7 @@ describe('alcances sobre registros por sucursal', () => {
 
   it('own, branch y org incluyen exactamente lo documentado', () => {
     const seen = (scope: PermissionScope) =>
-      records
-        .filter((r) => isWithinScope(scope, who, r))
-        .map((r) => `${r.ownerId}/${r.branchId}`);
+      records.filter((r) => isWithinScope(scope, who, r)).map((r) => `${r.ownerId}/${r.branchId}`);
     expect(seen('none')).toEqual([]);
     expect(seen('own')).toEqual(['u/b1', 'u/b2', 'u/null']);
     expect(seen('branch')).toEqual(['u/b1', 'u/b2', 'u/null', 'x/b1', 'null/b1']);

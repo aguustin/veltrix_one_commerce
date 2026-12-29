@@ -47,6 +47,8 @@ export class EventConsumerRunner implements OnModuleInit {
 
             const event = await tx.domainEvent.findFirst({ where: { id: data.eventId } });
             if (!event) throw new Error(`Evento ${data.eventId} no encontrado`);
+            // Lo que produzca el consumidor conserva la correlación del evento que lo originó.
+            requestContext.require().correlationId = event.correlationId ?? undefined;
             await consumer.handle(event, tx);
             return 'processed' as const;
           },

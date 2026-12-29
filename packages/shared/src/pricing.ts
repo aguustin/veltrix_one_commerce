@@ -43,10 +43,14 @@ const money = (value: Dec, decimals: number): string =>
 
 // ── Listas de precios ─────────────────────────────────────────
 
-export type PriceListScope = 'general' | 'branch' | 'channel';
+export type PriceListScope = 'general' | 'branch' | 'channel' | 'customer';
 
-/** Especificidad de cada alcance (P03). Cliente (5) y grupo de clientes (4) se suman en E5. */
+/**
+ * Especificidad de cada alcance (P03). Las listas de clientes sólo aplican asignadas a un cliente
+ * o a su grupo, y entre ellas gana la del cliente (`PricingContext.customerListIds`).
+ */
 export const SCOPE_SPECIFICITY: Record<PriceListScope, number> = {
+  customer: 4,
   channel: 3,
   branch: 2,
   general: 1,
@@ -73,6 +77,8 @@ export interface PricingContext {
   currency: string;
   branchId: string | null;
   channel: string | null;
+  /** Listas asignadas: primero la del cliente, después la de su grupo. */
+  customerListIds?: readonly string[];
 }
 
 const within = (at: number, from: string | null, to: string | null): boolean =>
@@ -84,6 +90,7 @@ export function applicableLists(
   ctx: PricingContext,
 ): PriceListCandidate[] {
   const at = Date.parse(ctx.at);
+  const assigned = new Map((ctx.customerListIds ?? []).map((id, i) => [id, i]));
   return lists
     .filter(
       (l) =>
@@ -92,11 +99,13 @@ export function applicableLists(
         within(at, l.validFrom, l.validTo) &&
         (l.scope === 'general' ||
           (l.scope === 'branch' && l.branchId !== null && l.branchId === ctx.branchId) ||
-          (l.scope === 'channel' && l.channel !== null && l.channel === ctx.channel)),
+          (l.scope === 'channel' && l.channel !== null && l.channel === ctx.channel) ||
+          (l.scope === 'customer' && assigned.has(l.id))),
     )
     .sort(
       (a, b) =>
         SCOPE_SPECIFICITY[b.scope] - SCOPE_SPECIFICITY[a.scope] ||
+        (assigned.get(a.id) ?? 0) - (assigned.get(b.id) ?? 0) ||
         b.priority - a.priority ||
         Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
         (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),

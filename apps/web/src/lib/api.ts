@@ -6,6 +6,7 @@ import type {
   MyPermissions,
   OrganizationSettings,
   ProblemDetails,
+  SetupProgress,
 } from '@commerce/contracts';
 import { env } from '@/env';
 import { currentSession, ensureFresh, type Session } from './session';
@@ -73,6 +74,14 @@ export const getAccess = cache(async (): Promise<ApiResult<MyPermissions> | null
 });
 
 /** Configuración de la organización (solo para quien la administra). */
+export const getSetupProgress = cache(async (): Promise<ApiResult<SetupProgress> | null> => {
+  try {
+    return await readJson<SetupProgress>(await currentSession(), 'settings/setup');
+  } catch {
+    return { ok: false, status: 503, problem: null };
+  }
+});
+
 export const getOrganizationSettings = cache(
   async (): Promise<ApiResult<OrganizationSettings> | null> => {
     try {

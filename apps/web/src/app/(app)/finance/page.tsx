@@ -1,15 +1,10 @@
 import { getTranslations } from 'next-intl/server';
-import { Gate } from '@/components/gate';
-import { ObligationsPage } from '@/components/finance/obligations';
+import { FinanceOverviewPage } from '@/components/finance/overview';
 
 export async function generateMetadata() {
-  return { title: (await getTranslations('finance'))('obligations.title') };
+  return { title: (await getTranslations('finance'))('overview.title') };
 }
 
 export default function Page() {
-  return (
-    <Gate anyOf={['finance.view']}>
-      <ObligationsPage />
-    </Gate>
-  );
+  return <FinanceOverviewPage />;
 }

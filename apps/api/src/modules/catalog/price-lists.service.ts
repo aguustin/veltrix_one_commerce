@@ -612,6 +612,104 @@ export class PriceListsService {
     });
   }
 
+  // ── Por contrato (Ventas) ────────────────────────────────────
+  /**
+   * Precios y promociones de un carrito dentro de la transacción de Ventas: misma resolución que
+   * el simulador (P03), con las listas del cliente y de su grupo. Una línea con precio cambiado
+   * (excepción) usa ese precio para las promociones.
+   */
+  async cartPrices(
+    tx: Tx,
+    input: {
+      currency: string;
+      branchId: string;
+      channel: string;
+      customerListIds: string[];
+      lines: { presentationId: string; quantity: string; unitPrice: string | null }[];
+    },
+  ) {
+    const at = new Date().toISOString();
+    const ctx = {
+      at,
+      currency: input.currency,
+      branchId: input.branchId,
+      channel: input.channel,
+      customerListIds: input.customerListIds,
+    };
+    const presentations = await tx.presentation.findMany({
+      where: { id: { in: input.lines.map((l) => l.presentationId) } },
+      include: { variant: { include: { product: true } } },
+    });
+    const byId = new Map(presentations.map((p) => [p.id, p]));
+    const lists = await tx.priceList.findMany({
+      where: { isActive: true, currency: input.currency },
+    });
+    const ordered = applicableLists(lists.map(toCandidate), ctx);
+    const prices = await this.pricesFor(
+      tx,
+      ordered.map((l) => l.id),
+      presentations.map((p) => ({
+        id: p.variant.productId,
+        variants: [{ id: p.variantId, presentations: [{ id: p.id }] }],
+      })),
+    );
+    const listName = new Map(lists.map((l) => [l.id, l.name]));
+    const categories = await tx.category.findMany({
+      select: { id: true, parentId: true, name: true },
+    });
+    const { chain } = categoryPaths(categories);
+    const resolved = input.lines.map((l) => {
+      const p = byId.get(l.presentationId);
+      const r = p
+        ? resolvePrice(
+            {
+              productId: p.variant.productId,
+              variantId: p.variantId,
+              presentationId: p.id,
+              factor: p.factor.toFixed(),
+            },
+            ordered,
+            (id) => prices.get(id),
+          )
+        : null;
+      return { l, p, r, unitPrice: l.unitPrice ?? r?.price ?? null };
+    });
+    const cart: CartLine[] = resolved
+      .map((x, i) => ({ ...x, i }))
+      .filter((x) => x.p && x.unitPrice !== null)
+      .map(({ l, p, unitPrice, i }) => ({
+        key: String(i),
+        productId: p!.variant.productId,
+        variantId: p!.variantId,
+        presentationId: p!.id,
+        categoryIds: p!.variant.product.categoryId
+          ? (chain.get(p!.variant.product.categoryId) ?? [])
+          : [],
+        brandId: p!.variant.product.brandId,
+        quantity: l.quantity,
+        unitPrice: unitPrice!,
+      }));
+    const promos = await this.promotions.inputs(tx);
+    const applied = applyPromotions(cart, promos, ctx);
+    const promoName = new Map(promos.map((p) => [p.id, p.name]));
+    const defaultTaxIncluded = ordered[0]?.taxIncluded ?? true;
+    return resolved.map(({ r, unitPrice }, i) => {
+      const line = applied.lines.find((x) => x.key === String(i));
+      return {
+        listPrice: r?.price ?? null,
+        priceList: r ? { id: r.priceListId, name: listName.get(r.priceListId) ?? '' } : null,
+        taxIncluded: r?.taxIncluded ?? defaultTaxIncluded,
+        unitPrice,
+        promotionDiscount: line?.discount ?? '0',
+        promotions: (line?.promotions ?? []).map((x) => ({
+          id: x.promotionId,
+          name: promoName.get(x.promotionId) ?? '',
+          discount: x.discount,
+        })),
+      };
+    });
+  }
+
   // ── Comunes ──────────────────────────────────────────────────
   private actor(): string | null {
     return this.access.current().memberId;
