@@ -603,7 +603,10 @@
         "accounts": {
           "manage": "Gestionar cuentas bancarias y billeteras"
         },
-        "reconcile": "Conciliar extractos bancarios"
+        "reconcile": "Conciliar extractos bancarios",
+        "rates": {
+          "manage": "Cargar y corregir cotizaciones"
+        }
       }
     }
   },
@@ -1077,7 +1080,10 @@
       "platform_event_retried": "Reintentó un evento de la plataforma",
       "sale_draft_received": "Recibió un pedido desde otra app",
       "external_link_created": "Vinculó con otra app",
-      "integration_client_reactivated": "Reactivó una integración"
+      "integration_client_reactivated": "Reactivó una integración",
+      "exchange_rate_created": "cargó una cotización",
+      "exchange_rate_updated": "corrigió una cotización",
+      "exchange_rate_deleted": "eliminó una cotización"
     }
   },
   "context": {
@@ -2333,7 +2339,9 @@
       "thresholdHint": "0: todas las órdenes necesitan aprobación.",
       "defaultTerm": "Plazo de pago predeterminado (días)",
       "defaultTermHint": "Para proveedores sin plazo propio: define el vencimiento de sus facturas."
-    }
+    },
+    "suggestedRate": "Cotización del {date}: {rate}",
+    "useSuggestedRate": "Usar"
   },
   "finance": {
     "obligations": {
@@ -2403,7 +2411,8 @@
       "payments": "Pagos y cobros",
       "incomes": "Ingresos",
       "accounts": "Cuentas",
-      "reconciliation": "Conciliación"
+      "reconciliation": "Conciliación",
+      "rates": "Cotizaciones"
     },
     "expenses": {
       "title": "Gastos",
@@ -2640,7 +2649,9 @@
         "amountIn": "Importe en {currency}",
         "date": "Fecha",
         "reference": "Referencia"
-      }
+      },
+      "suggested": "Según la cotización del {date}: {amount}",
+      "useSuggested": "Usar"
     },
     "movements": {
       "title": "Movimientos",
@@ -2764,6 +2775,30 @@
         "reference": "Referencia",
         "file": "Archivo",
         "csv": "Contenido del CSV"
+      }
+    },
+    "rates": {
+      "title": "Cotizaciones",
+      "description": "Cuántos {base} vale cada moneda en cada fecha. Se proponen al cargar documentos en otra moneda y se usan para convertir reportes.",
+      "noBase": "Definí la moneda base de la organización para cargar cotizaciones.",
+      "new": "Nueva cotización",
+      "editTitle": "Cotización de {currency} del {date}",
+      "deleteTitle": "¿Eliminar la cotización?",
+      "deleteBody": "Los documentos ya cargados conservan su propia tasa. Los reportes usarán la cotización anterior más reciente.",
+      "deleted": "Cotización eliminada",
+      "empty": "Todavía no hay cotizaciones",
+      "emptyBody": "Cargá la cotización de cada moneda que uses. Si falta la de un día, se usa la anterior más reciente.",
+      "allCurrencies": "Todas las monedas",
+      "rateHint": "Cuántos {base} vale 1 {currency}.",
+      "manual": "Manual",
+      "automatic": "Automática ({source})",
+      "fields": {
+        "currency": "Moneda",
+        "rateDate": "Fecha",
+        "rate": "Cotización",
+        "source": "Origen",
+        "note": "Nota",
+        "updated": "Última modificación"
       }
     }
   },
@@ -3830,7 +3865,9 @@
       },
       "warehouse": "Depósito",
       "allWarehouses": "Todos los depósitos",
-      "idleDays": "Sin venta desde"
+      "idleDays": "Sin venta desde",
+      "convert": "Convertir a {base}",
+      "convertHint": "Suma todas las monedas en {base} con las cotizaciones de Finanzas."
     },
     "meta": {
       "range": "Del {from} al {to}",
@@ -4037,7 +4074,10 @@
       "currency": "Moneda",
       "branch": "Sucursal",
       "allBranches": "Todas las sucursales",
-      "generated": "Generado"
+      "generated": "Generado",
+      "converted": "convertido con cotizaciones",
+      "noRateBefore": "sin cotización antes del",
+      "noRate": "sin cotización cargada; quedó fuera de los importes"
     },
     "dashboard": {
       "customize": "Personalizar tablero",
@@ -4069,6 +4109,14 @@
         "pending_payments": "Cobros pendientes de confirmar",
         "statement_unmatched": "Movimientos bancarios sin conciliar"
       }
+    },
+    "conversion": {
+      "title": "Importes convertidos a {base}",
+      "body": "Lo cerrado se convierte con la cotización de su fecha (o la propia del documento) y los saldos abiertos con la vigente.",
+      "noRate": "{currency}: no tiene cotizaciones; sus importes quedaron fuera.",
+      "noRateBefore": "{currency}: no tiene cotizaciones antes del {date}; lo anterior quedó fuera.",
+      "current": "{currency}: {rate} {base} (del {date})",
+      "manage": "Cargar cotizaciones"
     }
   },
   "notifications": {

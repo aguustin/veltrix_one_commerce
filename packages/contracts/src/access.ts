@@ -106,6 +106,8 @@ const CATALOG = {
   'finance.pay': flag('finance', 'finance.view'),
   'finance.accounts.manage': flag('finance', 'finance.view'),
   'finance.reconcile': flag('finance', 'finance.view'),
+  /** Cotizaciones de moneda (P07): cargar, corregir y borrar. Leerlas no requiere permiso. */
+  'finance.rates.manage': flag('finance', 'finance.view'),
 
   // Reportes (02 §10)
   'reports.view': scoped('reports'),

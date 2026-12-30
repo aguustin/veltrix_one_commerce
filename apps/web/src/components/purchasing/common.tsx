@@ -2,6 +2,7 @@
 
 import {
   IvaRate,
+  type ExchangeRateLookup,
   type InventoryWarehouse,
   type InvoiceMatch,
   type PurchaseInvoiceStatus,
@@ -16,11 +17,11 @@ import {
 import { documentTotals, type AmountLine } from '@commerce/shared';
 import { Badge, Combobox, Field, Input, Select, type Tone } from '@commerce/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useSession } from '@/components/session';
 import { api } from '@/lib/client-api';
-import { decimalField } from '@/lib/decimal';
+import { decimalField, editableDecimal } from '@/lib/decimal';
 import { useDebounced } from '@/lib/use-debounced';
 import { useFormat } from '@/lib/use-format';
 import { useIvaLabel } from '../catalog/common';
@@ -278,10 +279,32 @@ export function useBaseCurrency() {
   return useSession().me.organization.baseCurrency ?? null;
 }
 
-/** Moneda y, si no es la base, tasa de cambio manual del documento (P07). */
+/**
+ * Cotización cargada en Finanzas para una moneda en una fecha: la del día o, si no hay, la anterior
+ * más reciente (P07, D108). Null para la moneda base o sin datos suficientes.
+ */
+export function useRateLookup(currency: string | null | undefined, on: string | null | undefined) {
+  const base = useBaseCurrency();
+  const enabled = !!base && !!currency && /^[A-Z]{3}$/.test(currency) && currency !== base && !!on;
+  return useQuery({
+    queryKey: ['exchange-rates', 'lookup', currency, on],
+    queryFn: () =>
+      api<ExchangeRateLookup>(
+        `finance/exchange-rates/lookup?${new URLSearchParams({ currency: currency!, on: on! })}`,
+      ),
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+/**
+ * Moneda y, si no es la base, tasa de cambio del documento (P07). La tasa la elige quien carga el
+ * documento: la cotización del día de `on` sólo se propone.
+ */
 export function CurrencyFields({
   currency,
   rate,
+  on,
   onCurrency,
   onRate,
   errorOf,
@@ -289,13 +312,20 @@ export function CurrencyFields({
 }: {
   currency: string;
   rate: string;
+  /** Fecha del documento, para proponer la cotización. */
+  on?: string | null;
   onCurrency: (c: string) => void;
   onRate: (r: string) => void;
   errorOf: (path: string) => string | undefined;
   lockCurrency?: boolean;
 }) {
   const t = useTranslations('purchasing');
+  const locale = useLocale();
+  const format = useFormat();
   const base = useBaseCurrency();
+  const lookup = useRateLookup(currency, on);
+  const suggested = lookup.data?.rate && lookup.data.rateDate ? lookup.data : null;
+  const typed = decimalField(rate, 6);
   return (
     <>
       <Field label={t('fields.currency')} required error={errorOf('currency')}>
@@ -310,7 +340,26 @@ export function CurrencyFields({
       {base && currency && currency !== base ? (
         <Field
           label={t('fields.exchangeRate')}
-          hint={t('exchangeRateHint', { currency, base })}
+          hint={
+            <>
+              {t('exchangeRateHint', { currency, base })}
+              {suggested && (!typed || Number(typed) !== Number(suggested.rate)) ? (
+                <span className="block">
+                  {t('suggestedRate', {
+                    date: format.day(suggested.rateDate!),
+                    rate: format.number(Number(suggested.rate)),
+                  })}{' '}
+                  <button
+                    type="button"
+                    className="text-accent-ink font-medium underline"
+                    onClick={() => onRate(editableDecimal(suggested.rate, locale))}
+                  >
+                    {t('useSuggestedRate')}
+                  </button>
+                </span>
+              ) : null}
+            </>
+          }
           error={errorOf('exchangeRate')}
         >
           <Input

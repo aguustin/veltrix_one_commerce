@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import {
   ApplyFinancePaymentSchema,
   CancelExpenseSchema,
@@ -47,12 +47,22 @@ import {
   type UpdateExpenseCategory,
   type UpdateFinanceAccount,
   type UpdateFinanceSettings,
+  CreateExchangeRateSchema,
+  DeleteExchangeRateSchema,
+  ExchangeRateLookupQuerySchema,
+  ExchangeRateQuerySchema,
+  UpdateExchangeRateSchema,
+  type CreateExchangeRate,
+  type ExchangeRateLookupQuery,
+  type ExchangeRateQuery,
+  type UpdateExchangeRate,
 } from '@commerce/contracts';
 import { z } from 'zod';
-import { RequirePermission } from '../../core/auth/access.decorators';
+import { AnyMember, RequirePermission } from '../../core/auth/access.decorators';
 import { ZodPipe } from '../../core/validation/zod.pipe';
 import { AccountsService } from './accounts.service';
 import { CashFlowService } from './cash-flow.service';
+import { ExchangeRatesService } from './exchange-rates.service';
 import { ExpensesService } from './expenses.service';
 import { FinancePaymentsService } from './finance-payments.service';
 import { ObligationsService } from './obligations.service';
@@ -75,7 +85,46 @@ export class FinanceController {
     private readonly payments: FinancePaymentsService,
     private readonly reconciliation: ReconciliationService,
     private readonly flow: CashFlowService,
+    private readonly rates: ExchangeRatesService,
   ) {}
+
+  // ── Cotizaciones (P07) ───────────────────────────────────────
+  @Get('exchange-rates')
+  @RequirePermission('finance.view')
+  listRates(@query(ExchangeRateQuerySchema) q: ExchangeRateQuery) {
+    return this.rates.list(q);
+  }
+
+  /** Cotización que se propone al cargar un documento: la lee cualquier miembro. */
+  @Get('exchange-rates/lookup')
+  @AnyMember()
+  lookupRate(@query(ExchangeRateLookupQuerySchema) q: ExchangeRateLookupQuery) {
+    return this.rates.lookup(q.currency, q.on);
+  }
+
+  @Post('exchange-rates')
+  @RequirePermission('finance.rates.manage')
+  createRate(@body(CreateExchangeRateSchema) input: CreateExchangeRate) {
+    return this.rates.create(input);
+  }
+
+  @Patch('exchange-rates/:id')
+  @RequirePermission('finance.rates.manage')
+  updateRate(
+    @Param('id', Id) id: string,
+    @body(UpdateExchangeRateSchema) input: UpdateExchangeRate,
+  ) {
+    return this.rates.update(id, input);
+  }
+
+  @Delete('exchange-rates/:id')
+  @RequirePermission('finance.rates.manage')
+  removeRate(
+    @Param('id', Id) id: string,
+    @body(DeleteExchangeRateSchema) input: { version: number },
+  ) {
+    return this.rates.remove(id, input.version);
+  }
 
   // ── Obligaciones ─────────────────────────────────────────────
   @Get('obligations')

@@ -2,7 +2,7 @@
  * Puerto de plataforma (docs/05-arquitectura-tecnica.md, docs/03-integracion-veltrix.md).
  *
  * Son interfaces INTERNAS de Commerce: expresan lo que Commerce necesita, no el contrato de la
- * plataforma (todavía sin validar, C01–C10). Sólo el módulo `platform` conoce los adaptadores.
+ * plataforma (todavía sin validar, C01–C10: docs/10-validacion-contratos.md). Sólo el módulo `platform` conoce los adaptadores.
  */
 
 export interface Page<T> {

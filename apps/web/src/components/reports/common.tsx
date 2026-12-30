@@ -2,6 +2,7 @@
 
 import { REPORT_MIN_SCOPE, type Kpi, type ReportArea, type ReportMeta } from '@commerce/contracts';
 import {
+  Banner,
   Button,
   Card,
   Field,
@@ -12,6 +13,7 @@ import {
   Segmented,
   Select,
   Skeleton,
+  Switch,
   cn,
 } from '@commerce/ui';
 import { useQuery } from '@tanstack/react-query';
@@ -118,7 +120,8 @@ export interface ReportFilters {
   extra: Record<string, string>;
 }
 
-const EXTRA = ['sort', 'warehouseId', 'idleDays'];
+/** `convert`: suma todas las monedas en la base con las cotizaciones de Finanzas (P07). */
+const EXTRA = ['sort', 'warehouseId', 'idleDays', 'convert'];
 
 /** Filtros en la URL: se pueden compartir y sobreviven a recargar la página. */
 export function useReportFilters() {
@@ -203,6 +206,8 @@ export function FilterBar({
   const { branches } = useActiveBranch();
   const { canExport } = useReportAccess();
   const currencies = meta?.currencies ?? [];
+  const base = meta?.baseCurrency ?? null;
+  const converted = filters.extra.convert === 'true';
   return (
     <div className="mb-5 flex flex-wrap items-end gap-3">
       {period ? (
@@ -269,7 +274,7 @@ export function FilterBar({
           </Select>
         </Field>
       ) : null}
-      {currencies.length > 1 || (filters.currency && currencies.length) ? (
+      {!converted && (currencies.length > 1 || (filters.currency && currencies.length)) ? (
         <Field label={t('currency')} className="w-28">
           <Select
             value={filters.currency || meta?.currency || ''}
@@ -281,6 +286,15 @@ export function FilterBar({
               </option>
             ))}
           </Select>
+        </Field>
+      ) : null}
+      {base && (converted || currencies.length > 1) ? (
+        <Field label={t('convert', { base })} hint={t('convertHint', { base })} className="w-56">
+          <Switch
+            checked={converted}
+            aria-label={t('convert', { base })}
+            onCheckedChange={(on) => set({ convert: on ? 'true' : null, currency: null })}
+          />
         </Field>
       ) : null}
       {groupBy ? (
@@ -384,10 +398,55 @@ export function ReportShell<T extends { meta: ReportMeta }>({
             {meta!.scope === 'own' ? ` · ${t('meta.own')}` : ''}
             {meta!.currency ? ` · ${meta!.currency}` : ''}
           </p>
+          {meta!.converted ? <ConversionNote meta={meta!} /> : null}
           {children(report.data)}
         </div>
       )}
     </>
+  );
+}
+
+/** Con qué cotizaciones se convirtió y qué monedas quedaron sin cubrir en el período (P07). */
+function ConversionNote({ meta }: { meta: ReportMeta }) {
+  const t = useTranslations('reports.conversion');
+  const format = useFormat();
+  const { can } = useSession();
+  const base = meta.baseCurrency ?? '';
+  const missing = meta.conversion.filter((c) => !c.firstRateDate || c.firstRateDate > meta.from);
+  return (
+    <Banner
+      tone={missing.length ? 'warn' : 'info'}
+      action={
+        can('finance.rates.manage') ? (
+          <Link href="/finance/rates" className="text-accent-ink text-sm font-medium">
+            {t('manage')}
+          </Link>
+        ) : null
+      }
+    >
+      <p className="font-medium">{t('title', { base })}</p>
+      <p className="text-ink-2 text-xs">{t('body')}</p>
+      {meta.conversion.length ? (
+        <ul className="text-ink-2 mt-1 text-xs">
+          {meta.conversion.map((c) => (
+            <li key={c.currency}>
+              {!c.firstRateDate
+                ? t('noRate', { currency: c.currency })
+                : c.firstRateDate > meta.from
+                  ? t('noRateBefore', { currency: c.currency, date: format.day(c.firstRateDate) })
+                  : c.rate && c.rateDate
+                    ? t('current', {
+                        currency: c.currency,
+                        rate: format.number(Number(c.rate)),
+                        base,
+                        date: format.day(c.rateDate),
+                      })
+                    : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </Banner>
   );
 }
 

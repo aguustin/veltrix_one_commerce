@@ -57,7 +57,7 @@ import {
   type FiscalCredentials,
   type FiscalVoucher,
 } from './fiscal.port';
-import { SecretBox } from './secret-box';
+import { SecretBox } from '../../core/security/secret-box';
 import { SimulatedFiscalAdapter } from './simulated.adapter';
 
 type DocRow = Prisma.FiscalDocumentGetPayload<object>;
@@ -111,7 +111,7 @@ export class FiscalService implements OnModuleInit {
     private readonly systemDb: SystemDb,
     @Inject(ENV) env: Env,
   ) {
-    this.box = new SecretBox(env.FISCAL_SECRET_KEY);
+    this.box = new SecretBox(env.FISCAL_SECRET_KEY, env.FISCAL_SECRET_KEY_PREVIOUS);
   }
 
   onModuleInit(): void {

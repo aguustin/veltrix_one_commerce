@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 // Reportes (02 §10). Sólo leen lo que registran los módulos: no son dueños de ninguna operación.
 // Cada indicador tiene una definición única (ver doc 08 §26): venta ≠ cobro ≠ acreditación ≠
-// facturación. Los importes se informan en una moneda por vez.
+// facturación. Los importes se informan en una moneda por vez o, con `convert`, todo convertido a la
+// moneda base con las cotizaciones (P07, D108).
 
 const Id = z.string().uuid();
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'invalid_date');
@@ -43,6 +44,8 @@ export const ReportQuerySchema = z
     to: Day,
     branchId: Id.optional(),
     currency: Currency.optional(),
+    /** Convertir todo a la moneda base con las cotizaciones (P07). Ignora `currency`. */
+    convert: z.enum(['true', 'false']).optional(),
     compare: ReportCompare.default('previous'),
     groupBy: ReportGroupBy.optional(),
     /** Productos: orden del ranking. */
@@ -63,6 +66,8 @@ export const ReportExportQuerySchema = z
     to: Day,
     branchId: Id.optional(),
     currency: Currency.optional(),
+    /** Convertir todo a la moneda base con las cotizaciones (P07). Ignora `currency`. */
+    convert: z.enum(['true', 'false']).optional(),
     compare: ReportCompare.default('previous'),
     groupBy: ReportGroupBy.optional(),
     sort: z.enum(['amount', 'units', 'margin']).default('amount'),
@@ -95,6 +100,20 @@ export const ReportMetaSchema = z.object({
   baseCurrency: z.string().nullable(),
   /** Monedas con operaciones en el período, para elegir. */
   currencies: z.array(z.string()),
+  /** Importes convertidos a la moneda base (P07). */
+  converted: z.boolean(),
+  /**
+   * Con conversión: por cada otra moneda del período, desde qué fecha hay cotización (lo anterior
+   * no se puede convertir y queda afuera) y la cotización vigente con la que se convierten saldos.
+   */
+  conversion: z.array(
+    z.object({
+      currency: z.string(),
+      firstRateDate: Day.nullable(),
+      rate: z.string().nullable(),
+      rateDate: Day.nullable(),
+    }),
+  ),
   branch: Ref.nullable(),
   /** Alcance efectivo: `own` limita a las ventas propias, `branch` a las sucursales asignadas. */
   scope: z.enum(['own', 'branch', 'org']),

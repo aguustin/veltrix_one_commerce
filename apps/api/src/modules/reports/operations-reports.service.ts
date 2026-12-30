@@ -16,6 +16,9 @@ import { supplierRefs } from '../purchasing/purchasing-common';
 import { addDays, D, ZERO, type Dec } from '../ops/ops-common';
 import {
   between,
+  currencyIs,
+  fx,
+  fxToday,
   bucketSql,
   buckets,
   infoOf,
@@ -194,7 +197,12 @@ export class OperationsReportsService {
         }));
       const strip = ({ category: _c, categoryId: _i, ...x }: (typeof items)[number]) => x;
       return {
-        meta: { ...meta(r, [], this.clock.now()), currency: r.base, from: r.from, to: r.to },
+        meta: {
+          ...(await meta(tx, r, [], this.clock.now())),
+          currency: r.base,
+          from: r.from,
+          to: r.to,
+        },
         totals: {
           items: items.length,
           units: qty(items.reduce((a, x) => a.plus(x.onHand), ZERO)),
@@ -226,11 +234,13 @@ export class OperationsReportsService {
     return this.tenantDb.run(async (tx) => {
       const r = await resolve(tx, this.access.current(), 'purchasing', query);
       const where = (from: string, to: string) =>
-        sql`i.status = 'posted' AND i.currency = ${r.currency}
+        sql`i.status = 'posted' AND ${currencyIs(r, sql`i.currency`)}
           AND ${between(sql`i.issued_on`, from, to)}
           AND ${scopeSql(r, sql`i.branch_id`, null)}`;
+      // Cada comprobante se convierte con su propia tasa o, si no la tiene, con la de su fecha.
+      const invoiceFx = fx(r, sql`i.currency`, sql`i.issued_on`, sql`i.exchange_rate`);
       const signed = (col: Prisma.Sql) =>
-        sql`CASE WHEN i.kind = 'credit_note' THEN -${col} ELSE ${col} END`;
+        sql`(CASE WHEN i.kind = 'credit_note' THEN -${col} ELSE ${col} END) * ${invoiceFx}`;
       const totals = async (from: string, to: string) => {
         const [a] = await tx.$queryRaw<{ count: number; net: string; total: string }[]>`
           SELECT count(*)::int AS count, coalesce(sum(${signed(sql`i.net_total`)}), 0)::text AS net,
@@ -288,7 +298,8 @@ export class OperationsReportsService {
       const m = new Map(main.map((x) => [x.period, x.total]));
       const c = new Map(comp.map((x) => [x.period, x.total]));
       return {
-        meta: meta(
+        meta: await meta(
+          tx,
           r,
           currencies.map((x) => x.currency),
           this.clock.now(),
@@ -337,10 +348,11 @@ export class OperationsReportsService {
     return this.tenantDb.run(async (tx) => {
       const r = await resolve(tx, this.access.current(), 'cash', query);
       const byKind = await tx.$queryRaw<{ kind: string; count: number; amount: string }[]>`
-        SELECT m.kind::text AS kind, count(*)::int AS count, sum(m.amount)::text AS amount
+        SELECT m.kind::text AS kind, count(*)::int AS count,
+          sum(m.amount * ${fx(r, sql`m.currency`, localDay(r, sql`m.created_at`))})::text AS amount
         FROM cash_movement m
         JOIN cash_shift sh ON sh.organization_id = m.organization_id AND sh.id = m.shift_id
-        WHERE m.currency = ${r.currency}
+        WHERE ${currencyIs(r, sql`m.currency`)}
           AND ${between(localDay(r, sql`m.created_at`), r.from, r.to)}
           AND ${scopeSql(r, sql`sh.branch_id`, null)}
         GROUP BY 1 ORDER BY 1`;
@@ -349,24 +361,27 @@ export class OperationsReportsService {
       >`
         SELECT count(DISTINCT sh.id)::int AS shifts,
           count(DISTINCT sh.id) FILTER (WHERE c.difference <> 0)::int AS with_difference,
-          coalesce(sum(c.difference), 0)::text AS difference,
+          coalesce(sum(c.difference * ${fx(r, sql`c.currency`, localDay(r, sql`sh.closed_at`))}), 0)::text AS difference,
           count(DISTINCT sh.id) FILTER (WHERE sh.difference_status = 'pending')::int AS pending
         FROM cash_shift sh
         LEFT JOIN cash_shift_count c ON c.organization_id = sh.organization_id
-          AND c.shift_id = sh.id AND c.currency = ${r.currency}
+          AND c.shift_id = sh.id AND ${currencyIs(r, sql`c.currency`)}
         WHERE sh.closed_at IS NOT NULL
           AND ${between(localDay(r, sql`sh.closed_at`), r.from, r.to)}
           AND ${scopeSql(r, sql`sh.branch_id`, null)}`;
       const payWhere = (from: string, to: string, direction: 'inbound' | 'refund') =>
         sql`p.direction = ${direction}::payment_direction AND p.status = 'confirmed'
-          AND p.currency = ${r.currency}
+          AND ${currencyIs(r, sql`p.currency`)}
           AND ${between(localDay(r, sql`p.created_at`), from, to)}
           AND ${scopeSql(r, sql`p.branch_id`, sql`p.created_by`)}`;
-      const fees = sql`(p.fee_amount + p.financial_cost + p.withholding_amount)`;
+      const pfx = fx(r, sql`p.currency`, localDay(r, sql`p.created_at`));
+      const fees = sql`(p.fee_amount + p.financial_cost + p.withholding_amount) * ${pfx}`;
+      const gross = sql`p.amount * ${pfx}`;
+      const net = sql`coalesce(p.net_expected * ${pfx}, ${gross} - ${fees})`;
       const payTotals = async (from: string, to: string) => {
         const [a] = await tx.$queryRaw<{ amount: string; fees: string; net: string }[]>`
-          SELECT coalesce(sum(p.amount), 0)::text AS amount, coalesce(sum(${fees}), 0)::text AS fees,
-            coalesce(sum(coalesce(p.net_expected, p.amount - ${fees})), 0)::text AS net
+          SELECT coalesce(sum(${gross}), 0)::text AS amount, coalesce(sum(${fees}), 0)::text AS fees,
+            coalesce(sum(${net}), 0)::text AS net
           FROM payment_transaction p WHERE ${payWhere(from, to, 'inbound')}`;
         return { amount: new D(a!.amount), fees: new D(a!.fees), net: new D(a!.net) };
       };
@@ -375,35 +390,39 @@ export class OperationsReportsService {
       const byMethod = await tx.$queryRaw<
         { method: string; count: number; amount: string; fees: string; net: string }[]
       >`
-        SELECT p.method::text AS method, count(*)::int AS count, sum(p.amount)::text AS amount,
-          sum(${fees})::text AS fees, sum(coalesce(p.net_expected, p.amount - ${fees}))::text AS net
+        SELECT p.method::text AS method, count(*)::int AS count, sum(${gross})::text AS amount,
+          sum(${fees})::text AS fees, sum(${net})::text AS net
         FROM payment_transaction p WHERE ${payWhere(r.from, r.to, 'inbound')}
         GROUP BY 1 ORDER BY 3 DESC`;
       const [refunds] = await tx.$queryRaw<{ amount: string }[]>`
-        SELECT coalesce(sum(abs(p.amount)), 0)::text AS amount
+        SELECT coalesce(sum(abs(${gross})), 0)::text AS amount
         FROM payment_transaction p WHERE ${payWhere(r.from, r.to, 'refund')}`;
       let credited: string | null = null;
       let pendingCredit: string | null = null;
       if (r.scope === 'org' && !r.branch) {
+        // Lo pendiente de acreditar es un saldo abierto: cotización vigente (P07).
+        const today = localDate(this.clock.now(), r.tz);
         const [c] = await tx.$queryRaw<{ amount: string }[]>`
-          SELECT coalesce(sum(c.amount), 0)::text AS amount
+          SELECT coalesce(sum(c.amount * ${fx(r, sql`s.currency`, sql`c.credited_on`)}), 0)::text AS amount
           FROM payment_settlement_credit c
           JOIN payment_settlement s ON s.organization_id = c.organization_id AND s.id = c.settlement_id
-          WHERE s.currency = ${r.currency} AND ${between(sql`c.credited_on`, r.from, r.to)}`;
+          WHERE ${currencyIs(r, sql`s.currency`)} AND ${between(sql`c.credited_on`, r.from, r.to)}`;
         const [p] = await tx.$queryRaw<{ amount: string }[]>`
           SELECT (
-            coalesce((SELECT sum(coalesce(p.net_expected, p.amount)) FROM payment_transaction p
+            coalesce((SELECT sum(coalesce(p.net_expected, p.amount) * ${fxToday(r, sql`p.currency`, today)})
+              FROM payment_transaction p
               WHERE p.direction = 'inbound' AND p.status = 'confirmed' AND p.method <> 'cash'
                 AND p.provider_id IS NOT NULL AND p.settlement_id IS NULL
-                AND p.currency = ${r.currency}), 0)
-            + coalesce((SELECT sum(s.net - s.credited_amount) FROM payment_settlement s
-              WHERE s.status IN ('open', 'partially_credited') AND s.currency = ${r.currency}), 0)
+                AND ${currencyIs(r, sql`p.currency`)}), 0)
+            + coalesce((SELECT sum((s.net - s.credited_amount) * ${fxToday(r, sql`s.currency`, today)})
+              FROM payment_settlement s
+              WHERE s.status IN ('open', 'partially_credited') AND ${currencyIs(r, sql`s.currency`)}), 0)
           )::text AS amount`;
         credited = money(c!.amount);
         pendingCredit = money(p!.amount);
       }
       return {
-        meta: meta(r, await this.payCurrencies(tx, r), this.clock.now()),
+        meta: await meta(tx, r, await this.payCurrencies(tx, r), this.clock.now()),
         cash: {
           byKind: byKind.map((k) => ({ kind: k.kind, count: k.count, amount: money(k.amount) })),
           shifts: shifts!.shifts,
@@ -442,9 +461,10 @@ export class OperationsReportsService {
   /** Cobros confirmados del período por medio (para el dashboard). */
   async collections(tx: Tx, r: Resolved, from: string, to: string) {
     const rows = await tx.$queryRaw<{ method: string; amount: string }[]>`
-      SELECT p.method::text AS method, sum(p.amount)::text AS amount
+      SELECT p.method::text AS method,
+        sum(p.amount * ${fx(r, sql`p.currency`, localDay(r, sql`p.created_at`))})::text AS amount
       FROM payment_transaction p
-      WHERE p.direction = 'inbound' AND p.status = 'confirmed' AND p.currency = ${r.currency}
+      WHERE p.direction = 'inbound' AND p.status = 'confirmed' AND ${currencyIs(r, sql`p.currency`)}
         AND ${between(localDay(r, sql`p.created_at`), from, to)}
         AND ${scopeSql(r, sql`p.branch_id`, sql`p.created_by`)}
       GROUP BY 1 ORDER BY 2 DESC`;
@@ -468,32 +488,35 @@ export class OperationsReportsService {
       const r = await resolve(tx, this.access.current(), 'finance', query);
       const today = localDate(this.clock.now(), r.tz);
       const expWhere = (from: string, to: string) =>
-        sql`e.status = 'recorded' AND e.currency = ${r.currency}
+        sql`e.status = 'recorded' AND ${currencyIs(r, sql`e.currency`)}
           AND ${between(sql`e.issued_on`, from, to)}
           ${r.branch ? sql`AND e.branch_id = ${r.branch.id}::uuid` : Prisma.empty}`;
       const incWhere = (from: string, to: string) =>
-        sql`m.kind = 'income' AND m.currency = ${r.currency}
+        sql`m.kind = 'income' AND ${currencyIs(r, sql`m.currency`)}
           AND ${between(sql`m.occurred_on`, from, to)}
           AND NOT EXISTS (SELECT 1 FROM finance_movement x
             WHERE x.organization_id = m.organization_id AND x.reversal_of_id = m.id)`;
       const paidWhere = (from: string, to: string) =>
         sql`p.status = 'recorded' AND p.direction = 'payable' AND p.method <> 'compensation'
-          AND p.currency = ${r.currency} AND ${between(sql`p.occurred_on`, from, to)}`;
+          AND ${currencyIs(r, sql`p.currency`)} AND ${between(sql`p.occurred_on`, from, to)}`;
+      const efx = fx(r, sql`e.currency`, sql`e.issued_on`);
+      const mfx = fx(r, sql`m.currency`, sql`m.occurred_on`);
+      const pfx = fx(r, sql`p.currency`, sql`p.occurred_on`);
       const totals = async (from: string, to: string) => {
         const [a] = await tx.$queryRaw<{ expenses: string; incomes: string; paid: string }[]>`
           SELECT
-            (SELECT coalesce(sum(e.amount), 0) FROM finance_expense e WHERE ${expWhere(from, to)})::text AS expenses,
-            (SELECT coalesce(sum(m.amount), 0) FROM finance_movement m WHERE ${incWhere(from, to)})::text AS incomes,
-            (SELECT coalesce(sum(p.amount), 0) FROM finance_payment p WHERE ${paidWhere(from, to)})::text AS paid`;
+            (SELECT coalesce(sum(e.amount * ${efx}), 0) FROM finance_expense e WHERE ${expWhere(from, to)})::text AS expenses,
+            (SELECT coalesce(sum(m.amount * ${mfx}), 0) FROM finance_movement m WHERE ${incWhere(from, to)})::text AS incomes,
+            (SELECT coalesce(sum(p.amount * ${pfx}), 0) FROM finance_payment p WHERE ${paidWhere(from, to)})::text AS paid`;
         return { expenses: new D(a!.expenses), incomes: new D(a!.incomes), paid: new D(a!.paid) };
       };
       const cur = await totals(r.from, r.to);
       const prev = r.compare ? await totals(r.compare.from, r.compare.to) : null;
       const expCats = await tx.$queryRaw<{ id: string | null; amount: string }[]>`
-        SELECT e.category_id AS id, sum(e.amount)::text AS amount
+        SELECT e.category_id AS id, sum(e.amount * ${efx})::text AS amount
         FROM finance_expense e WHERE ${expWhere(r.from, r.to)} GROUP BY 1 ORDER BY 2 DESC`;
       const incCats = await tx.$queryRaw<{ id: string | null; amount: string }[]>`
-        SELECT m.category_id AS id, sum(m.amount)::text AS amount
+        SELECT m.category_id AS id, sum(m.amount * ${mfx})::text AS amount
         FROM finance_movement m WHERE ${incWhere(r.from, r.to)} GROUP BY 1 ORDER BY 2 DESC`;
       const catIds = [...expCats, ...incCats].map((c) => c.id).filter((x): x is string => !!x);
       const cats = catIds.length
@@ -503,27 +526,29 @@ export class OperationsReportsService {
           })
         : [];
       const catName = new Map(cats.map((c) => [c.id, c.name]));
+      // Lo pendiente de las obligaciones es un saldo abierto: cotización vigente (P07).
+      const open = sql`(o.amount - o.paid_amount) * ${fxToday(r, sql`o.currency`, today)}`;
       const obligations = await tx.$queryRaw<
         { direction: string; outstanding: string; overdue: string }[]
       >`
-        SELECT o.direction::text AS direction, sum(o.amount - o.paid_amount)::text AS outstanding,
-          coalesce(sum(o.amount - o.paid_amount) FILTER (WHERE o.due_on < ${today}::date), 0)::text AS overdue
+        SELECT o.direction::text AS direction, sum(${open})::text AS outstanding,
+          coalesce(sum(${open}) FILTER (WHERE o.due_on < ${today}::date), 0)::text AS overdue
         FROM finance_obligation o
-        WHERE o.status IN ('open', 'partially_paid') AND o.currency = ${r.currency}
+        WHERE o.status IN ('open', 'partially_paid') AND ${currencyIs(r, sql`o.currency`)}
         GROUP BY 1`;
       const ob = (d: string) => obligations.find((o) => o.direction === d);
       const period = async (table: 'e' | 'm' | 'p') => {
         const rows =
           table === 'e'
             ? await tx.$queryRaw<{ period: string; amount: string }[]>`
-                SELECT ${bucketSql(r, sql`e.issued_on`)}::text AS period, sum(e.amount)::text AS amount
+                SELECT ${bucketSql(r, sql`e.issued_on`)}::text AS period, sum(e.amount * ${efx})::text AS amount
                 FROM finance_expense e WHERE ${expWhere(r.from, r.to)} GROUP BY 1`
             : table === 'm'
               ? await tx.$queryRaw<{ period: string; amount: string }[]>`
-                  SELECT ${bucketSql(r, sql`m.occurred_on`)}::text AS period, sum(m.amount)::text AS amount
+                  SELECT ${bucketSql(r, sql`m.occurred_on`)}::text AS period, sum(m.amount * ${mfx})::text AS amount
                   FROM finance_movement m WHERE ${incWhere(r.from, r.to)} GROUP BY 1`
               : await tx.$queryRaw<{ period: string; amount: string }[]>`
-                  SELECT ${bucketSql(r, sql`p.occurred_on`)}::text AS period, sum(p.amount)::text AS amount
+                  SELECT ${bucketSql(r, sql`p.occurred_on`)}::text AS period, sum(p.amount * ${pfx})::text AS amount
                   FROM finance_payment p WHERE ${paidWhere(r.from, r.to)} GROUP BY 1`;
         return new Map(rows.map((x) => [x.period, x.amount]));
       };
@@ -532,7 +557,8 @@ export class OperationsReportsService {
         SELECT DISTINCT currency FROM finance_expense WHERE ${between(sql`issued_on`, r.from, r.to)}
         UNION SELECT DISTINCT currency FROM finance_movement WHERE ${between(sql`occurred_on`, r.from, r.to)}`;
       return {
-        meta: meta(
+        meta: await meta(
+          tx,
           r,
           currencies.map((x) => x.currency),
           this.clock.now(),

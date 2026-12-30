@@ -12,6 +12,7 @@ export * from './catalog';
 export * from './inventory';
 export * from './purchasing';
 export * from './finance';
+export * from './exchange-rates';
 export * from './payments';
 export * from './cash';
 export * from './customers';

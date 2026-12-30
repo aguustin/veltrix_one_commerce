@@ -2,7 +2,7 @@
 
 SaaS de gestión para comercios minoristas pequeños y medianos: catálogo, inventario, compras, ventas y POS, caja, pagos, finanzas y reportes. Forma parte del ecosistema Veltrix y delega identidad, organizaciones y suscripciones en Veltrix Platform.
 
-La documentación del producto está en [`docs/`](docs/): del 01 (documento maestro) al 07 (prompt maestro), más el diagnóstico de la Etapa 0 y las decisiones tomadas ([08](docs/08-diagnostico-etapa-0.md)), y la guía de operación: despliegue, monitoreo, backups y recuperación ([09](docs/09-operacion.md)).
+La documentación del producto está en [`docs/`](docs/): del 01 (documento maestro) al 07 (prompt maestro), más el diagnóstico de la Etapa 0 y las decisiones tomadas ([08](docs/08-diagnostico-etapa-0.md)), la guía de operación: despliegue, monitoreo, backups y recuperación ([09](docs/09-operacion.md)), y la validación de los contratos con Veltrix Platform ([10](docs/10-validacion-contratos.md)).
 
 ## Requisitos
 
@@ -48,6 +48,8 @@ Son distintos de los del CRM para que los dos productos corran a la vez.
 | `node tools/dev-platform/scripts/login.mjs <usuario> <org>`                 | Tokens de prueba sin navegador (p. ej. `usr_ana org_acme`)                                                               |
 | `pnpm run ci`                                                               | Pipeline completo: formato, lint, tipos, pruebas, build, límites, integración e imágenes                                 |
 | `pnpm --filter @commerce/api ops:integrity`                                 | Verificación de integridad de saldos (requiere `build`)                                                                  |
+| `pnpm --filter @commerce/api ops:platform-check`                            | Verificador de contratos contra la plataforma configurada (requiere `build`, docs/10 §5)                                 |
+| `pnpm --filter @commerce/api ops:reseal [--apply]`                          | Informe y recifrado de secretos al rotar claves (requiere `build`, docs/09 §7)                                           |
 | `node apps/api/scripts/backup.mjs --files`                                  | Backup lógico de la base y los archivos (`PG_TOOLS_CONTAINER=veltrix-commerce-dev-postgres-1` si no hay `pg_dump` local) |
 | `node apps/api/scripts/restore.mjs <backup> --database <nueva> --integrity` | Restauración verificada en una base nueva                                                                                |
 

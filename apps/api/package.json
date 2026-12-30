@@ -13,6 +13,8 @@
     "lint": "eslint src test",
     "storage:setup": "node scripts/storage-setup.mjs",
     "ops:integrity": "node --enable-source-maps dist/ops/integrity.js",
+    "ops:platform-check": "node --enable-source-maps dist/ops/platform-check.js",
+    "ops:reseal": "node --enable-source-maps dist/ops/reseal.js",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration"
   },

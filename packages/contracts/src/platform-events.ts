@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Eventos de la plataforma Veltrix hacia Commerce (contrato C08, docs/03-integracion-veltrix.md).
+ * Eventos de la plataforma Veltrix hacia Commerce (contrato C08, docs/10-validacion-contratos.md).
  *
  * ⚠ FORMA CONCEPTUAL: expresa lo que Commerce necesita. Debe validarse con el equipo de plataforma.
  * Commerce no confía en el contenido de `data` para el estado: ante cada evento vuelve a consultar

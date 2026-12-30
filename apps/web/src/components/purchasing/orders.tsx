@@ -50,6 +50,7 @@ import {
   PurchaseItemCell,
   PurchaseWarehouseSelect,
   SupplierPicker,
+  today,
   TotalsBlock,
   useBaseCurrency,
   usePurchasingRefresh,
@@ -385,6 +386,7 @@ export function OrderDialog({
         <CurrencyFields
           currency={currency}
           rate={rate}
+          on={today()}
           onCurrency={setCurrency}
           onRate={setRate}
           errorOf={errorOf}

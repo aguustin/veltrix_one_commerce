@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { config as loadEnv } from 'dotenv';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { NON_HTML_CSP } from './src/lib/csp';
 
 // Desarrollo: variables del `.env` de la raíz del monorepo. En producción vienen del entorno.
 const rootEnv = resolve(__dirname, '../../.env');
@@ -29,16 +30,18 @@ const config: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-          // Sin script-src: Next necesita nonces para restringir scripts (pendiente, docs/09 §8).
-          {
-            key: 'Content-Security-Policy',
-            value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'",
-          },
           ...(process.env.NODE_ENV === 'production'
             ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]
             : []),
         ],
       },
+      // Las páginas reciben su política con nonce en el middleware (src/lib/csp.ts). Lo que no es
+      // HTML recibe una que no permite cargar nada.
+      {
+        source: '/:dir(api|auth)/:path*',
+        headers: [{ key: 'Content-Security-Policy', value: NON_HTML_CSP }],
+      },
+      { source: '/healthz', headers: [{ key: 'Content-Security-Policy', value: NON_HTML_CSP }] },
     ];
   },
 };

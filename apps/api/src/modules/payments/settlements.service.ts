@@ -29,7 +29,7 @@ import { Outbox } from '../../core/outbox/outbox';
 import { AccessService } from '../access/access.service';
 import { AuditService } from '../audit/audit.service';
 import { AccountsService } from '../finance/accounts.service';
-import { SecretBox } from '../fiscal/secret-box';
+import { SecretBox } from '../../core/security/secret-box';
 import {
   amount,
   asDate,
@@ -76,7 +76,7 @@ export class SettlementsService {
     private readonly accounts: AccountsService,
     @Inject(ENV) env: Env,
   ) {
-    this.box = new SecretBox(env.PAYMENTS_SECRET_KEY);
+    this.box = new SecretBox(env.PAYMENTS_SECRET_KEY, env.PAYMENTS_SECRET_KEY_PREVIOUS);
   }
 
   // ── Proveedores ──────────────────────────────────────────────

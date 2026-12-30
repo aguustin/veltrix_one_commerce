@@ -28,7 +28,7 @@ import { Scheduler } from '../../core/queue/scheduler';
 import { AccessService } from '../access/access.service';
 import type { RecordAccess } from '../access/evaluate';
 import { AuditService } from '../audit/audit.service';
-import { SecretBox } from '../fiscal/secret-box';
+import { SecretBox } from '../../core/security/secret-box';
 import { Notifier } from '../notifications/notifier';
 import { postJson } from './safe-http';
 
@@ -99,7 +99,7 @@ export class WebhookDispatcher implements OnModuleInit {
     private readonly notifier: Notifier,
     private readonly audit: AuditService,
   ) {
-    this.secrets = new SecretBox(env.INTEGRATIONS_SECRET_KEY);
+    this.secrets = new SecretBox(env.INTEGRATIONS_SECRET_KEY, env.INTEGRATIONS_SECRET_KEY_PREVIOUS);
   }
 
   onModuleInit(): void {

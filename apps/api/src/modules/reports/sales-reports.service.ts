@@ -16,6 +16,9 @@ import { branchRefs } from '../purchasing/purchasing-common';
 import { D, ZERO, type Dec } from '../ops/ops-common';
 import {
   between,
+  currencyIs,
+  fx,
+  fxToday,
   bucketSql,
   buckets,
   days,
@@ -36,11 +39,15 @@ const sql = Prisma.sql;
 
 /** Venta confirmada del período, en la moneda elegida y dentro del alcance. */
 export const saleWhere = (r: Resolved, from: string, to: string) =>
-  sql`s.status = 'confirmed' AND s.currency = ${r.currency} AND ${between(
+  sql`s.status = 'confirmed' AND ${currencyIs(r, sql`s.currency`)} AND ${between(
     localDay(r, sql`s.confirmed_at`),
     from,
     to,
   )} AND ${scopeSql(r, sql`s.branch_id`, sql`s.created_by`)}`;
+
+/** Factor de conversión de una venta (por su fecha de confirmación) y de una devolución. */
+export const saleFx = (r: Resolved) => fx(r, sql`s.currency`, localDay(r, sql`s.confirmed_at`));
+const returnFx = (r: Resolved) => fx(r, sql`rt.currency`, localDay(r, sql`rt.created_at`));
 
 /** Depósitos visibles para cruzar existencias: la sucursal elegida o las asignadas. */
 export const warehouseScope = (r: Resolved) =>
@@ -88,13 +95,13 @@ export class SalesReportsService {
         await this.series(tx, r),
         await this.returnSeries(tx, r),
         await tx.$queryRaw<{ id: string; count: number; total: string }[]>`
-          SELECT s.branch_id AS id, count(*)::int AS count, sum(s.total)::text AS total
+          SELECT s.branch_id AS id, count(*)::int AS count, sum(s.total * ${saleFx(r)})::text AS total
           FROM sale s WHERE ${saleWhere(r, r.from, r.to)} GROUP BY s.branch_id ORDER BY 3 DESC`,
         await tx.$queryRaw<{ channel: string; count: number; total: string }[]>`
-          SELECT s.channel, count(*)::int AS count, sum(s.total)::text AS total
+          SELECT s.channel, count(*)::int AS count, sum(s.total * ${saleFx(r)})::text AS total
           FROM sale s WHERE ${saleWhere(r, r.from, r.to)} GROUP BY s.channel ORDER BY 3 DESC`,
         await tx.$queryRaw<{ id: string | null; count: number; total: string }[]>`
-          SELECT s.created_by AS id, count(*)::int AS count, sum(s.total)::text AS total
+          SELECT s.created_by AS id, count(*)::int AS count, sum(s.total * ${saleFx(r)})::text AS total
           FROM sale s WHERE ${saleWhere(r, r.from, r.to)} GROUP BY s.created_by ORDER BY 3 DESC
           LIMIT 50`,
       ];
@@ -107,7 +114,7 @@ export class SalesReportsService {
         bySeller.map((s) => s.id),
       );
       return {
-        meta: meta(r, await this.currencies(tx, r), this.clock.now()),
+        meta: await meta(tx, r, await this.currencies(tx, r), this.clock.now()),
         kpis: {
           total: kpi(cur.total, prev?.total ?? null),
           net: kpi(cur.net, prev?.net ?? null),
@@ -152,18 +159,18 @@ export class SalesReportsService {
   async totals(tx: Tx, r: Resolved, from: string, to: string): Promise<SaleTotals> {
     const [a] = await tx.$queryRaw<
       { count: number; total: string; net: string; discounts: string }[]
-    >`SELECT count(*)::int AS count, coalesce(sum(s.total), 0)::text AS total,
-        coalesce(sum(s.net_total), 0)::text AS net,
-        coalesce(sum(s.discount_total), 0)::text AS discounts
+    >`SELECT count(*)::int AS count, coalesce(sum(s.total * ${saleFx(r)}), 0)::text AS total,
+        coalesce(sum(s.net_total * ${saleFx(r)}), 0)::text AS net,
+        coalesce(sum(s.discount_total * ${saleFx(r)}), 0)::text AS discounts
       FROM sale s WHERE ${saleWhere(r, from, to)}`;
     const [u] = await tx.$queryRaw<{ units: string }[]>`
       SELECT coalesce(sum(l.quantity * l.factor), 0)::text AS units
       FROM sale_line l JOIN sale s ON s.organization_id = l.organization_id AND s.id = l.sale_id
       WHERE ${saleWhere(r, from, to)}`;
     const [ret] = await tx.$queryRaw<{ amount: string }[]>`
-      SELECT coalesce(sum(rt.amount), 0)::text AS amount
+      SELECT coalesce(sum(rt.amount * ${returnFx(r)}), 0)::text AS amount
       FROM sale_return rt JOIN sale s ON s.organization_id = rt.organization_id AND s.id = rt.sale_id
-      WHERE rt.currency = ${r.currency}
+      WHERE ${currencyIs(r, sql`rt.currency`)}
         AND ${between(localDay(r, sql`rt.created_at`), from, to)}
         AND ${scopeSql(r, sql`s.branch_id`, sql`s.created_by`)}`;
     return {
@@ -180,12 +187,12 @@ export class SalesReportsService {
   async series(tx: Tx, r: Resolved) {
     const main = await tx.$queryRaw<{ period: string; total: string; count: number }[]>`
       SELECT ${bucketSql(r, localDay(r, sql`s.confirmed_at`))}::text AS period,
-        sum(s.total)::text AS total, count(*)::int AS count
+        sum(s.total * ${saleFx(r)})::text AS total, count(*)::int AS count
       FROM sale s WHERE ${saleWhere(r, r.from, r.to)} GROUP BY 1`;
     const compare = r.compare
       ? await tx.$queryRaw<{ period: string; total: string }[]>`
           SELECT ${bucketSql(r, localDay(r, sql`s.confirmed_at`), true)}::text AS period,
-            sum(s.total)::text AS total
+            sum(s.total * ${saleFx(r)})::text AS total
           FROM sale s WHERE ${saleWhere(r, r.compare.from, r.compare.to)} GROUP BY 1`
       : [];
     const m = new Map(main.map((x) => [x.period, x]));
@@ -201,9 +208,9 @@ export class SalesReportsService {
   private async returnSeries(tx: Tx, r: Resolved) {
     const rows = await tx.$queryRaw<{ period: string; amount: string }[]>`
       SELECT ${bucketSql(r, localDay(r, sql`rt.created_at`))}::text AS period,
-        sum(rt.amount)::text AS amount
+        sum(rt.amount * ${returnFx(r)})::text AS amount
       FROM sale_return rt JOIN sale s ON s.organization_id = rt.organization_id AND s.id = rt.sale_id
-      WHERE rt.currency = ${r.currency}
+      WHERE ${currencyIs(r, sql`rt.currency`)}
         AND ${between(localDay(r, sql`rt.created_at`), r.from, r.to)}
         AND ${scopeSql(r, sql`s.branch_id`, sql`s.created_by`)}
       GROUP BY 1`;
@@ -283,7 +290,7 @@ export class SalesReportsService {
         });
       }
       return {
-        meta: meta(r, await this.currencies(tx, r), this.clock.now()),
+        meta: await meta(tx, r, await this.currencies(tx, r), this.clock.now()),
         totals: {
           units: qty(lines.reduce((a, l) => a.plus(l.units).minus(l.returnedUnits), ZERO)),
           net: money(net),
@@ -314,23 +321,24 @@ export class SalesReportsService {
    */
   async productLines(tx: Tx, r: Resolved): Promise<ProductLine[]> {
     const sold = await tx.$queryRaw<{ variant_id: string; units: string; net: string }[]>`
-      SELECT l.variant_id, sum(l.quantity * l.factor)::text AS units, sum(l.net)::text AS net
+      SELECT l.variant_id, sum(l.quantity * l.factor)::text AS units, sum(l.net * ${saleFx(r)})::text AS net
       FROM sale_line l JOIN sale s ON s.organization_id = l.organization_id AND s.id = l.sale_id
       WHERE ${saleWhere(r, r.from, r.to)} GROUP BY l.variant_id`;
     const returned = await tx.$queryRaw<{ variant_id: string; units: string; net: string }[]>`
       SELECT sl.variant_id, sum(rl.quantity * sl.factor)::text AS units,
-        sum(CASE WHEN sl.total = 0 THEN 0 ELSE rl.amount * sl.net / sl.total END)::text AS net
+        sum(CASE WHEN sl.total = 0 THEN 0 ELSE rl.amount * sl.net / sl.total END * ${returnFx(r)})::text AS net
       FROM sale_return_line rl
       JOIN sale_return rt ON rt.organization_id = rl.organization_id AND rt.id = rl.return_id
       JOIN sale_line sl ON sl.organization_id = rl.organization_id AND sl.id = rl.sale_line_id
       JOIN sale s ON s.organization_id = rt.organization_id AND s.id = rt.sale_id
-      WHERE rt.currency = ${r.currency}
+      WHERE ${currencyIs(r, sql`rt.currency`)}
         AND ${between(localDay(r, sql`rt.created_at`), r.from, r.to)}
         AND ${scopeSql(r, sql`s.branch_id`, sql`s.created_by`)}
       GROUP BY sl.variant_id`;
     const ids = [...new Set([...sold, ...returned].map((x) => x.variant_id))];
     if (!ids.length) return [];
-    const withCost = r.currency !== null && r.currency === r.base;
+    // El costo está en moneda base: hay margen en la base o con todo convertido a ella.
+    const withCost = r.convert || (r.currency !== null && r.currency === r.base);
     const delivered = withCost
       ? await tx.$queryRaw<
           { variant_id: string; units: string; cost: string | null; missing: number }[]
@@ -398,20 +406,23 @@ export class SalesReportsService {
       let debt: CustomersReport['debt'] = null;
       if (r.scope === 'org') {
         const today = localDate(this.clock.now(), r.tz);
+        // Saldo abierto: se convierte con la cotización vigente (P07).
+        const now = fxToday(r, sql`e.currency`, today);
+        const entry = sql`(CASE WHEN e.side = 'debit' THEN e.amount ELSE -e.amount END) * ${now}`;
         const rows = await tx.$queryRaw<
           { id: string; balance: string; overdue: string; oldest: string | null }[]
         >`
           SELECT e.customer_id AS id,
-            sum(CASE WHEN e.side = 'debit' THEN e.amount ELSE -e.amount END)::text AS balance,
-            coalesce(sum(e.open_amount) FILTER (
+            sum(${entry})::text AS balance,
+            coalesce(sum(e.open_amount * ${now}) FILTER (
               WHERE e.side = 'debit' AND e.due_on < ${today}::date), 0)::text AS overdue,
             min(e.due_on) FILTER (WHERE e.side = 'debit' AND e.open_amount > 0)::text AS oldest
           FROM customer_account_entry e
-          WHERE e.currency = ${r.currency}
+          WHERE ${currencyIs(r, sql`e.currency`)}
             ${r.branch ? sql`AND e.branch_id = ${r.branch.id}::uuid` : Prisma.empty}
           GROUP BY e.customer_id
-          HAVING sum(CASE WHEN e.side = 'debit' THEN e.amount ELSE -e.amount END) > 0
-          ORDER BY sum(CASE WHEN e.side = 'debit' THEN e.amount ELSE -e.amount END) DESC`;
+          HAVING sum(${entry}) > 0
+          ORDER BY sum(${entry}) DESC`;
         const debtNames = await customerNames(
           tx,
           rows.slice(0, 50).map((x) => x.id),
@@ -429,7 +440,7 @@ export class SalesReportsService {
         };
       }
       return {
-        meta: meta(r, await this.currencies(tx, r), this.clock.now()),
+        meta: await meta(tx, r, await this.currencies(tx, r), this.clock.now()),
         kpis: {
           active: kpi(cur.active, prev?.active ?? null, 0),
           new: kpi(cur.new, prev?.new ?? null, 0),
@@ -454,7 +465,7 @@ export class SalesReportsService {
     const rows = await tx.$queryRaw<
       { customer_id: string | null; count: number; total: string; last: string }[]
     >`
-      SELECT s.customer_id, count(*)::int AS count, sum(s.total)::text AS total,
+      SELECT s.customer_id, count(*)::int AS count, sum(s.total * ${saleFx(r)})::text AS total,
         max(${localDay(r, sql`s.confirmed_at`)})::text AS last
       FROM sale s WHERE ${saleWhere(r, from, to)} GROUP BY s.customer_id`;
     const [fresh] = await tx.$queryRaw<{ count: number }[]>`

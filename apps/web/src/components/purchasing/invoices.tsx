@@ -491,6 +491,7 @@ export function InvoiceDialog({
         <CurrencyFields
           currency={currency}
           rate={rate}
+          on={issuedOn}
           onCurrency={(c) => {
             setCurrency(c);
             setLines((ls) => ls.filter((l) => !l.receiptLineId));

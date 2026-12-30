@@ -438,6 +438,7 @@ export function ReceiveDialog({
         <CurrencyFields
           currency={currency}
           rate={rate}
+          on={receivedOn}
           onCurrency={setCurrency}
           onRate={setRate}
           errorOf={errorOf}

@@ -107,6 +107,7 @@ export const TENANT_MODELS_BY_ORGANIZATION_ID = new Set([
   'FinanceExpense',
   'FinanceSettings',
   'FinanceAccount',
+  'ExchangeRate',
   'FinanceMovement',
   'FinancePayment',
   'FinanceAllocation',

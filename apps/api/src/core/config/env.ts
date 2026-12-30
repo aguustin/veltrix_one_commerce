@@ -5,6 +5,12 @@ const bool = z
   .optional()
   .transform((v) => v === 'true' || v === '1');
 
+/** Clave anterior de un llavero: opcional; vacía equivale a no tenerla. */
+const previousKey = z
+  .string()
+  .optional()
+  .transform((v) => (v ? v : undefined))
+  .pipe(z.string().min(32).optional());
 const list = (byDefault: string) =>
   z
     .string()
@@ -122,6 +128,15 @@ const EnvShape = z.object({
   WEBHOOK_ALLOW_PRIVATE_URLS: bool,
   /** Reintentos máximos de una entrega de webhook antes de darla por fallida. */
   WEBHOOK_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(20).default(8),
+
+  // ── Rotación de claves de cifrado (docs/09 §7) ──
+  /**
+   * Clave anterior de cada llavero, sólo para leer lo sellado con ella mientras dura la rotación.
+   * Se sella siempre con la actual. Se quita cuando `ops:reseal --check` no informa pendientes.
+   */
+  FISCAL_SECRET_KEY_PREVIOUS: previousKey,
+  PAYMENTS_SECRET_KEY_PREVIOUS: previousKey,
+  INTEGRATIONS_SECRET_KEY_PREVIOUS: previousKey,
 });
 
 export const EnvSchema = EnvShape.superRefine((env, ctx) => {
@@ -138,6 +153,12 @@ export const EnvSchema = EnvShape.superRefine((env, ctx) => {
     fail('PAYMENTS_SECRET_KEY', 'clave de desarrollo');
   if (env.INTEGRATIONS_SECRET_KEY.startsWith('commerce-dev-'))
     fail('INTEGRATIONS_SECRET_KEY', 'clave de desarrollo');
+  for (const name of [
+    'FISCAL_SECRET_KEY_PREVIOUS',
+    'PAYMENTS_SECRET_KEY_PREVIOUS',
+    'INTEGRATIONS_SECRET_KEY_PREVIOUS',
+  ] as const)
+    if (env[name]?.startsWith('commerce-dev-')) fail(name, 'clave de desarrollo');
   if (env.WEBHOOK_ALLOW_PRIVATE_URLS)
     fail('WEBHOOK_ALLOW_PRIVATE_URLS', 'no se permiten webhooks a direcciones privadas');
   if (env.DEPLOY_ENV === 'local') fail('DEPLOY_ENV', 'indicar staging o production');

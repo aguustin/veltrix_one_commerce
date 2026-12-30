@@ -608,7 +608,19 @@ export const metaLines = (m: ReportMeta, t: T, locale: Locale): string[] => {
     ...(m.compareFrom && m.compareTo
       ? [`${t('reports.export.compare')}: ${d(m.compareFrom)} – ${d(m.compareTo)}`]
       : []),
-    ...(m.currency ? [`${t('reports.export.currency')}: ${m.currency}`] : []),
+    ...(m.currency
+      ? [
+          `${t('reports.export.currency')}: ${m.currency}${m.converted ? ` (${t('reports.export.converted')})` : ''}`,
+        ]
+      : []),
+    // Con conversión: qué monedas no se pudieron convertir en todo el período (P07).
+    ...m.conversion
+      .filter((c) => !c.firstRateDate || c.firstRateDate > m.from)
+      .map((c) =>
+        c.firstRateDate
+          ? `${c.currency}: ${t('reports.export.noRateBefore')} ${d(c.firstRateDate)}`
+          : `${c.currency}: ${t('reports.export.noRate')}`,
+      ),
     `${t('reports.export.branch')}: ${m.branch?.name ?? t('reports.export.allBranches')}`,
     `${t('reports.export.generated')}: ${new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(m.generatedAt))}`,
   ];

@@ -21,7 +21,7 @@ function directoryClient(env: Env): DevPlatformClient {
   if (env.PLATFORM_ADAPTER === 'veltrix') {
     throw new Error(
       'PLATFORM_ADAPTER=veltrix no está disponible: los contratos C02–C05 están pendientes de validación ' +
-        '(docs/03-integracion-veltrix.md). Usar PLATFORM_ADAPTER=dev.',
+        '(docs/10-validacion-contratos.md). Usar PLATFORM_ADAPTER=dev.',
     );
   }
   return new DevPlatformClient({

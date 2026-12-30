@@ -603,7 +603,10 @@
         "accounts": {
           "manage": "Manage bank accounts and wallets"
         },
-        "reconcile": "Reconcile bank statements"
+        "reconcile": "Reconcile bank statements",
+        "rates": {
+          "manage": "Record and correct exchange rates"
+        }
       }
     }
   },
@@ -1077,7 +1080,10 @@
       "platform_event_retried": "Retried a platform event",
       "sale_draft_received": "Received an order from another app",
       "external_link_created": "Linked with another app",
-      "integration_client_reactivated": "Reactivated an integration"
+      "integration_client_reactivated": "Reactivated an integration",
+      "exchange_rate_created": "recorded an exchange rate",
+      "exchange_rate_updated": "corrected an exchange rate",
+      "exchange_rate_deleted": "deleted an exchange rate"
     }
   },
   "context": {
@@ -2333,7 +2339,9 @@
       "thresholdHint": "0: every order needs approval.",
       "defaultTerm": "Default payment term (days)",
       "defaultTermHint": "For suppliers without their own term: sets their invoices due date."
-    }
+    },
+    "suggestedRate": "Rate of {date}: {rate}",
+    "useSuggestedRate": "Use"
   },
   "finance": {
     "obligations": {
@@ -2403,7 +2411,8 @@
       "payments": "Payments",
       "incomes": "Income",
       "accounts": "Accounts",
-      "reconciliation": "Reconciliation"
+      "reconciliation": "Reconciliation",
+      "rates": "Exchange rates"
     },
     "expenses": {
       "title": "Expenses",
@@ -2640,7 +2649,9 @@
         "amountIn": "Amount in {currency}",
         "date": "Date",
         "reference": "Reference"
-      }
+      },
+      "suggested": "Using the rate of {date}: {amount}",
+      "useSuggested": "Use"
     },
     "movements": {
       "title": "Movements",
@@ -2764,6 +2775,30 @@
         "reference": "Reference",
         "file": "File",
         "csv": "CSV content"
+      }
+    },
+    "rates": {
+      "title": "Exchange rates",
+      "description": "How many {base} each currency is worth on each date. They are suggested on documents in another currency and used to convert reports.",
+      "noBase": "Set the organization’s base currency to record exchange rates.",
+      "new": "New rate",
+      "editTitle": "{currency} rate on {date}",
+      "deleteTitle": "Delete the exchange rate?",
+      "deleteBody": "Documents already recorded keep their own rate. Reports will use the most recent earlier rate.",
+      "deleted": "Exchange rate deleted",
+      "empty": "No exchange rates yet",
+      "emptyBody": "Record the rate of each currency you use. If a day is missing, the most recent earlier rate is used.",
+      "allCurrencies": "All currencies",
+      "rateHint": "How many {base} 1 {currency} is worth.",
+      "manual": "Manual",
+      "automatic": "Automatic ({source})",
+      "fields": {
+        "currency": "Currency",
+        "rateDate": "Date",
+        "rate": "Rate",
+        "source": "Source",
+        "note": "Note",
+        "updated": "Last change"
       }
     }
   },
@@ -3830,7 +3865,9 @@
       },
       "warehouse": "Warehouse",
       "allWarehouses": "All warehouses",
-      "idleDays": "No sales for"
+      "idleDays": "No sales for",
+      "convert": "Convert to {base}",
+      "convertHint": "Adds up every currency in {base} using the rates in Finance."
     },
     "meta": {
       "range": "From {from} to {to}",
@@ -4037,7 +4074,10 @@
       "currency": "Currency",
       "branch": "Branch",
       "allBranches": "All branches",
-      "generated": "Generated"
+      "generated": "Generated",
+      "converted": "converted with exchange rates",
+      "noRateBefore": "no exchange rate before",
+      "noRate": "no exchange rate recorded; left out of the amounts"
     },
     "dashboard": {
       "customize": "Customize dashboard",
@@ -4069,6 +4109,14 @@
         "pending_payments": "Payments pending confirmation",
         "statement_unmatched": "Unreconciled bank lines"
       }
+    },
+    "conversion": {
+      "title": "Amounts converted to {base}",
+      "body": "Closed items use the rate of their date (or the document’s own) and open balances use the current one.",
+      "noRate": "{currency}: no exchange rates; its amounts were left out.",
+      "noRateBefore": "{currency}: no exchange rates before {date}; earlier amounts were left out.",
+      "current": "{currency}: {rate} {base} (as of {date})",
+      "manage": "Record exchange rates"
     }
   },
   "notifications": {

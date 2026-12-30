@@ -25,8 +25,8 @@ const SCOPES = new Set<string>(IntegrationScope.options);
 
 /**
  * Autenticación de un token de servicio (C09). El token ya lo validó el verificador OIDC; acá se
- * resuelve el cliente registrado en Commerce y su cuenta técnica. Los alcances efectivos son los
- * del registro en Commerce (si el token informa los suyos, se usa la intersección).
+ * resuelve el cliente registrado en Commerce y su cuenta técnica. Los alcances efectivos son sólo
+ * los del registro en Commerce: el `scope` del token no se usa hasta validar su significado (C09).
  */
 @Injectable()
 export class IntegrationClientAuth {

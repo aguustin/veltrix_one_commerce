@@ -28,16 +28,16 @@ import {
 } from '@commerce/ui';
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowLeftRight, Landmark, Pencil, Plus } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { LoadError } from '@/components/load-error';
 import { useSession } from '@/components/session';
 import { api } from '@/lib/client-api';
-import { decimalField } from '@/lib/decimal';
+import { decimalField, editableDecimal } from '@/lib/decimal';
 import { useErrors } from '@/lib/use-errors';
 import { useFormErrors } from '@/lib/use-form-errors';
 import { useFormat } from '@/lib/use-format';
-import { useBaseCurrency } from '../purchasing/common';
+import { useBaseCurrency, useRateLookup } from '../purchasing/common';
 import {
   AccountSelect,
   MovementKindBadge,
@@ -475,9 +475,39 @@ function AccountDialog({
   );
 }
 
+/**
+ * Importe que llegaría a la cuenta destino según las cotizaciones de Finanzas (P07): sólo se
+ * propone; manda el que se ingresa. Las cotizaciones están en moneda base por unidad.
+ */
+function useSuggestedToAmount(
+  from: string | null,
+  to: string | null,
+  on: string,
+  amount: string | null | undefined,
+) {
+  const base = useBaseCurrency();
+  const fromRate = useRateLookup(from, on);
+  const toRate = useRateLookup(to, on);
+  if (!from || !to || !base || !amount) return null;
+  const rateOf = (c: string, q: typeof fromRate) =>
+    c === base
+      ? { rate: 1, date: null }
+      : q.data?.rate
+        ? { rate: Number(q.data.rate), date: q.data.rateDate }
+        : null;
+  const a = rateOf(from, fromRate);
+  const b = rateOf(to, toRate);
+  if (!a || !b) return null;
+  const rateDate = [a.date, b.date].filter((d): d is string => !!d).sort()[0];
+  if (!rateDate) return null;
+  return { amount: ((Number(amount) * a.rate) / b.rate).toFixed(2), rateDate };
+}
+
 function TransferDialog({ fromId, onClose }: { fromId: string | null; onClose: () => void }) {
   const t = useTranslations('finance.accounts');
   const tc = useTranslations();
+  const format = useFormat();
+  const locale = useLocale();
   const accounts = useAccounts();
   const refresh = useFinanceRefresh();
   const { errorOf, fromApi } = useFormErrors();
@@ -491,6 +521,12 @@ function TransferDialog({ fromId, onClose }: { fromId: string | null; onClose: (
   const fromAccount = active.find((a) => a.id === from);
   const toAccount = active.find((a) => a.id === to);
   const exchange = !!fromAccount && !!toAccount && fromAccount.currency !== toAccount.currency;
+  const suggested = useSuggestedToAmount(
+    exchange ? fromAccount!.currency : null,
+    exchange ? toAccount!.currency : null,
+    occurredOn,
+    decimalField(value, 2),
+  );
   const save = useMutation({
     mutationFn: () =>
       api('finance/transfers', {
@@ -557,7 +593,27 @@ function TransferDialog({ fromId, onClose }: { fromId: string | null; onClose: (
           {exchange ? (
             <Field
               label={t('fields.amountIn', { currency: toAccount!.currency })}
-              hint={t('exchangeHint')}
+              hint={
+                <>
+                  {t('exchangeHint')}
+                  {suggested &&
+                  Number(decimalField(toValue, 2) ?? NaN) !== Number(suggested.amount) ? (
+                    <span className="block">
+                      {t('suggested', {
+                        date: format.day(suggested.rateDate),
+                        amount: format.money(suggested.amount, toAccount!.currency),
+                      })}{' '}
+                      <button
+                        type="button"
+                        className="text-accent-ink font-medium underline"
+                        onClick={() => setToValue(editableDecimal(suggested.amount, locale))}
+                      >
+                        {t('useSuggested')}
+                      </button>
+                    </span>
+                  ) : null}
+                </>
+              }
               required
               error={errorOf('toAmount')}
             >

@@ -131,7 +131,7 @@ export class DashboardService {
       }
 
       return {
-        meta: meta(r, await this.sales.currencies(tx, r), this.clock.now()),
+        meta: await meta(tx, r, await this.sales.currencies(tx, r), this.clock.now()),
         widgets: chosen,
         available,
         kpis: {

@@ -3147,6 +3147,28 @@ model FinanceAccount {
   @@map("finance_account")
 }
 
+/// Cotización de una moneda hacia la moneda base en una fecha (P07, D108): unidades de moneda base
+/// por unidad de `currency`. Los documentos conservan su propia tasa; esta tabla la propone y
+/// convierte los reportes. Una manual nunca la pisa una automática.
+model ExchangeRate {
+  id             String   @id @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  currency       String   @db.Char(3)
+  rateDate       DateTime @map("rate_date") @db.Date
+  rate           Decimal  @db.Decimal(18, 6)
+  /// `manual` o el identificador del proveedor automático.
+  source         String   @default("manual") @db.VarChar(40)
+  note           String?  @db.VarChar(300)
+  version        Int      @default(1)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?  @map("created_by") @db.Uuid
+  updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?  @map("updated_by") @db.Uuid
+
+  @@unique([organizationId, currency, rateDate])
+  @@map("exchange_rate")
+}
+
 /// Movimiento de una cuenta: entra (+) o sale (−). Inmutable salvo la conciliación.
 model FinanceMovement {
   id               String              @id @db.Uuid

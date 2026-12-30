@@ -964,6 +964,36 @@ export function buildOpenApiDocument(): object {
       P.CreateFinanceTransferSchema,
       P.FinanceMovementSchema,
     ],
+    // Cotizaciones (P07, D108)
+    ['get', '/finance/exchange-rates', 'Cotizaciones', null, P.ExchangeRatePageSchema],
+    [
+      'get',
+      '/finance/exchange-rates/lookup',
+      'Cotización vigente para una fecha',
+      null,
+      P.ExchangeRateLookupSchema,
+    ],
+    [
+      'post',
+      '/finance/exchange-rates',
+      'Cargar cotización',
+      P.CreateExchangeRateSchema,
+      P.ExchangeRateEntrySchema,
+    ],
+    [
+      'patch',
+      '/finance/exchange-rates/{id}',
+      'Corregir cotización',
+      P.UpdateExchangeRateSchema,
+      P.ExchangeRateEntrySchema,
+    ],
+    [
+      'delete',
+      '/finance/exchange-rates/{id}',
+      'Eliminar cotización',
+      P.DeleteExchangeRateSchema,
+      null,
+    ],
     ['get', '/finance/payments', 'Pagos y cobros', null, P.FinancePaymentPageSchema],
     ['get', '/finance/payments/{id}', 'Pago o cobro', null, P.FinancePaymentSchema],
     [

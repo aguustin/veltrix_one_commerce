@@ -11,6 +11,7 @@ import { Prisma } from '@commerce/db';
 import { AppError } from '../../core/errors/app-error';
 import type { Tx } from '../../core/db/prisma.service';
 import type { AccessContext } from '../access/access.service';
+import { localDate } from '@commerce/shared';
 import { addDays, D, type Dec } from '../ops/ops-common';
 import { orgContext, variantLabel } from '../catalog/catalog-common';
 
@@ -27,6 +28,8 @@ export interface Resolved {
   tz: string;
   base: string | null;
   currency: string | null;
+  /** Convertir a la moneda base (P07): `currency` es la base y no se filtra por moneda. */
+  convert: boolean;
   scope: Scope;
   memberId: string;
   /** Sucursales visibles: null = todas. */
@@ -100,6 +103,7 @@ export async function resolve(
     if (!b) throw new AppError(ErrorCode.notFound);
     branch = b;
   }
+  const convert = query.convert === 'true' && !!org.baseCurrency;
   const n = days(query.from, query.to);
   const compare =
     query.compare === 'none'
@@ -115,7 +119,8 @@ export async function resolve(
     groupBy: query.groupBy ?? autoGroup(query.from, query.to),
     tz: org.timezone,
     base: org.baseCurrency,
-    currency: query.currency ?? org.baseCurrency,
+    currency: convert ? org.baseCurrency : (query.currency ?? org.baseCurrency),
+    convert,
     scope,
     memberId: ctx.memberId,
     branchIds: branch ? [branch.id] : scope === 'org' ? null : [...ctx.branchIds],
@@ -177,7 +182,64 @@ export const money = (v: Dec | string | number | null | undefined) =>
 export const qty = (v: Dec | string | number | null | undefined) =>
   new D(v ?? 0).toDecimalPlaces(4).toFixed();
 
-export const meta = (r: Resolved, currencies: string[], now: Date): ReportMeta => ({
+/** Filtro de moneda: la elegida o, al convertir, todas. */
+export const currencyIs = (r: Resolved, col: Prisma.Sql) =>
+  r.convert ? Prisma.sql`TRUE` : Prisma.sql`${col} = ${r.currency}`;
+
+/**
+ * Factor que lleva un importe a la moneda del reporte (P07, D108). Sin conversión es 1. Con
+ * conversión: 1 en la moneda base; si no, la tasa del propio documento si la tiene y, si no, la
+ * cotización de su fecha o la anterior más reciente (`app_fx_rate`). Sin ninguna cotización vale 0:
+ * el importe queda fuera de las sumas (sin volverlas NULL cuando ninguna fila se pudo convertir) y el
+ * reporte lo informa en `meta.conversion`.
+ */
+export const fx = (r: Resolved, currency: Prisma.Sql, on: Prisma.Sql, docRate?: Prisma.Sql) => {
+  if (!r.convert) return Prisma.sql`1`;
+  const table = Prisma.sql`app_fx_rate(${currency}, ${on})`;
+  return Prisma.sql`(CASE WHEN ${currency} = ${r.base} THEN 1::numeric ELSE ${
+    docRate ? Prisma.sql`coalesce(${docRate}, ${table}, 0)` : Prisma.sql`coalesce(${table}, 0)`
+  } END)`;
+};
+
+/** Saldos abiertos: se convierten con la cotización vigente hoy (regla del CRM). */
+export const fxToday = (r: Resolved, currency: Prisma.Sql, today: string) =>
+  fx(r, currency, Prisma.sql`${today}::date`);
+
+export async function meta(
+  tx: Tx,
+  r: Resolved,
+  currencies: string[],
+  now: Date,
+): Promise<ReportMeta> {
+  const others = [...new Set(currencies)].filter((c) => c !== r.base).sort();
+  const conversion =
+    r.convert && others.length
+      ? await tx.$queryRaw<
+          { currency: string; first: string | null; rate: string | null; on: string | null }[]
+        >`
+          SELECT c.currency,
+            (SELECT min(x.rate_date)::text FROM exchange_rate x WHERE x.currency = c.currency) AS first,
+            l.rate::text AS rate, l.rate_date::text AS on
+          FROM unnest(${others}::text[]) AS c(currency)
+          LEFT JOIN LATERAL (
+            SELECT x.rate, x.rate_date FROM exchange_rate x
+            WHERE x.currency = c.currency AND x.rate_date <= ${localDate(now, r.tz)}::date
+            ORDER BY x.rate_date DESC LIMIT 1
+          ) l ON TRUE
+          ORDER BY 1`
+      : [];
+  return {
+    ...metaBase(r, currencies, now),
+    conversion: conversion.map((c) => ({
+      currency: c.currency,
+      firstRateDate: c.first,
+      rate: c.rate,
+      rateDate: c.on,
+    })),
+  };
+}
+
+const metaBase = (r: Resolved, currencies: string[], now: Date) => ({
   from: r.from,
   to: r.to,
   compareFrom: r.compare?.from ?? null,
@@ -186,6 +248,7 @@ export const meta = (r: Resolved, currencies: string[], now: Date): ReportMeta =
   currency: r.currency,
   baseCurrency: r.base,
   currencies: [...new Set([...(r.currency ? [r.currency] : []), ...currencies])].sort(),
+  converted: r.convert,
   branch: r.branch,
   scope: r.scope,
   generatedAt: now.toISOString(),

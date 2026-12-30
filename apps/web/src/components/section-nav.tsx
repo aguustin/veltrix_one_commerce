@@ -103,6 +103,7 @@ export function FinanceNav() {
         { id: 'incomes', href: '/finance/incomes' },
         { id: 'accounts', href: '/finance/accounts' },
         { id: 'reconciliation', href: '/finance/reconciliation' },
+        { id: 'rates', href: '/finance/rates' },
       ]}
     />
   );

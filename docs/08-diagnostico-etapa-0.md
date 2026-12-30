@@ -96,7 +96,7 @@ Ordinarias según [07 §5](07-prompt-maestro.md); se registran para trazabilidad
 | R02 | **Facturación fiscal fuera del MVP.** En Argentina la emisión de comprobantes electrónicos es obligatoria para la mayoría de los comercios. Sin una solución, el MVP puede no ser comercializable en ese mercado. | 01 §5, 02 §5, 05 §11 | Decisión de producto en `P02`. |
 | R03 | **Catálogo del CRM.** 03 §9 dice que el CRM *consulta* catálogo y precios de Commerce, pero el plan del CRM (su E6) define un catálogo propio con precios por lista. Hay superposición entre productos. | 03 §9; CRM `producto.md §6.8` | No bloquea Commerce. Hay que alinearlo antes de la E6 del CRM (`P06`). |
 | R04 | **Campos del cliente compartidos con el CRM** (datos fiscales, direcciones, condiciones de pago). La regla "un dueño por campo" existe, pero no hay asignación concreta. | 02 §6; CRM `analisis-crm-para-commerce.md §10` | Bloquea solo la vinculación (E9). |
-| R05 | **Monedas y tasas.** Commerce es multimoneda; el CRM mantiene tasas manuales propias. Puede haber dos conversiones del mismo hecho. | 02 §6–7, 05 §6 | Commerce guarda la moneda original de cada operación; la fuente de tasas se define en `P07`. |
+| R05 | **Monedas y tasas.** Commerce es multimoneda; el CRM mantiene tasas manuales propias. Puede haber dos conversiones del mismo hecho. | 02 §6–7, 05 §6 | Commerce guarda la moneda original de cada operación. Las cotizaciones las mantiene Commerce con las mismas reglas que el CRM (`P07`, `D108`). |
 | R06 | **Stock en tránsito y diferencias de transferencia.** No se define a qué depósito pertenece el stock en viaje ni dónde se imputa la diferencia. | 02 §3 | Se resuelve al diseñar E3: el tránsito pertenece al origen hasta la recepción y la diferencia queda como movimiento a resolver. Se documenta en 02 como aclaración. |
 | R07 | **Operaciones que cruzan módulos** (cobro de cuenta corriente en efectivo, reembolso en efectivo, gasto en efectivo). | 02 §6–9 | Un módulo iniciador por caso de uso y una única transacción de base de datos dentro del monolito. Se define en cada etapa. |
 | R08 | **Contratos de plataforma inexistentes.** | 03 §15 | Adaptadores dev/null; ver §9. |
@@ -120,7 +120,7 @@ Ordinarias según [07 §5](07-prompt-maestro.md); se registran para trazabilidad
 | ~~P04~~ | **Resuelta:** la equivalencia se versiona (`factor_version` + historial). Las operaciones abiertas conservan la versión con la que se crearon; se informa cuántas usan una versión anterior, sin bloquear. | Usuario | — |
 | ~~P05~~ | **Resuelta: costo promedio ponderado** (ver `D76`). | Usuario | — |
 | ~~P06~~ | **Resuelta: opción mixta** (ver `D85`). Si la organización tiene Commerce, Commerce es dueño del catálogo y los precios: el CRM los lee y cotiza con la API de Commerce, y cada propuesta guarda una foto de sus líneas. Una propuesta aceptada puede crear un **borrador** de venta en Commerce, que no reserva ni cobra ni mueve stock y que una persona confirma. No hay sincronización bidireccional: Commerce publica eventos de cambio de productos y precios. El CRM conserva su catálogo propio sólo para organizaciones sin Commerce. | Usuario | E6 del CRM (debe adoptar la API `/integration`) |
-| P07 | Fuente de tasas de cambio compartida o por producto (`R05`). | Usuario | Reportes multimoneda |
+| ~~P07~~ | **Resuelta: tabla propia de cotizaciones con las reglas del CRM** (ver `D108`). Sin cotización del día se usa la anterior más reciente; lo cerrado se convierte con la cotización de su fecha (o la tasa del propio documento) y lo abierto con la vigente; una cotización manual nunca la reemplaza una automática. | Usuario | — |
 | ~~P08~~ | **Resuelta: la auditoría se conserva sin límite.** No hay purga automática. Si más adelante se define una política, se agrega como trabajo programado por organización, configurable y que por defecto no borre nada. | Usuario | — |
 
 ## 11. Propuesta para la Etapa 1 — Fundaciones
@@ -227,7 +227,7 @@ Siguen abiertas: `P05`–`P08`.
 | D32 | **Aprobación de órdenes.** `approvalThreshold` en la configuración de compras (null = nunca, 0 = siempre). Al enviar, la orden queda pendiente si quien la envía no puede aprobar en la sucursal y el total con IVA, convertido a moneda base, supera el umbral; en moneda extranjera sin tasa se pide aprobación. Rechazar devuelve la orden a borrador con el motivo. Ciclo: borrador › pendiente › aprobada › recibida parcial o total › cerrada (con faltante y motivo); anular sólo sin recepciones. Las órdenes no mueven stock. |
 | D33 | **Recepción y estados.** Cada línea recibida indica su estado: aceptada (ingresa vendible), en revisión (cuarentena), dañada (dañado) o rechazada (no ingresa, sin importe, y la orden la sigue esperando). No se puede recibir más de lo pendiente (`exceeds_ordered`). La recepción de una orden usa el precio, el descuento y la equivalencia de la orden. La compra directa (sin orden) exige `purchasing.manage` y puede registrar la factura en el mismo paso. Lo recibido entra por el motor de stock con tipo `receipt` y origen `purchase_receipt`. |
 | D34 | **Costo de adquisición** (cierra lo pendiente de `D07`). Costo unitario = (neto de la línea + gastos asignados) / cantidad en unidad base, sin IVA, con 6 decimales. Los gastos de la compra (flete, seguro) se reparten entre las líneas que ingresan en proporción a su neto; el redondeo va a la línea mayor, así la suma es exacta. Cada movimiento de ingreso deja una capa de costo (`stock_cost_layer`, inmutable) con costo en moneda del documento y en moneda base. Las capas no se consumen hasta resolver `P05`; los costos que no son IVA de la factura (percepciones) no forman parte del costo. |
-| D35 | **Moneda y tasa.** Cada documento tiene su moneda y, si no es la base, una tasa manual a la moneda base (obligatoria en recepciones, porque valoriza el costo; opcional en órdenes y comprobantes, y la recepción de una orden toma la de la orden si no se indica). Es una solución provisoria mientras `P07` siga abierta. |
+| D35 | **Moneda y tasa.** Cada documento tiene su moneda y, si no es la base, una tasa manual a la moneda base (obligatoria en recepciones, porque valoriza el costo; opcional en órdenes y comprobantes, y la recepción de una orden toma la de la orden si no se indica). La tasa del documento manda; desde `D108` la tabla de cotizaciones sólo la propone. |
 | D36 | **Revertir vs. devolver.** Una recepción sólo se revierte entera y si no tiene comprobantes ni devoluciones; la reversión saca todo con una operación de reversión, deja capas de costo negativas y la orden vuelve a esperar lo recibido. Las correcciones parciales se hacen con devoluciones. Las operaciones de stock originadas en compras no se revierten desde Inventario (`managed_by_source`). |
 | D37 | **Devoluciones al proveedor.** Salen con el tipo de operación nuevo `return_out` desde el estado elegido. Desde una línea recibida toman su costo neto y su lote; las sueltas usan el costo indicado o el último del proveedor. Resolución: reintegro, reposición (la orden vuelve a esperar la cantidad; no se admite con la orden cerrada) o crédito. Una nota de crédito que refiere la devolución la resuelve; anularla la reabre. |
 | D38 | **Comprobantes del proveedor y conciliación.** Factura, nota de débito y nota de crédito, con letra (A, B, C, M, E, X) y número del proveedor, únicos por proveedor mientras no estén anulados. Las líneas pueden referir lo recibido sin facturar (en la misma moneda), un artículo sin recepción o un concepto libre. La conciliación se calcula al leer: por línea coincide, diferencia de precio, de cantidad o sin recepción; por comprobante, conciliado, con diferencias o sin recepción. Las diferencias no bloquean el registro: se informan. Vencimiento predeterminado: emisión + plazo del proveedor o el de la configuración (30 días). |
@@ -356,7 +356,7 @@ Siguen abiertas: `P05`–`P08`, y la dependencia de ARCA (`D45`). Las integracio
 |---|---|
 | D64 | **Cuentas y saldos.** Una cuenta financiera es un banco, una billetera virtual u otra cuenta de fondos, en una sola moneda. Su saldo es siempre la suma de sus movimientos y nunca se edita (02 §9). El saldo inicial se registra como primer movimiento (`opening`). Una cuenta con saldo distinto de cero no se puede desactivar. |
 | D65 | **Movimientos inmutables (MF-).** Un movimiento confirmado no se modifica ni se borra: lo impide un disparador en la base (`finance_movement_guard`), que sólo deja cambiar el estado de conciliación. Las correcciones se hacen con una reversión enlazada al original; un movimiento se revierte una sola vez. Desde Finanzas sólo se revierten los movimientos propios: saldo inicial, ingreso, gasto bancario, ajuste y transferencias. Los que nacen en otro módulo (pago, gasto, acreditación, depósito) se revierten anulando la operación de origen. |
-| D66 | **Transferencias.** Una transferencia entre cuentas son dos movimientos con el mismo `group_id` (`transfer_out` y `transfer_in`), no ingreso y gasto. Entre monedas distintas, quien la registra indica cuánto entra en la cuenta destino: la tasa es manual hasta resolver `P07`. Revertir una transferencia revierte sus dos movimientos. |
+| D66 | **Transferencias.** Una transferencia entre cuentas son dos movimientos con el mismo `group_id` (`transfer_out` y `transfer_in`), no ingreso y gasto. Entre monedas distintas, quien la registra indica cuánto entra en la cuenta destino: lo decide quien la registra; desde `D108` se propone el importe según las cotizaciones. Revertir una transferencia revierte sus dos movimientos. |
 | D67 | **Pagos, cobros y anticipos (PG-).** Un pago o cobro sale de una cuenta o del efectivo de una caja con turno abierto, y se imputa a una o más obligaciones de la misma contraparte y moneda. Lo que no se imputa queda como anticipo y se imputa después. Las imputaciones son de sólo inserción: anular un pago agrega imputaciones negativas, revierte el movimiento o el efectivo y deja las obligaciones pendientes otra vez. La compensación aplica saldos a favor de un proveedor (notas de crédito) contra deudas por el mismo importe, sin mover dinero. |
 | D68 | **Efectivo sin dependencia circular.** Caja depende de Finanzas, así que Finanzas usa el efectivo a través de un puente (`FinanceBridge`) en el que Caja registra su implementación. El pago en efectivo es un movimiento de caja `finance_payment` y figura en el desglose del turno. |
 | D69 | **Orígenes que generan movimientos.** Un depósito bancario de Caja con cuenta elegida genera un `cash_deposit` en esa cuenta. Una acreditación de liquidación de Pagos con cuenta genera un `settlement_credit`. El proveedor puede tener una cuenta de acreditación, que se propone al registrar. Si no se elige cuenta, la operación no se registra en Finanzas, igual que antes. |
@@ -459,20 +459,20 @@ Siguen abiertas: `P06`–`P08`, y la dependencia de ARCA (`D45`). Mientras `P07`
 | D92 | **Ids UUID v7 en rutas:** se validan con `ZodPipe(z.string().uuid())`, porque `ParseUUIDPipe` rechaza v7. |
 | D93 | **Projects, Desk y Flow** usan el mismo mecanismo genérico: cliente de integración, alcances, API y webhooks. No se construyó ningún flujo específico, porque no existen contratos de esas apps (03 §15). Su estado en Integraciones pasa a activo cuando tienen un cliente activo. |
 
-**Contratos de plataforma usados y su estado.** Ninguno está validado contra la plataforma real. En desarrollo los simula `tools/dev-platform`.
+**Contratos de plataforma usados y su estado.** Ninguno está validado contra la plataforma real. En desarrollo los simula `tools/dev-platform`. La numeración es la común con el CRM. La versión original de esta tabla usaba otra, y se corrigió en la preparación de la validación (`D105`). El detalle, las preguntas y la aceptación de cada contrato están en [10](10-validacion-contratos.md).
 
 | ID | Contrato | Uso en Commerce | Estado |
 |---|---|---|---|
-| C01 | OIDC de personas: emisor, `aud`, `sub`, `org_id`, membresía | Inicio de sesión y BFF (desde E1) | Simulado |
-| C02 | Eventos de membresía y organización | Sincronización de miembros | Simulado |
-| C03 | Datos de organización (nombre, estado) | Contexto y bloqueo por organización suspendida | Simulado |
-| C04 | Entitlements: plan, límites (`commerce.seats`, `commerce.branches`), funciones | `D90` | Simulado; nombres de clave a confirmar |
-| C05 | Credenciales de servicio (`client_credentials`) con `org_id` y `product` en el token | `D87` | Simulado; los clientes de prueba están en `seed.js` |
-| C06 | Recepción de eventos de plataforma (firma, reintentos, idempotencia) | `platform_event_receipt` | Simulado |
-| C07 | Archivos compartidos | Puerto propio con S3 (`D91`) | Sin contrato |
-| C08 | Notificaciones compartidas | Puerto propio (`D91`) | Sin contrato |
-| C09 | Formato de eventos entre apps | Sobre propio `specVersion '1'` (`D88`) | Definido por Commerce; las apps consumidoras deben adoptarlo |
-| C10 | Flujos específicos con CRM, Projects, Desk y Flow | CRM: API `/integration` (`D85`, `D86`); el resto, genérico (`D93`) | CRM pendiente de su E6; resto sin contrato |
+| C01 | OIDC/OAuth 2.0: emisor, `aud`, `sub`, `org_id` | Inicio de sesión del BFF y verificación de tokens en la API | Simulado |
+| C02 | Organizaciones: datos, estado y eventos del ciclo de vida | Espejo de la organización, aprovisionamiento y bloqueo por suspensión | Simulado |
+| C03 | Directorio de usuarios | Espejo de miembros y reconciliación | Simulado |
+| C04 | Habilitaciones: plan, límites (`commerce.seats`, `commerce.branches`), funciones | `D90` | Simulado; nombres de clave a confirmar |
+| C05 | Roles globales (`owner`, `admin`) | Administrador inicial y recuperación | Simulado |
+| C06 | Sesiones y revocación (Back-Channel Logout) | Cierre de sesiones del BFF | Simulado |
+| C07 | Seguridad de acceso y reporte de eventos de seguridad | `SecurityEventGateway` | Sin contrato; sólo se registra |
+| C08 | Transporte de eventos de plataforma (firma, reintentos, idempotencia) | `platform_event_receipt` | Simulado |
+| C09 | Servicio a servicio entre productos | Clientes de integración (`D87`), webhooks (`D88`) y API para el CRM (`D85`, `D86`); Projects, Desk y Flow genéricos (`D93`) | Simulado; el CRM la adopta en su E6 |
+| C10 | Otros servicios compartidos: archivos, correo y notificaciones, marca, identidad global | Puertos propios (`D91`) y adaptadores nulos | Sin contrato |
 
 ## 29. Estado de la Etapa 9
 
@@ -550,7 +550,7 @@ Implementada (2026-12-29). Cubre lo que lista [06 §12](06-plan-implementacion.m
 - **Consultas:** `D100`, migración `20270101000000_e10_operations` con 26 índices y `app_ops_snapshot()`.
 - **Documentación operativa:** [09](09-operacion.md) y el README actualizado.
 - **Despliegue:** `D95`, `D99` y `D102`. La imagen de la api rechaza en producción todos los valores de desarrollo, y la imagen `migrate` aplica las migraciones (probada contra la base de desarrollo).
-- **Onboarding:** se validó con una organización nueva (Ferretería Sur): estructura inicial creada, recuperación de la administración sin dueño en la plataforma (`D37`), datos del comercio y primeros pasos (`D101`).
+- **Onboarding:** se validó con una organización nueva (Ferretería Sur): estructura inicial creada, recuperación de la administración sin dueño en la plataforma (regla heredada del CRM, su `D37`), datos del comercio y primeros pasos (`D101`).
 
 Verificación: `pnpm run ci` completo en verde:
 - formato, lint, tipos, pruebas unitarias (shared 26, web 3, api 113) y build;
@@ -562,9 +562,66 @@ La imagen `migrate` se construyó aparte y se sumó al CI. No se agregaron prueb
 **No está listo para producción real** hasta que se resuelvan:
 - la validación de los contratos de plataforma `C01`–`C10` y el adaptador `veltrix` (producción no arranca sin él, `D95`);
 - la homologación del adaptador oficial de ARCA (`D45`);
-- la elección del proveedor de nube y los servicios administrados (05 §16);
-- `P07`.
+- la elección del proveedor de nube y los servicios administrados (05 §16).
+
+`P07` quedó resuelta después (`D108`, §35).
 
 `P08` quedó resuelta al aprobar la etapa: la auditoría se conserva sin límite. El resto está en [09 §9](09-operacion.md).
 
 **Etapa 10 aprobada por el usuario (2026-12-29).** Con ella se completa el plan de 10 etapas.
+
+## 32. Preparación de la validación de contratos
+
+| ID | Decisión |
+|---|---|
+| D105 | **Numeración común de contratos y verificador.** <br>• Commerce adopta la lista de contratos del CRM (C01–C11, `integracion-plataforma.md` §3), porque los dos productos se validan contra la misma plataforma. Commerce no usa C11 (clientes de API externos). La tabla de 08 §28 se corrigió; el código ya usaba esta numeración. <br>• El nuevo [doc 10](10-validacion-contratos.md) reúne, por contrato, lo que se supone, las preguntas, los puntos de cambio y la aceptación. <br>• El verificador `ops:platform-check` contrasta la plataforma real con lo que supone Commerce, con el mismo mapeo de claims y la misma verificación de firma que la API. No modifica nada ni imprime secretos. |
+
+Divergencias encontradas para llevar a la sesión con la plataforma:
+- `features` es una lista en Commerce y un objeto en la propuesta del CRM (C04).
+- Los eventos entrantes se firman con `x-veltrix-signature` y los webhooks de Commerce con `veltrix-signature` (C08, C09).
+- El scope `commerce.api` no figura en `scopes_supported` del simulador (C01).
+- El directorio se lee con una API key del simulador; se espera `client_credentials` (C03).
+- Los ids `D37` y `D38` del código (administrador inicial y recuperación) son decisiones heredadas del CRM. En este documento esos ids corresponden a Compras.
+
+## 33. Content Security Policy de la web
+
+| ID | Decisión |
+|---|---|
+| D106 | **`script-src` con nonce por pedido.** Completa `D102`. <br>• El middleware genera un nonce de 128 bits por pedido, arma la política y la pasa en el pedido para que Next la aplique a sus scripts. Todas las páginas se generan por pedido: lo único estático es `icon.svg`. <br>• `script-src 'self' 'nonce-…' 'strict-dynamic'`, sin `'unsafe-inline'`; en desarrollo se suma `'unsafe-eval'`. <br>• `connect-src` agrega el origen de S3 (las subidas van directo con la URL firmada, `D91`) y `form-action` el del emisor OIDC (el cierre de sesión redirige a la plataforma). <br>• Las respuestas sin HTML (`/api`, `/auth`, `/healthz`) reciben `default-src 'none'`. <br>• Quedan abiertos, a propósito: <br>&nbsp;&nbsp;– `style-src 'unsafe-inline'`, por los atributos `style` de React; no ejecuta código; <br>&nbsp;&nbsp;– `img-src https:`, porque el origen de los avatares depende de C03. <br>Detalle operativo en [09 §7](09-operacion.md). |
+
+Verificación:
+- **Desarrollo:** 12 pantallas en Chrome sin interfaz, sin violaciones de la política. Funcionan la subida directa a S3 (PUT 200) y el cierre de sesión a través del emisor.
+- **Compilación de producción:** la página pública carga e hidrata con los 24 scripts con nonce. Un manejador `onerror` y una URL `javascript:` inyectados se bloquean.
+- **Pendiente:** el recorrido autenticado en modo producción, que requiere HTTPS (cookies `secure`). Queda para staging.
+
+## 34. Rotación de claves de cifrado
+
+| ID | Decisión |
+|---|---|
+| D107 | **Llavero de claves y recifrado.** <br>• `SecretBox` pasa a `core/security` y admite una clave actual y una anterior (`*_SECRET_KEY_PREVIOUS`), que sólo se usa para leer. <br>• Formato nuevo `v2:<huella>:…`: la huella es un hash con dominio propio de la clave derivada y no permite recuperarla. El formato `v1` se sigue leyendo, así que no hizo falta migrar datos. <br>• `ops:reseal` informa con qué clave está sellado cada valor y lo abre para confirmar que es legible. Con `--apply` lo vuelve a sellar con la clave actual: recorre todas las organizaciones (también suspendidas o dadas de baja) y actualiza sólo si el valor no cambió mientras tanto. <br>• En producción no se acepta una clave anterior de desarrollo. <br>• La rotación va en tres fases (A: aprender la nueva; B: sellar con la nueva y recifrar; C: retirar la anterior), para no cortar el servicio con varias instancias ([09 §7](09-operacion.md)). <br>• Columnas cubiertas: `fiscal_settings` (`certificate`, `private_key`, `access_ticket`), `payment_provider.credentials` y `webhook_subscription.secret_ciphertext`. Una columna sellada nueva se agrega a `TARGETS` en `ops/reseal.ts`. |
+
+Verificación:
+- **Pruebas unitarias:** 4, justificadas por el riesgo: un error deja ilegibles los certificados y credenciales. Cubren la compatibilidad con `v1`, el recifrado con la clave anterior, el rechazo sin la clave y el rechazo de un valor alterado.
+- **Simulacro de ida y vuelta en desarrollo**, con backup previo, sobre 6 valores (1 fiscal cargado para la prueba, 4 credenciales de pago y 1 secreto de webhook):
+  - claves nuevas sin la anterior: 6 ilegibles;
+  - con la anterior: 6 recifrados;
+  - retirada la anterior: los 6 legibles con la nueva, e ilegibles con la vieja;
+  - vuelta a las claves de desarrollo por el mismo procedimiento.
+- **API en marcha:** abrió el secreto recifrado y firmó el ping del webhook.
+
+## 35. Cotizaciones y reportes convertidos
+
+| ID | Decisión |
+|---|---|
+| D108 | **Tabla propia de cotizaciones con las reglas del CRM** (resuelve `P07`). <br>• Tabla `exchange_rate`: una cotización por organización, moneda y fecha, en unidades de moneda base por unidad de la moneda (6 decimales), con origen (`manual` o el identificador de un proveedor), nota y versión. Tiene RLS como el resto de las tablas de la organización. <br>• Reglas, iguales a las del CRM (su D09): sin cotización del día se usa la anterior más reciente (función `app_fx_rate`); lo cerrado se convierte con la cotización de su fecha o con la tasa propia del documento, y los saldos abiertos (obligaciones, cuenta corriente, acreditaciones pendientes) con la vigente hoy; una cotización manual nunca la reemplaza una automática, y corregir una automática la vuelve manual. <br>• Los documentos conservan su propia tasa (`D35`, `D66`). Al cargar órdenes, recepciones y comprobantes de compra en otra moneda, y en las transferencias entre monedas, se propone la cotización con un botón **Usar**: nunca se completa sola. <br>• Los reportes tienen la opción **Convertir a {moneda base}** (`convert=true`). Sin ella se ve una moneda por vez, como antes. Con ella se suman todas las monedas; lo que no tiene ninguna cotización hasta su fecha queda fuera de las sumas, y el reporte y la exportación indican desde cuándo hay cotizaciones de cada moneda. <br>• Permiso nuevo `finance.rates.manage` para cargar, corregir y eliminar cotizaciones. Una migración se lo da a los roles que ya tenían `finance.manage` en toda la organización. Ver las cotizaciones requiere `finance.view`; la cotización sugerida la puede pedir cualquier miembro, porque la usan Compras y Finanzas. <br>• Las altas, correcciones y bajas quedan en la auditoría (`exchange_rate.*`). <br>• No hay un proveedor automático de cotizaciones. El servicio ya tiene el punto de entrada (`importAutomatic`, puerto `RateSource`), que respeta la regla de no reemplazar lo manual. Elegir un proveedor es una decisión aparte, y no se inventa ninguno. |
+
+Verificación en desarrollo (los datos de prueba se eliminaron al terminar):
+- **Cotizaciones:** alta, duplicado (409), moneda base y valor 0 rechazados (400), paginación, versión vieja (409), corrección y baja, y su registro en la auditoría.
+- **Cotización sugerida:** la del día, la anterior más reciente (marcada como estimada), ninguna antes de la primera, y 1 para la moneda base.
+- **Permisos:** una persona sin `finance.view` puede pedir la cotización sugerida, pero no listar ni cargar cotizaciones.
+- **Reportes:** con una sola moneda, los indicadores convertidos coinciden con los de siempre en las 8 áreas. Con gastos en EUR, lo convertido suma lo esperado y queda fuera lo que no tiene cotización, con el aviso en pantalla y en la exportación. Las 8 áreas, con las 3 opciones de comparación y con o sin agrupación, y las 3 exportaciones responden bien.
+- **Error encontrado y corregido:** si ninguna fila de un grupo tenía cotización, la suma daba NULL y el reporte fallaba. Ahora una cotización faltante cuenta como 0 en la suma.
+- **Pantallas:** se probaron en Chrome sin interfaz la de cotizaciones, el aviso de conversión y la cotización sugerida en un comprobante de compra. La sugerencia en las transferencias entre monedas no se probó de punta a punta, porque los datos de desarrollo tienen una sola moneda por cuenta.
+- lint, typecheck, pruebas (119 en la API, más 12 de integración), límites entre módulos y formato: en orden. No se agregaron pruebas unitarias.
+
+**P07 aprobada por el usuario (2026-12-30).**
